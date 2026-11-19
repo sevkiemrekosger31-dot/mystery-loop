@@ -67,7 +67,7 @@ def main():
 
     expected_channel = os.environ["YOUTUBE_CHANNEL_ID"].strip()
 
-    print("Checking authenticated YouTube channel...", flush=True)
+    print("Checking YouTube channel...", flush=True)
 
     try:
         channel_response = youtube.channels().list(
@@ -78,9 +78,7 @@ def main():
         if exc.resp.status == 403:
             raise RuntimeError(
                 "YouTube channel verification failed (403). "
-                "The refresh token may lack youtube.readonly permission. "
-                "Reauthorize both youtube.upload and youtube.readonly "
-                "using the same OAuth Client ID and Client Secret."
+                "Check OAuth permissions for youtube.readonly."
             ) from exc
         raise
 
@@ -100,7 +98,9 @@ def main():
     )
 
     if matching_channel is None:
-        actual_ids = [channel.get("id") for channel in channels]
+        actual_ids = [
+            channel.get("id") for channel in channels
+        ]
         raise RuntimeError(
             "WRONG CHANNEL! Upload cancelled. "
             f"Expected {expected_channel}, found {actual_ids}"
@@ -135,12 +135,12 @@ def main():
             "categoryId": "24",
         },
         "status": {
-            "privacyStatus": "private",
+            "privacyStatus": "public",
             "selfDeclaredMadeForKids": False,
         },
     }
 
-    print("Uploading PRIVATE video:", video_path, flush=True)
+    print("Uploading PUBLIC video:", video_path, flush=True)
 
     media = MediaFileUpload(
         str(video_path),
@@ -168,22 +168,61 @@ def main():
 
     video_id = response["id"]
 
-    print("SUCCESS!", flush=True)
+    print("UPLOAD SUCCESS!", flush=True)
     print("Video ID:", video_id, flush=True)
     print("YouTube URL:", f"https://youtu.be/{video_id}", flush=True)
-    print("Privacy: PRIVATE", flush=True)
+
+    # Check the actual privacy status returned by YouTube.
+    actual_privacy = "unknown"
+
+    try:
+        check = youtube.videos().list(
+            part="status",
+            id=video_id,
+        ).execute()
+
+        items = check.get("items", [])
+
+        if items:
+            actual_privacy = items[0].get(
+                "status", {}
+            ).get("privacyStatus", "unknown")
+
+    except HttpError as exc:
+        print(
+            "Privacy verification unavailable:",
+            str(exc),
+            flush=True,
+        )
+
+    print("Requested privacy: PUBLIC", flush=True)
+    print("Actual privacy:", actual_privacy, flush=True)
 
     output = {
         "video_id": video_id,
         "video_url": f"https://youtu.be/{video_id}",
         "channel_id": actual_channel,
-        "privacy": "private",
+        "requested_privacy": "public",
+        "privacy": actual_privacy,
     }
 
     Path("youtube_upload_result.json").write_text(
-        json.dumps(output, ensure_ascii=False, indent=2),
+        json.dumps(
+            output,
+            ensure_ascii=False,
+            indent=2,
+        ),
         encoding="utf-8",
     )
+
+    if actual_privacy != "public":
+        raise RuntimeError(
+            "Video uploaded but PUBLIC status was not confirmed. "
+            f"Actual privacy: {actual_privacy}. "
+            "Check YouTube Studio and API project restrictions."
+        )
+
+    print("SUCCESS: VIDEO IS PUBLIC!", flush=True)
 
 
 if __name__ == "__main__":
