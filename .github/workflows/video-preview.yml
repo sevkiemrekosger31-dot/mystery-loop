@@ -25,7 +25,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
-          python -m pip install 'openai>=1.0,<3' 'Pillow>=10,<13'
+          python -m pip install "numpy>=1.26,<3"
 
       - name: Render preview only
         env:
