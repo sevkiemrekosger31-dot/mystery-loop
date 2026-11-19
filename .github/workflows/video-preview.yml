@@ -27,7 +27,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             ffmpeg \
-            fonts-dejavu-core
+            fonts-dejavu-core \
+            unzip
 
           python -m pip install --upgrade pip
 
@@ -62,71 +63,28 @@ jobs:
       - name: Download latest story
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+          GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p preview
 
-          python - <<'PY'
-          import json
-          import os
-          import urllib.request
-          from pathlib import Path
+          ARTIFACT_ID=$(gh api \
+            "repos/$GH_REPO/actions/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.name == "mystery-loop-story-output" and .expired == false)] | sort_by(.created_at) | last | .id')
 
-          repo = os.environ["REPO"]
-          token = os.environ["GH_TOKEN"]
+          if [ -z "$ARTIFACT_ID" ] || [ "$ARTIFACT_ID" = "null" ]; then
+            echo "::error::Story artifact not found. Run Story Generator first."
+            exit 1
+          fi
 
-          url = (
-              f"https://api.github.com/repos/{repo}"
-              "/actions/artifacts?per_page=100"
-          )
+          echo "Selected artifact: $ARTIFACT_ID"
 
-          request = urllib.request.Request(
-              url,
-              headers={
-                  "Authorization": f"Bearer {token}",
-                  "Accept": "application/vnd.github+json",
-                  "User-Agent": "MysteryLoopPreview"
-              }
-          )
+          gh api \
+            "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID/zip" \
+            > preview/story-artifact.zip
 
-          with urllib.request.urlopen(request) as response:
-              data = json.load(response)
+          unzip -t preview/story-artifact.zip
 
-          artifacts = [
-              item for item in data.get("artifacts", [])
-              if item["name"] == "mystery-loop-story-output"
-              and not item["expired"]
-          ]
-
-          if not artifacts:
-              raise RuntimeError(
-                  "No valid story artifact found. "
-                  "Run Story Generator first."
-              )
-
-          artifact = max(
-              artifacts,
-              key=lambda item: item["created_at"]
-          )
-
-          print("Selected artifact:", artifact["id"])
-
-          download_url = artifact["archive_download_url"]
-
-          request = urllib.request.Request(
-              download_url,
-              headers={
-                  "Authorization": f"Bearer {token}",
-                  "Accept": "application/vnd.github+json",
-                  "User-Agent": "MysteryLoopPreview"
-              }
-          )
-
-          with urllib.request.urlopen(request) as response:
-              content = response.read()
-
-          Path("preview/story-artifact.zip").write_bytes(content)
-          PY
+          echo "Story artifact downloaded successfully."
 
       - name: Extract story ZIP
         run: |
@@ -135,43 +93,52 @@ jobs:
           from pathlib import Path
 
           outer = Path("preview/story-artifact.zip")
+          target = Path("mystery-loop-story-output.zip")
 
           with zipfile.ZipFile(outer) as archive:
-              files = [
+              names = [
                   name for name in archive.namelist()
+                  if not name.endswith("/")
+              ]
+
+              nested = [
+                  name for name in names
                   if name.endswith(".zip")
               ]
 
-              if files:
-                  archive.extract(
-                      files[0], "preview"
-                  )
+              if nested:
+                  if len(nested) != 1:
+                      raise RuntimeError(
+                          "Multiple nested ZIP files found"
+                      )
 
-                  story_zip = Path("preview") / files[0]
-
-                  story_zip.rename(
-                      "mystery-loop-story-output.zip"
+                  target.write_bytes(
+                      archive.read(nested[0])
                   )
 
               else:
                   json_files = [
-                      name for name in archive.namelist()
+                      name for name in names
                       if name.endswith(".json")
                   ]
 
                   if not json_files:
                       raise RuntimeError(
-                          "No story JSON or ZIP in artifact"
+                          "No story JSON found in artifact"
                       )
 
                   with zipfile.ZipFile(
-                      "mystery-loop-story-output.zip", "w"
+                      target, "w",
+                      compression=zipfile.ZIP_DEFLATED
                   ) as output:
                       for name in json_files:
                           output.writestr(
                               Path(name).name,
                               archive.read(name)
                           )
+
+          with zipfile.ZipFile(target) as check:
+              print("Story files:", check.namelist())
 
           print("Story ZIP ready")
           PY
@@ -248,12 +215,15 @@ jobs:
           print("Scenes:", len(story["scenes"]))
           PY
 
-      - name: Render cinematic preview
+      - name: Render cinematic mystery preview
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           IMAGE_MODEL: gpt-image-1-mini
           TTS_MODEL: tts-1
           TTS_VOICE: onyx
+          MUSIC_VOLUME: "0.15"
+          ENABLE_MYSTERY_MUSIC: "true"
+          ENABLE_SOUND_EFFECTS: "true"
         run: |
           if [ -z "$OPENAI_API_KEY" ]; then
             echo "::error::OPENAI_API_KEY secret is missing"
@@ -263,10 +233,11 @@ jobs:
           python make_video.py \
             mystery-loop-story-output.zip
 
-      - name: Verify rendered video
+      - name: Locate and verify preview video
         run: |
           python - <<'PY'
           import json
+          import os
           import subprocess
           from pathlib import Path
 
@@ -283,6 +254,15 @@ jobs:
 
           video = videos[0]
 
+          metadata = video.with_name(
+              video.stem + "_metadata.json"
+          )
+
+          if not metadata.exists():
+              raise RuntimeError(
+                  f"Metadata missing: {metadata}"
+              )
+
           result = subprocess.run(
               [
                   "ffprobe",
@@ -297,53 +277,55 @@ jobs:
               check=True
           )
 
-          data = json.loads(result.stdout)
-          seconds = float(
-              data["format"]["duration"]
+          info = json.loads(result.stdout)
+          duration = float(
+              info["format"]["duration"]
           )
 
-          if not 45 <= seconds <= 90:
+          if not 45 <= duration <= 90:
               raise RuntimeError(
-                  f"Invalid video duration: {seconds:.2f}s"
+                  f"Invalid video duration: {duration:.2f}s"
               )
 
-          metadata = video.with_name(
-              video.stem + "_metadata.json"
-          )
+          with open(
+              metadata, encoding="utf-8"
+          ) as f:
+              data = json.load(f)
 
-          if not metadata.exists():
+          if not data.get("title"):
               raise RuntimeError(
-                  "Video metadata missing"
+                  "Video title missing"
               )
+
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"VIDEO_FILE={video}\n")
+              f.write(f"METADATA_FILE={metadata}\n")
 
           print("Video:", video)
-          print("Duration:", round(seconds, 2))
-          print("Metadata:", metadata)
+          print("Duration:", round(duration, 2))
+          print("Title:", data["title"])
           print("Preview verification passed")
           PY
 
       - name: Save preview MP4
         uses: actions/upload-artifact@v4
-        if: success()
         with:
           name: mystery-loop-cinematic-preview
           path: |
-            video_output/*.mp4
-            video_output/*_metadata.json
+            ${{ env.VIDEO_FILE }}
+            ${{ env.METADATA_FILE }}
           retention-days: 7
           if-no-files-found: error
 
       - name: Complete
-        if: success()
         run: |
           echo "================================"
           echo "MYSTERY LOOP PREVIEW COMPLETE"
           echo "================================"
-          echo "AI images: enabled"
-          echo "English narration: enabled"
-          echo "Original mystery music: enabled"
-          echo "Sound effects: enabled"
-          echo "Audio ducking: enabled"
-          echo "Music mix: approximately 15%"
+          echo "Dependencies: verified"
+          echo "Story artifact: downloaded"
+          echo "Story validation: passed"
+          echo "AI video: generated"
+          echo "Preview MP4: saved"
           echo "YouTube upload: disabled"
           echo "================================"
