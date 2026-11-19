@@ -92,8 +92,11 @@
     ],
     "summary": "Weather observer Mara Venn takes a shift at Gull Rock Station and finds a radio that broadcasts tomorrow's log in her own voice. She uncovers a loop of repeating weeks tied to the night the fishing boat Marigold wrecked, when keeper Tobias Hale missed the chance to warn his son Wren's boat. With help from Dorian Pike, a survivor of the wreck, Mara repairs the foghorn and sends the missing warning at 3:17 a.m. The loop breaks, the echoes of the past find peace, and Mara leaves the station under clear skies. Mara Venn arrives at Gull Rock Station, dropped off by a nervous Dorian Pike. She finds keeper Tobias Hale's last logbook entry breaking off at 3:17 a.m. At midnight the radio switches on and reads tomorrow's log, ending with 'Observer Venn does not log out.' Mara writes the predictions down to test them, then must decide whether to open the shelf of logbooks. Canonical choice: A, open the logbooks.",
     "number": 1,
-    "next_part": 2,
-    "published_parts": []
+    "next_part": 3,
+    "published_parts": [
+      1,
+      2
+    ]
   },
   "history": [],
   "settings": {
