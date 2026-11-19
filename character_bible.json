@@ -1,0 +1,88 @@
+
+{
+  "series": "There Are 3 Rules at This Motel",
+  "series_id": "MYSTERY-001",
+  "season": 1,
+  "visual_identity": {
+    "style": "cinematic still, 1980s Arizona roadside motel, red neon glow, night, heavy film grain, muted desaturated colors, dark horror atmosphere, slow camera push-in, vertical 9:16, no text",
+    "aspect_ratio": "9:16",
+    "lighting": "dark cinematic lighting with red neon highlights",
+    "camera_motion": "slow zoom, subtle pan, occasional neon flicker",
+    "consistency_rule": "Use saved character and location reference images for all subsequent scenes. Never intentionally redesign established characters or locations."
+  },
+  "characters": {
+    "eli_carter": {
+      "name": "Eli Carter",
+      "age": 24,
+      "role": "Night receptionist",
+      "appearance": "24-year-old man, short messy dark brown hair, thin face, tired eyes, faded green motel staff jacket over grey t-shirt",
+      "reference_image": "assets/characters/eli_carter.png",
+      "voice": "Narrator describes Eli in third person"
+    },
+    "mr_haskins": {
+      "name": "Mr. Haskins",
+      "role": "Motel owner",
+      "appearance": "Never shown directly",
+      "communication": "Old motel telephone",
+      "secret": "Older Eli Carter who experienced the time loop",
+      "reveal_policy": "Do not reveal until the final quarter of Season 1"
+    },
+    "the_guest": {
+      "name": "The Guest",
+      "age_appearance": 50,
+      "role": "Mysterious guest",
+      "appearance": "same man aged ~50, left side of face burned, dark hooded coat",
+      "reference_image": "assets/characters/the_guest.png",
+      "first_record": "1987"
+    },
+    "danny": {
+      "name": "Danny",
+      "role": "Missing previous receptionist",
+      "appearance": "28-year-old man, curly black hair, pale complexion, dark blue motel uniform",
+      "reference_image": "assets/characters/danny.png",
+      "status": "Missing"
+    }
+  },
+  "locations": {
+    "starlite_motel": {
+      "name": "Starlite Motor Inn",
+      "location": "Route 66, Arizona",
+      "architecture": "Single-story 1980s roadside motel with 12 rooms, weathered stucco walls, red neon VACANCY sign and empty parking lot",
+      "reference_image": "assets/locations/starlite_motel.png"
+    },
+    "reception": {
+      "description": "Small motel reception with dusty wooden desk, old rotary telephone, guest register and three rules taped to the window",
+      "reference_image": "assets/locations/reception.png"
+    },
+    "room_9": {
+      "description": "Locked motel room number 9, faded paint, old brass door handle, unsettling darkness",
+      "reference_image": "assets/locations/room_9.png"
+    }
+  },
+  "motel_rules": [
+    "Never rent Room 9. No matter who asks.",
+    "If the phone rings from Room 9, do not answer. Room 9 is empty.",
+    "When the sign switches to NO VACANCY by itself, lock the office and do not look at the parking lot until sunrise."
+  ],
+  "story_constraints": {
+    "episode_parts_min": 2,
+    "episode_parts_max": 4,
+    "video_duration_min_seconds": 45,
+    "video_duration_max_seconds": 90,
+    "choices": "Every part ends with two meaningful A/B choices. The AI selects the canonical next action without waiting for votes.",
+    "no_repeated_scenes": true,
+    "no_gore": true,
+    "no_copyrighted_characters_or_music": true
+  },
+  "youtube": {
+    "title_pattern": "EP {episode} · PART {part}/{total_parts} | {hook} | 3 Rules at This Motel #shorts",
+    "playlist": "3 Rules at This Motel — Season 1",
+    "engagement_question": "What would YOU do? Would you choose A or B? Comment below!",
+    "subscribe_message": "Subscribe and stay tuned for the next part! Every choice reveals a darker secret.",
+    "badge_colors": {
+      "part_1": "red",
+      "middle": "blue",
+      "final": "gold"
+    }
+  }
+}
