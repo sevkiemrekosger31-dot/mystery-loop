@@ -47,11 +47,12 @@ jobs:
           VIDEO=$(find preview -type f -name '*.mp4' | sort | head -n 1)
 
           if [ -z "$VIDEO" ]; then
-            echo "ERROR: No MP4 found in preview artifact."
+            echo "ERROR: No MP4 found."
             exit 1
           fi
 
           echo "VIDEO_FILE=$VIDEO" >> "$GITHUB_ENV"
+          export VIDEO_FILE="$VIDEO"
 
           python - <<'PY'
           import json
@@ -82,8 +83,9 @@ jobs:
 
           metadata["description"] = metadata.get(
               "description",
-              "A mysterious story begins.\n\n"
-              "What would YOU do? Comment A or B.\n"
+              "You decide the story!\n\n"
+              "What would YOU do? Choose A or B?\n"
+              "Comment your choice below!\n\n"
               "Subscribe and stay tuned for more!\n\n"
               "#MysteryLoop #Shorts #Horror #Mystery"
           )
