@@ -1,38 +1,71 @@
 
-"""Mystery Loop - complete video preview renderer."""
-import base64
-import hashlib
+import os
+import sys
 import io
 import json
-import os
+import math
+import base64
+import hashlib
+import random
 import subprocess
-import sys
 import tempfile
+import wave
 import zipfile
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from openai import OpenAI
 
-ROOT = Path(__file__).resolve().parent
-ASSETS = ROOT / "video_assets"
+# ==========================================
+# MYSTERY LOOP - CINEMATIC VIDEO ENGINE
+# Original soundtrack + sound effects
+# ==========================================
+
+client = OpenAI()
+
+ROOT = Path(".")
 OUT = ROOT / "video_output"
-ASSETS.mkdir(parents=True, exist_ok=True)
+ASSETS = ROOT / "video_assets"
+
 OUT.mkdir(parents=True, exist_ok=True)
+ASSETS.mkdir(parents=True, exist_ok=True)
 
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+WIDTH = 1080
+HEIGHT = 1920
+FPS = 25
+SAMPLE_RATE = 24000
 
-STYLE = (
-    "Minimalist cinematic 2D stick-figure horror animation, "
-    "illustrated dark atmospheric background, consistent character "
-    "clothing and proportions, dramatic shadows, muted colors, "
-    "vertical 9:16 composition, no letters, no captions, no text."
+MUSIC_LEVEL = 0.15
+VOICE_LEVEL = 1.0
+
+IMAGE_MODEL = os.getenv(
+    "IMAGE_MODEL", "gpt-image-1-mini"
 )
+TTS_MODEL = os.getenv("TTS_MODEL", "tts-1")
+TTS_VOICE = os.getenv("TTS_VOICE", "onyx")
+
+FONT_CANDIDATES = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+    "C:/Windows/Fonts/arialbd.ttf",
+]
+
+FONT = next(
+    (p for p in FONT_CANDIDATES if Path(p).exists()),
+    None
+)
+
+if not FONT:
+    raise RuntimeError("No suitable font found")
 
 
 def run(*args):
-    subprocess.run(list(map(str, args)), check=True)
+    print("RUN:", args[0], flush=True)
+    subprocess.run(
+        [str(x) for x in args],
+        check=True
+    )
 
 
 def duration(path):
@@ -53,104 +86,138 @@ def duration(path):
 def load_story(path):
     path = Path(path)
 
-    if path.suffix.lower() != ".zip":
-        return json.loads(path.read_text(encoding="utf-8"))
-
-    candidates = []
-
-    with zipfile.ZipFile(path) as archive:
-        for name in archive.namelist():
-            if not name.lower().endswith(".json"):
-                continue
-
-            try:
-                data = json.loads(archive.read(name))
-            except (ValueError, UnicodeDecodeError):
-                continue
-
-            if isinstance(data, dict) and isinstance(
-                data.get("scenes"), list
-            ):
-                candidates.append((name, data))
-
-    if not candidates:
-        raise RuntimeError(
-            "No story JSON with scenes found inside ZIP."
+    if path.suffix.lower() == ".json":
+        return json.loads(
+            path.read_text(encoding="utf-8")
         )
 
-    candidates.sort(key=lambda item: item[0])
-    print("Selected story:", candidates[0][0], flush=True)
-    return candidates[0][1]
+    if path.suffix.lower() != ".zip":
+        raise ValueError("Expected JSON or ZIP")
+
+    with zipfile.ZipFile(path) as archive:
+        candidates = [
+            name for name in archive.namelist()
+            if name.endswith(".json")
+            and not name.endswith("_metadata.json")
+            and not name.startswith("__MACOSX")
+        ]
+
+        for name in sorted(candidates):
+            data = json.loads(
+                archive.read(name).decode("utf-8")
+            )
+            if (
+                isinstance(data, dict)
+                and "scenes" in data
+                and "series_number" in data
+            ):
+                print("Selected story:", name)
+                return data
+
+    raise RuntimeError(
+        "No valid story JSON inside ZIP"
+    )
 
 
-def wrap(draw, text, font, width):
+# ==========================================
+# TEXT AND CAPTIONS
+# ==========================================
+
+def wrap(draw, text, font, max_width):
     lines = []
-    current = ""
 
-    for word in str(text).split():
-        candidate = (current + " " + word).strip()
-        bbox = draw.textbbox((0, 0), candidate, font=font)
+    for paragraph in str(text).split("\n"):
+        words = paragraph.split()
 
-        if bbox[2] > width and current:
+        if not words:
+            continue
+
+        current = ""
+
+        for word in words:
+            candidate = (
+                current + " " + word
+            ).strip()
+
+            if draw.textbbox(
+                (0, 0), candidate, font=font
+            )[2] <= max_width:
+                current = candidate
+            else:
+                if current:
+                    lines.append(current)
+
+                current = word
+
+        if current:
             lines.append(current)
-            current = word
-        else:
-            current = candidate
-
-    if current:
-        lines.append(current)
 
     return lines
 
 
-def overlay(text, badge_color, badge_text, choices=None):
-    image = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
+def overlay(text, badge, choice=None):
+    im = Image.new(
+        "RGBA", (WIDTH, HEIGHT),
+        (0, 0, 0, 0)
+    )
+
+    draw = ImageDraw.Draw(im)
+
+    font = ImageFont.truetype(FONT, 57)
+    small = ImageFont.truetype(FONT, 38)
+    badge_font = ImageFont.truetype(FONT, 35)
 
     colors = {
-        "red": "#D6293E",
-        "blue": "#2260D0",
-        "gold": "#C49A32"
+        "red": "#d6293e",
+        "blue": "#2260d0",
+        "gold": "#c49a32"
     }
 
-    color = colors.get(badge_color, colors["red"])
-
-    badge_font = ImageFont.truetype(FONT, 36)
-    font = ImageFont.truetype(FONT, 55)
-    small_font = ImageFont.truetype(FONT, 37)
+    color = colors.get(
+        badge[0], "#d6293e"
+    )
 
     draw.rounded_rectangle(
-        (85, 95, 995, 175),
-        radius=22,
+        (105, 110, 975, 185),
+        radius=24,
         fill=color
     )
 
     draw.text(
-        (540, 135),
-        badge_text,
+        (540, 147),
+        badge[1],
         font=badge_font,
         anchor="mm",
         fill="white"
     )
 
-    lines = wrap(draw, text, font, 925)
+    lines = wrap(
+        draw, text, font, 900
+    )
 
     while len(lines) > 4 and font.size > 32:
-        font = ImageFont.truetype(FONT, font.size - 3)
-        lines = wrap(draw, text, font, 925)
+        font = ImageFont.truetype(
+            FONT, font.size - 3
+        )
+        lines = wrap(
+            draw, text, font, 900
+        )
 
-    line_height = font.size + 20
-    y = 1320 - len(lines) * line_height // 2
+    if len(lines) > 6:
+        lines = lines[:6]
+
+    line_height = font.size + 16
+    block_height = len(lines) * line_height
+
+    y = 1390 - block_height // 2
 
     draw.rounded_rectangle(
         (
-            35,
-            y - 30,
-            1045,
-            y + len(lines) * line_height + 30
+            45, y - 28,
+            1035, y + block_height + 28
         ),
         radius=25,
-        fill=(0, 0, 0, 190)
+        fill=(0, 0, 0, 195)
     )
 
     for line in lines:
@@ -165,46 +232,68 @@ def overlay(text, badge_color, badge_text, choices=None):
         )
         y += line_height
 
-    if choices:
+    if choice:
         draw.rounded_rectangle(
-            (45, 1510, 1035, 1850),
-            radius=28,
-            fill=(5, 9, 22, 225)
+            (65, 1510, 1015, 1830),
+            radius=30,
+            fill=(5, 9, 22, 235)
         )
 
         y = 1530
 
-        for choice in choices:
-            for line in wrap(draw, choice, small_font, 900):
+        for message in choice:
+            for line in wrap(
+                draw, message, small, 860
+            ):
                 draw.text(
                     (540, y),
                     line,
-                    font=small_font,
+                    font=small,
                     anchor="mt",
                     fill="white"
                 )
-                y += 48
-            y += 12
+                y += 49
 
-    return image
+            y += 10
 
+    return im
+
+
+# ==========================================
+# AI IMAGE GENERATION
+# ==========================================
 
 def generate_image(prompt, filename):
     if filename.exists():
         return
 
-    print("Generating image:", filename.name, flush=True)
+    print(
+        "Generating image:",
+        filename.name,
+        flush=True
+    )
+
+    full_prompt = (
+        "Vertical 9:16 cinematic mystery scene. "
+        "Minimalist 2D stick-figure animation style. "
+        "Dark atmospheric lighting, high contrast. "
+        "Consistent characters and clothing. "
+        "No text, no captions, no watermarks. "
+        + str(prompt)
+    )
 
     result = client.images.generate(
-        model=os.getenv("IMAGE_MODEL", "gpt-image-1-mini"),
-        prompt=STYLE + "\n\nScene: " + prompt,
+        model=IMAGE_MODEL,
+        prompt=full_prompt,
         size="1024x1536"
     )
 
     encoded = result.data[0].b64_json
 
     if not encoded:
-        raise RuntimeError("Image API returned no image.")
+        raise RuntimeError(
+            "Image API returned no image"
+        )
 
     image = Image.open(
         io.BytesIO(base64.b64decode(encoded))
@@ -212,254 +301,463 @@ def generate_image(prompt, filename):
 
     image = ImageOps.fit(
         image,
-        (1080, 1920),
+        (WIDTH, HEIGHT),
         method=Image.Resampling.LANCZOS
     )
 
-    image.save(filename, quality=90)
+    image.save(filename, quality=91)
 
 
-def generate_voice(text, filename):
+# ==========================================
+# AI NARRATION
+# ==========================================
+
+def speak(text, filename):
     if filename.exists():
         return
 
-    print("Generating narration:", filename.name, flush=True)
+    print(
+        "Generating narration:",
+        filename.name,
+        flush=True
+    )
 
     with client.audio.speech.with_streaming_response.create(
-        model=os.getenv("TTS_MODEL", "tts-1"),
-        voice=os.getenv("TTS_VOICE", "onyx"),
+        model=TTS_MODEL,
+        voice=TTS_VOICE,
         input=text,
         response_format="mp3"
     ) as response:
         response.stream_to_file(filename)
 
 
-def render_scene(image, audio, caption, output, seconds):
-    frames = max(1, int(seconds * 25))
+# ==========================================
+# ORIGINAL CINEMATIC SOUND ENGINE
+# ==========================================
+
+def write_wav(filename, audio):
+    audio = np.clip(audio, -0.95, 0.95)
+
+    pcm = (
+        audio * 32767
+    ).astype(np.int16)
+
+    with wave.open(str(filename), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(SAMPLE_RATE)
+        wav.writeframes(pcm.tobytes())
+
+
+def tone(freq, seconds, volume=0.1):
+    n = max(
+        1, int(seconds * SAMPLE_RATE)
+    )
+
+    t = np.arange(n) / SAMPLE_RATE
+
+    return (
+        np.sin(2 * np.pi * freq * t)
+        * volume
+    ).astype(np.float32)
+
+
+def smooth_noise(seconds, rng):
+    n = max(
+        1, int(seconds * SAMPLE_RATE)
+    )
+
+    coarse_size = max(2, n // 400)
+
+    coarse = rng.normal(
+        0, 1, coarse_size
+    )
+
+    xp = np.linspace(
+        0, n - 1, coarse_size
+    )
+
+    noise = np.interp(
+        np.arange(n), xp, coarse
+    )
+
+    return noise.astype(np.float32)
+
+
+def scene_mood(scene):
+    text = (
+        str(scene.get("prompt", ""))
+        + " "
+        + str(scene.get("vo", ""))
+        + " "
+        + str(scene.get("caption", ""))
+    ).lower()
+
+    if any(word in text for word in [
+        "radio", "static", "broadcast",
+        "frequency", "signal"
+    ]):
+        return "radio"
+
+    if any(word in text for word in [
+        "storm", "wind", "fog",
+        "sea", "cliff", "rain"
+    ]):
+        return "storm"
+
+    if any(word in text for word in [
+        "heartbeat", "fear", "panic",
+        "danger", "terrified", "chase"
+    ]):
+        return "danger"
+
+    if any(word in text for word in [
+        "secret", "discover", "reveal",
+        "truth", "realize", "clue"
+    ]):
+        return "reveal"
+
+    return "mystery"
+
+
+def add_at(target, sound, start_seconds, gain=1.0):
+    start = int(
+        start_seconds * SAMPLE_RATE
+    )
+
+    if start >= len(target):
+        return
+
+    if start < 0:
+        sound = sound[-start:]
+        start = 0
+
+    end = min(
+        len(target), start + len(sound)
+    )
+
+    target[start:end] += (
+        sound[:end - start] * gain
+    )
+
+
+def heartbeat(seconds):
+    n = int(seconds * SAMPLE_RATE)
+    audio = np.zeros(n, dtype=np.float32)
+
+    for beat_time in np.arange(
+        0, seconds, 1.15
+    ):
+        for offset, strength in [
+            (0, 0.10),
+            (0.22, 0.065)
+        ]:
+            start = int(
+                (beat_time + offset) * SAMPLE_RATE
+            )
+
+            length = int(
+                0.24 * SAMPLE_RATE
+            )
+
+            if start >= n:
+                continue
+
+            t = np.arange(length) / SAMPLE_RATE
+
+            pulse = (
+                np.sin(
+                    2 * np.pi * 58 * t
+                )
+                * np.exp(-24 * t)
+                * strength
+            )
+
+            end = min(n, start + length)
+
+            audio[start:end] += pulse[
+                :end - start
+            ]
+
+    return audio
+
+
+def radio_static(seconds, rng):
+    n = int(seconds * SAMPLE_RATE)
+
+    noise = rng.normal(
+        0, 0.035, n
+    ).astype(np.float32)
+
+    t = np.arange(n) / SAMPLE_RATE
+
+    gate = (
+        np.sin(2 * np.pi * 7 * t) > 0.45
+    ).astype(np.float32)
+
+    return noise * gate
+
+
+def tension_riser(seconds):
+    n = int(seconds * SAMPLE_RATE)
+    t = np.arange(n) / SAMPLE_RATE
+
+    progress = t / max(seconds, 0.01)
+
+    phase = 2 * np.pi * (
+        90 * t
+        + 65 * t * progress
+    )
+
+    riser = (
+        np.sin(phase)
+        * progress ** 2
+        * 0.09
+    )
+
+    return riser.astype(np.float32)
+
+
+def make_soundtrack(
+    scenes, scene_times,
+    total_seconds, filename, seed
+):
+    if filename.exists():
+        return
+
+    rng = np.random.default_rng(seed)
+
+    n = int(
+        total_seconds * SAMPLE_RATE
+    )
+
+    t = np.arange(n) / SAMPLE_RATE
+
+    print(
+        "Creating original mystery soundtrack...",
+        flush=True
+    )
+
+    # Dark ambient drone with slow modulation.
+    drone = (
+        0.055 * np.sin(2 * np.pi * 55 * t)
+        + 0.035 * np.sin(2 * np.pi * 82.41 * t)
+        + 0.022 * np.sin(2 * np.pi * 110 * t)
+    )
+
+    modulation = (
+        0.70
+        + 0.30 * np.sin(
+            2 * np.pi * 0.065 * t
+        )
+    )
+
+    music = (
+        drone * modulation
+    ).astype(np.float32)
+
+    # Slow evolving atmosphere.
+    atmosphere = smooth_noise(
+        total_seconds, rng
+    )
+
+    music += (
+        atmosphere * 0.018
+    )
+
+    # Sparse, original three-note motif.
+    notes = [164.81, 155.56, 130.81]
+
+    for index, start in enumerate(
+        np.arange(1.5, total_seconds - 5, 8.0)
+    ):
+        note = tone(
+            notes[index % len(notes)],
+            2.8,
+            0.045
+        )
+
+        envelope = np.exp(
+            -np.linspace(0, 5, len(note))
+        )
+
+        add_at(
+            music,
+            note * envelope,
+            start
+        )
+
+    # Scene-specific effects.
+    for scene, start, seconds in scene_times:
+        mood = scene_mood(scene)
+
+        if mood == "radio":
+            effect = radio_static(
+                min(seconds, 2.0), rng
+            )
+
+            add_at(
+                music, effect, start + 0.5
+            )
+
+        elif mood == "storm":
+            effect = smooth_noise(
+                seconds, rng
+            )
+
+            # Low wind-like texture.
+            effect *= 0.035
+
+            add_at(
+                music, effect, start
+            )
+
+        elif mood == "danger":
+            effect = heartbeat(seconds)
+
+            add_at(
+                music, effect, start
+            )
+
+        elif mood == "reveal":
+            effect = tension_riser(
+                min(seconds, 3.5)
+            )
+
+            add_at(
+                music,
+                effect,
+                start + max(0, seconds - 3.5)
+            )
+
+    # Build tension approaching the final choice.
+    final_start = max(
+        0, total_seconds - 6
+    )
+
+    riser = tension_riser(4.0)
+
+    add_at(
+        music, riser, final_start
+    )
+
+    # Last moments: suspenseful fade.
+    fade_in = min(
+        n, int(0.5 * SAMPLE_RATE)
+    )
+
+    music[:fade_in] *= np.linspace(
+        0, 1, fade_in
+    )
+
+    fade_out = min(
+        n, int(1.5 * SAMPLE_RATE)
+    )
+
+    music[-fade_out:] *= np.linspace(
+        1, 0, fade_out
+    )
+
+    peak = np.max(np.abs(music))
+
+    if peak > 0.8:
+        music *= 0.8 / peak
+
+    write_wav(filename, music)
+
+
+# ==========================================
+# VIDEO RENDERING
+# ==========================================
+
+def render_scene(
+    image, overlay_file,
+    audio, clip, seconds
+):
+    frames = math.ceil(
+        seconds * FPS
+    )
 
     zoom = (
         "zoompan="
-        "z='min(zoom+0.00025,1.09)':"
+        "z='min(zoom+0.00028,1.09)':"
         f"d={frames}:"
         "s=1080x1920:fps=25"
     )
 
-    filter_graph = (
+    filter_complex = (
         f"[0:v]{zoom}[bg];"
-        "[bg][1:v]overlay=0:0:format=auto,"
+        "[bg][1:v]"
+        "overlay=0:0:format=auto,"
         "format=yuv420p[v]"
     )
 
     run(
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-loop", "1", "-i", image,
-        "-loop", "1", "-i", caption,
+        "ffmpeg", "-y",
+        "-loglevel", "error",
+        "-loop", "1",
+        "-i", image,
+        "-i", overlay_file,
         "-i", audio,
-        "-filter_complex", filter_graph,
+        "-filter_complex", filter_complex,
         "-map", "[v]",
         "-map", "2:a",
-        "-t", seconds,
+        "-t", str(seconds),
         "-c:v", "libx264",
         "-preset", "veryfast",
         "-crf", "23",
         "-c:a", "aac",
         "-ar", "44100",
+        "-ac", "2",
         "-movflags", "+faststart",
-        output
+        clip
     )
 
 
-def render_choice(image, output, seconds=6):
+def render_choice(image, clip, seconds=6):
     run(
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-loop", "1", "-i", image,
+        "ffmpeg", "-y",
+        "-loglevel", "error",
+        "-loop", "1",
+        "-i", image,
         "-f", "lavfi",
         "-i", "anullsrc=r=44100:cl=stereo",
-        "-t", seconds,
+        "-t", str(seconds),
         "-vf", "fps=25,format=yuv420p",
         "-c:v", "libx264",
         "-preset", "veryfast",
         "-crf", "23",
         "-c:a", "aac",
         "-ar", "44100",
+        "-ac", "2",
         "-shortest",
-        output
+        clip
     )
 
 
-def main():
-    if len(sys.argv) < 2:
-        raise SystemExit(
-            "Usage: python make_video.py STORY.json|ARTIFACT.zip"
-        )
-
-    story = load_story(sys.argv[1])
-    scenes = story["scenes"]
-
-    if not scenes:
-        raise RuntimeError("Story contains no scenes.")
-
-    number = int(story.get("series_number", 1))
-    part = int(story.get("part", 1))
-    total = int(story.get("total_parts", 3))
-
-    stem = f"series_{number:03d}_part_{part:02d}"
-
-    target = OUT / f"{stem}.mp4"
-
-    badge_color = story.get(
-        "badge_color",
-        "red" if part == 1 else (
-            "gold" if part == total else "blue"
-        )
-    )
-
-    badge_text = (
-        f"SERIES {number:03d}  |  PART {part}/{total}"
-    )
-
-    if part == total:
-        badge_text += "  FINAL"
-
-    clips = []
-    last_image = None
-    planned = []
-
-    for index, scene in enumerate(scenes, start=1):
-        print(
-            f"Processing scene {index}/{len(scenes)}",
-            flush=True
-        )
-
-        prompt = str(scene.get("prompt", "Dark mystery scene"))
-        voice = str(scene.get("vo", "")).strip()
-        caption = str(scene.get("caption") or voice)
-
-        if not voice:
-            raise ValueError(
-                f"Scene {index} has no narration."
-            )
-
-        digest = hashlib.sha256(
-            (prompt + stem).encode("utf-8")
-        ).hexdigest()[:14]
-
-        image_path = ASSETS / (
-            f"{stem}_{index:02d}_{digest}.jpg"
-        )
-
-        audio_path = ASSETS / (
-            f"{stem}_{index:02d}.mp3"
-        )
-
-        overlay_path = ASSETS / (
-            f"{stem}_{index:02d}_overlay.png"
-        )
-
-        clip_path = ASSETS / (
-            f"{stem}_{index:02d}_clip.mp4"
-        )
-
-        generate_image(prompt, image_path)
-        generate_voice(voice, audio_path)
-
-        scene_seconds = max(
-            float(scene.get("seconds", 5)),
-            duration(audio_path) + 0.45
-        )
-
-        planned.append(scene_seconds)
-
-        caption_image = overlay(
-            caption,
-            badge_color,
-            badge_text
-        )
-
-        caption_image.save(overlay_path)
-
-        render_scene(
-            image_path,
-            audio_path,
-            overlay_path,
-            clip_path,
-            scene_seconds
-        )
-
-        clips.append(clip_path)
-        last_image = image_path
-
-    choice_seconds = 6
-
-    estimated_total = sum(planned) + choice_seconds
-
-    if estimated_total > 90:
-        raise RuntimeError(
-            f"Estimated duration {estimated_total:.1f}s "
-            "exceeds 90 seconds. Shorten narration."
-        )
-
-    if estimated_total < 45:
-        raise RuntimeError(
-            f"Estimated duration {estimated_total:.1f}s "
-            "is below 45 seconds."
-        )
-
-    final_image = ASSETS / f"{stem}_choice.jpg"
-
-    base = Image.open(last_image).convert("RGBA")
-
-    shade = Image.new(
-        "RGBA",
-        base.size,
-        (0, 0, 0, 110)
-    )
-
-    base = Image.alpha_composite(base, shade)
-
-    choices = [
-        f'A - {story.get("choice_a", "")}',
-        f'B - {story.get("choice_b", "")}',
-        "What would YOU do? Comment A or B."
-    ]
-
-    choice_overlay = overlay(
-        "YOUR CHOICE?",
-        badge_color,
-        badge_text,
-        choices
-    )
-
-    base = Image.alpha_composite(base, choice_overlay)
-    base.convert("RGB").save(final_image, quality=92)
-
-    choice_clip = ASSETS / f"{stem}_choice.mp4"
-
-    render_choice(
-        final_image,
-        choice_clip,
-        choice_seconds
-    )
-
-    clips.append(choice_clip)
-
+def concatenate(clips, target):
     with tempfile.NamedTemporaryFile(
         mode="w",
         suffix=".txt",
         delete=False,
         encoding="utf-8"
-    ) as file:
-        for clip in clips:
-            safe_path = str(clip.resolve()).replace(
-                "'", "'\\''"
-            )
-            file.write(f"file '{safe_path}'\n")
+    ) as f:
 
-        manifest = file.name
+        for clip in clips:
+            path = str(
+                clip.resolve()
+            ).replace("'", "'\\''")
+
+            f.write(
+                f"file '{path}'\n"
+            )
+
+        manifest = f.name
 
     try:
         run(
-            "ffmpeg", "-y", "-loglevel", "error",
+            "ffmpeg", "-y",
+            "-loglevel", "error",
             "-f", "concat",
             "-safe", "0",
             "-i", manifest,
@@ -468,38 +766,308 @@ def main():
             target
         )
     finally:
-        Path(manifest).unlink(missing_ok=True)
+        Path(manifest).unlink(
+            missing_ok=True
+        )
+
+
+def mix_cinematic_audio(
+    source_video, soundtrack, target
+):
+    print(
+        "Mixing narration and cinematic soundtrack...",
+        flush=True
+    )
+
+    # Sidechain compression reduces background music
+    # whenever narration is present.
+    # Final music gain is approximately 15%.
+    filters = (
+        "[0:a]aresample=44100,"
+        "volume=1.0[voice];"
+        "[1:a]aresample=44100,"
+        f"volume={MUSIC_LEVEL}[music];"
+        "[music][voice]"
+        "sidechaincompress="
+        "threshold=0.025:"
+        "ratio=5:"
+        "attack=25:"
+        "release=450"
+        "[ducked];"
+        "[voice][ducked]"
+        "amix=inputs=2:"
+        "duration=first:"
+        "normalize=0,"
+        "alimiter=limit=0.95"
+        "[finalaudio]"
+    )
+
+    run(
+        "ffmpeg", "-y",
+        "-loglevel", "error",
+        "-i", source_video,
+        "-i", soundtrack,
+        "-filter_complex", filters,
+        "-map", "0:v:0",
+        "-map", "[finalaudio]",
+        "-c:v", "copy",
+        "-c:a", "aac",
+        "-b:a", "192k",
+        "-ar", "44100",
+        "-movflags", "+faststart",
+        target
+    )
+
+
+# ==========================================
+# MAIN
+# ==========================================
+
+def main():
+    if len(sys.argv) < 2:
+        raise SystemExit(
+            "Usage: python make_video.py STORY.json|ARTIFACT.zip"
+        )
+
+    story = load_story(
+        sys.argv[1]
+    )
+
+    scenes = story["scenes"]
+
+    number = int(
+        story["series_number"]
+    )
+
+    part = int(
+        story["part"]
+    )
+
+    total = int(
+        story["total_parts"]
+    )
+
+    stem = (
+        f"series_{number:03d}"
+        f"_part_{part:02d}"
+    )
+
+    target = OUT / (
+        stem + ".mp4"
+    )
+
+    raw_video = ASSETS / (
+        stem + "_raw.mp4"
+    )
+
+    soundtrack = ASSETS / (
+        stem + "_soundtrack.wav"
+    )
+
+    badge = (
+        story.get("badge_color", "red"),
+        f"SERIES {number:03d}  |  PART {part}/{total}"
+    )
+
+    clips = []
+    scene_times = []
+    current_time = 0.0
+    scene_durations = []
+
+    for index, scene in enumerate(
+        scenes, 1
+    ):
+        print(
+            f"Processing scene {index}/{len(scenes)}",
+            flush=True
+        )
+
+        digest = hashlib.sha256(
+            (
+                scene["prompt"] + stem
+            ).encode()
+        ).hexdigest()[:14]
+
+        image = ASSETS / (
+            f"{stem}_{index:02d}_{digest}.jpg"
+        )
+
+        audio = ASSETS / (
+            f"{stem}_{index:02d}.mp3"
+        )
+
+        overlay_file = ASSETS / (
+            f"{stem}_{index:02d}_overlay.png"
+        )
+
+        clip = ASSETS / (
+            f"{stem}_{index:02d}_clip.mp4"
+        )
+
+        generate_image(
+            scene["prompt"], image
+        )
+
+        speak(
+            scene["vo"], audio
+        )
+
+        seconds = max(
+            float(scene.get("seconds", 5)),
+            duration(audio) + 0.45
+        )
+
+        caption = overlay(
+            scene.get("caption") or scene["vo"],
+            badge
+        )
+
+        caption.save(
+            overlay_file
+        )
+
+        render_scene(
+            image,
+            overlay_file,
+            audio,
+            clip,
+            seconds
+        )
+
+        clips.append(clip)
+
+        scene_times.append(
+            (scene, current_time, seconds)
+        )
+
+        scene_durations.append(seconds)
+
+        current_time += seconds
+
+    # Final interactive choice screen.
+    last_scene = scenes[-1]
+
+    digest = hashlib.sha256(
+        (
+            last_scene["prompt"] + stem
+        ).encode()
+    ).hexdigest()[:14]
+
+    last_image = ASSETS / (
+        f"{stem}_{len(scenes):02d}_{digest}.jpg"
+    )
+
+    base = Image.open(
+        last_image
+    ).convert("RGBA")
+
+    dark_mask = Image.new(
+        "RGBA",
+        base.size,
+        (0, 0, 0, 110)
+    )
+
+    base = Image.alpha_composite(
+        base, dark_mask
+    )
+
+    choices = [
+        f'A - {story["choice_a"]}',
+        f'B - {story["choice_b"]}',
+        "What would YOU do? Comment A or B."
+    ]
+
+    final_overlay = overlay(
+        "YOUR CHOICE?",
+        badge,
+        choices
+    )
+
+    base = Image.alpha_composite(
+        base, final_overlay
+    )
+
+    final_image = ASSETS / (
+        stem + "_choice.png"
+    )
+
+    base.convert("RGB").save(
+        final_image
+    )
+
+    choice_clip = ASSETS / (
+        stem + "_choice.mp4"
+    )
+
+    render_choice(
+        final_image,
+        choice_clip,
+        seconds=6
+    )
+
+    clips.append(choice_clip)
+
+    # Combine video scenes.
+    concatenate(
+        clips, raw_video
+    )
+
+    actual_raw_duration = duration(
+        raw_video
+    )
+
+    if not 45 <= actual_raw_duration <= 90:
+        raise RuntimeError(
+            "Video duration outside 45-90 seconds: "
+            f"{actual_raw_duration:.1f}s"
+        )
+
+    # Generate original music and effects.
+    seed = int(
+        hashlib.sha256(
+            stem.encode()
+        ).hexdigest()[:8],
+        16
+    )
+
+    make_soundtrack(
+        scenes,
+        scene_times,
+        actual_raw_duration,
+        soundtrack,
+        seed
+    )
+
+    # Mix narrator + background music.
+    mix_cinematic_audio(
+        raw_video,
+        soundtrack,
+        target
+    )
 
     actual = duration(target)
 
-    print(
-        f"VIDEO CREATED: {target}",
-        flush=True
-    )
-
-    print(
-        f"DURATION: {actual:.1f} seconds",
-        flush=True
-    )
-
     if not 45 <= actual <= 90:
         raise RuntimeError(
-            f"Video duration {actual:.1f}s "
-            "is outside 45-90 seconds."
+            f"Final video duration invalid: {actual:.1f}s"
         )
 
     metadata = {
-        "series_number": number,
-        "part": part,
-        "total_parts": total,
-        "title": story.get("title", ""),
-        "description": story.get("description", ""),
-        "pinned_comment": story.get("pinned_comment", ""),
-        "duration_seconds": actual,
-        "video_file": target.name
+        "title": story["title"],
+        "description": story["description"],
+        "pinned_comment": story.get(
+            "pinned_comment", ""
+        ),
+        "duration": actual,
+        "soundtrack": "Original synthesized mystery score",
+        "music_level": MUSIC_LEVEL,
+        "audio_ducking": True,
+        "video_file": str(target)
     }
 
-    metadata_path = OUT / f"{stem}_metadata.json"
+    metadata_path = OUT / (
+        stem + "_metadata.json"
+    )
 
     metadata_path.write_text(
         json.dumps(
@@ -510,7 +1078,15 @@ def main():
         encoding="utf-8"
     )
 
-    print("PREVIEW COMPLETED SUCCESSFULLY", flush=True)
+    print("=" * 50)
+    print("MYSTERY LOOP VIDEO COMPLETE")
+    print("VIDEO:", target)
+    print("DURATION:", round(actual, 2))
+    print("ORIGINAL MUSIC: ENABLED")
+    print("SOUND EFFECTS: ENABLED")
+    print("VOICE DUCKING: ENABLED")
+    print("MUSIC LEVEL: 15%")
+    print("=" * 50)
 
 
 if __name__ == "__main__":
