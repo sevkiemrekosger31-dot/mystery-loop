@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   upload-test:
@@ -81,9 +82,10 @@ jobs:
 
           metadata["description"] = metadata.get(
               "description",
-              "A mysterious story begins. "
-              "What would YOU do? Comment A or B. "
-              "Subscribe for more! #shorts"
+              "A mysterious story begins.\n\n"
+              "What would YOU do? Comment A or B.\n"
+              "Subscribe and stay tuned for more!\n\n"
+              "#MysteryLoop #Shorts #Horror #Mystery"
           )
 
           Path("upload_metadata.json").write_text(
