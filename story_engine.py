@@ -1,7 +1,6 @@
 
 """Mystery Loop story planner.
-Generates one story part per run.
-Does not render or upload videos.
+Generates one next part; never uploads a video.
 """
 
 import json
@@ -16,11 +15,9 @@ ROOT = Path(__file__).resolve().parent
 STATE = ROOT / "story_state.json"
 OUT = ROOT / "output"
 
-# Use the model configured in GitHub Actions if available.
-# Otherwise, use a dated Claude Sonnet model identifier.
 MODEL = os.environ.get(
     "ANTHROPIC_MODEL",
-    "claude-sonnet-4-5-20250929"
+    "claude-sonnet-5-5"
 )
 
 
@@ -65,6 +62,7 @@ def check_model(client):
     try:
         model = client.models.retrieve(MODEL)
         print(f"Model verified: {model.id}")
+
     except Exception as exc:
         print(f"Model verification failed: {exc}")
 
