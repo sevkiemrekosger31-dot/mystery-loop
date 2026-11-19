@@ -25,7 +25,6 @@ def ask_json(client, instructions, payload):
     response = client.messages.create(
         model=MODEL,
         max_tokens=6000,
-        temperature=0.8,
         system=instructions,
         messages=[
             {
