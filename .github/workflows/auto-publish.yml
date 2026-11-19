@@ -1,0 +1,214 @@
+
+name: Mystery Loop - Full Automation
+
+on:
+  workflow_dispatch:
+  schedule:
+    # US Eastern: 08:00, 12:00, 19:00
+    # UTC candidate times for summer and winter
+    - cron: "0 0,1,12,13,16,17,23 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mystery-loop-full-automation
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check US Eastern publishing time
+        id: schedule_check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          now = datetime.now(ZoneInfo("America/New_York"))
+          allowed = {8, 12, 19}
+
+          manual = os.environ["EVENT_NAME"] == "workflow_dispatch"
+          should_run = manual or now.hour in allowed
+
+          print("New York time:", now.isoformat())
+          print("Manual run:", manual)
+          print("Proceed:", should_run)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(
+                  f"proceed={'true' if should_run else 'false'}\n"
+              )
+          PY
+
+      - name: Set up Python
+        if: steps.schedule_check.outputs.proceed == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        if: steps.schedule_check.outputs.proceed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install "openai>=1,<3" "Pillow>=10,<13"
+          pip install google-api-python-client
+          pip install google-auth google-auth-httplib2
+
+      - name: Generate next story
+        if: steps.schedule_check.outputs.proceed == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: claude-sonnet-5-5
+        run: |
+          python story_engine.py
+
+      - name: Select generated story
+        if: steps.schedule_check.outputs.proceed == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import zipfile
+          from pathlib import Path
+
+          stories = list(
+              Path("output").glob("series_*_part_*.json")
+          )
+
+          if not stories:
+              raise RuntimeError("No generated story found")
+
+          story = max(
+              stories,
+              key=lambda p: p.stat().st_mtime
+          )
+
+          data = json.loads(
+              story.read_text(encoding="utf-8")
+          )
+
+          stem = (
+              f"series_{int(data['series_number']):03d}"
+              f"_part_{int(data['part']):02d}"
+          )
+
+          with zipfile.ZipFile(
+              "mystery-loop-story-output.zip", "w"
+          ) as archive:
+              archive.write(story, story.name)
+
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"STEM={stem}\n")
+
+          print("Selected:", story)
+          PY
+
+      - name: Generate video
+        if: steps.schedule_check.outputs.proceed == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          IMAGE_MODEL: gpt-image-1-mini
+          TTS_MODEL: tts-1
+        run: |
+          python make_video.py mystery-loop-story-output.zip
+
+      - name: Locate video and metadata
+        if: steps.schedule_check.outputs.proceed == 'true'
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          stem = os.environ["STEM"]
+
+          videos = list(
+              Path(".").rglob(stem + ".mp4")
+          )
+
+          metadata_files = list(
+              Path(".").rglob(stem + "_metadata.json")
+          )
+
+          if len(videos) != 1:
+              raise RuntimeError(
+                  f"Expected one video, found: {videos}"
+              )
+
+          if len(metadata_files) != 1:
+              raise RuntimeError(
+                  "Expected one metadata file, found: "
+                  f"{metadata_files}"
+              )
+
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"VIDEO_FILE={videos[0]}\n")
+              f.write(
+                  f"METADATA_FILE={metadata_files[0]}\n"
+              )
+
+          print("Video:", videos[0])
+          print("Metadata:", metadata_files[0])
+          PY
+
+      - name: Save video backup
+        if: steps.schedule_check.outputs.proceed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mystery-loop-video-${{ github.run_id }}
+          path: |
+            ${{ env.VIDEO_FILE }}
+            ${{ env.METADATA_FILE }}
+          retention-days: 7
+
+      - name: Upload PUBLIC video to YouTube
+        if: steps.schedule_check.outputs.proceed == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: |
+          python upload_youtube.py \
+            "$VIDEO_FILE" \
+            "$METADATA_FILE"
+
+      - name: Save upload result
+        if: steps.schedule_check.outputs.proceed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mystery-loop-upload-${{ github.run_id }}
+          path: youtube_upload_result.json
+          retention-days: 14
+
+      - name: Save story progress
+        if: steps.schedule_check.outputs.proceed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add story_state.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Advance Mystery Loop story"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Complete
+        if: steps.schedule_check.outputs.proceed == 'true'
+        run: |
+          echo "Mystery Loop automation completed."
