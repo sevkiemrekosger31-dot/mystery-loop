@@ -8,8 +8,12 @@ from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
+from googleapiclient.errors import HttpError
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+]
 
 
 def main():
@@ -50,7 +54,9 @@ def main():
         scopes=SCOPES,
     )
 
+    print("Refreshing Google OAuth credentials...", flush=True)
     credentials.refresh(Request())
+    print("OAuth refresh successful.", flush=True)
 
     youtube = build(
         "youtube",
@@ -61,10 +67,22 @@ def main():
 
     expected_channel = os.environ["YOUTUBE_CHANNEL_ID"].strip()
 
-    channel_response = youtube.channels().list(
-        part="snippet",
-        mine=True,
-    ).execute()
+    print("Checking authenticated YouTube channel...", flush=True)
+
+    try:
+        channel_response = youtube.channels().list(
+            part="snippet",
+            mine=True,
+        ).execute()
+    except HttpError as exc:
+        if exc.resp.status == 403:
+            raise RuntimeError(
+                "YouTube channel verification failed (403). "
+                "The refresh token may lack youtube.readonly permission. "
+                "Reauthorize both youtube.upload and youtube.readonly "
+                "using the same OAuth Client ID and Client Secret."
+            ) from exc
+        raise
 
     channels = channel_response.get("items", [])
 
@@ -73,18 +91,26 @@ def main():
             "No YouTube channel found for these credentials."
         )
 
-    channel = channels[0]
-    actual_channel = channel["id"]
-    channel_name = channel["snippet"]["title"]
+    matching_channel = next(
+        (
+            channel for channel in channels
+            if channel.get("id") == expected_channel
+        ),
+        None,
+    )
 
-    print("Authenticated channel:", channel_name)
-    print("Channel ID:", actual_channel)
-
-    if actual_channel != expected_channel:
+    if matching_channel is None:
+        actual_ids = [channel.get("id") for channel in channels]
         raise RuntimeError(
             "WRONG CHANNEL! Upload cancelled. "
-            f"Expected {expected_channel}, got {actual_channel}"
+            f"Expected {expected_channel}, found {actual_ids}"
         )
+
+    actual_channel = matching_channel["id"]
+    channel_name = matching_channel["snippet"]["title"]
+
+    print("Authenticated channel:", channel_name, flush=True)
+    print("Channel ID:", actual_channel, flush=True)
 
     metadata = json.loads(
         metadata_path.read_text(encoding="utf-8")
@@ -93,8 +119,14 @@ def main():
     title = metadata.get("title", "Mystery Loop")
     description = metadata.get("description", "")
 
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("Video title is missing or invalid.")
+
     if len(title) > 100:
         raise ValueError("YouTube title exceeds 100 characters.")
+
+    if not isinstance(description, str):
+        raise ValueError("Video description must be a string.")
 
     body = {
         "snippet": {
@@ -108,7 +140,7 @@ def main():
         },
     }
 
-    print("Uploading PRIVATE video:", video_path)
+    print("Uploading PRIVATE video:", video_path, flush=True)
 
     media = MediaFileUpload(
         str(video_path),
@@ -130,15 +162,16 @@ def main():
 
         if status:
             print(
-                f"Upload progress: {int(status.progress() * 100)}%"
+                f"Upload progress: {int(status.progress() * 100)}%",
+                flush=True,
             )
 
     video_id = response["id"]
 
-    print("SUCCESS!")
-    print("Video ID:", video_id)
-    print("YouTube URL:", f"https://youtu.be/{video_id}")
-    print("Privacy: PRIVATE")
+    print("SUCCESS!", flush=True)
+    print("Video ID:", video_id, flush=True)
+    print("YouTube URL:", f"https://youtu.be/{video_id}", flush=True)
+    print("Privacy: PRIVATE", flush=True)
 
     output = {
         "video_id": video_id,
@@ -148,7 +181,7 @@ def main():
     }
 
     Path("youtube_upload_result.json").write_text(
-        json.dumps(output, indent=2),
+        json.dumps(output, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
