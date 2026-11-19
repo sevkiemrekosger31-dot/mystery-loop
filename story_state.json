@@ -1,0 +1,51 @@
+
+{
+  "channel": "Mystery Loop",
+  "series_id": 1,
+  "series_name": "There Are 3 Rules at This Motel",
+  "season": 1,
+  "current_episode": 1,
+  "current_part": 1,
+  "total_parts": 3,
+  "completed": false,
+  "published_videos": [],
+  "story": {
+    "location": "Starlite Motor Inn, Route 66, Arizona",
+    "time_period": "1980s atmosphere",
+    "main_character": "Eli Carter",
+    "main_mystery": "Why is Eli registered as a guest in 1987?",
+    "secret_final_reveal": "Mr. Haskins is an older Eli who experienced the time loop.",
+    "revealed_clues": [],
+    "broken_rules": [],
+    "choices_made": [],
+    "unresolved_mysteries": [],
+    "episode_summary": "",
+    "previous_part_summary": ""
+  },
+  "video_settings": {
+    "minimum_duration_seconds": 45,
+    "maximum_duration_seconds": 90,
+    "aspect_ratio": "9:16",
+    "language": "en",
+    "videos_per_day": 2,
+    "timezone": "America/New_York",
+    "publish_times": [
+      "12:30",
+      "19:30"
+    ],
+    "narrator_style": "deep calm mysterious male voice",
+    "subtitles": true,
+    "interactive_choices": true
+  },
+  "visual_settings": {
+    "character_consistency": true,
+    "location_consistency": true,
+    "reference_images_required": true,
+    "style": "cinematic 1980s Arizona horror, red neon glow, film grain",
+    "badge_colors": {
+      "first_part": "red",
+      "middle_part": "blue",
+      "final_part": "gold"
+    }
+  }
+}
