@@ -83,9 +83,8 @@ jobs:
 
           metadata["description"] = metadata.get(
               "description",
-              "You decide the story!\n\n"
-              "What would YOU do? Choose A or B?\n"
-              "Comment your choice below!\n\n"
+              "A mysterious story begins.\n\n"
+              "What would YOU do? Comment A or B.\n"
               "Subscribe and stay tuned for more!\n\n"
               "#MysteryLoop #Shorts #Horror #Mystery"
           )
@@ -101,7 +100,7 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
         run: |
           python upload_youtube.py \
             "$VIDEO_FILE" \
