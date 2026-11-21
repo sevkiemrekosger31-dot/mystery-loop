@@ -1,93 +1,114 @@
 {
-  "series_id": 1,
-  "next_part": 3,
-  "series_plan": {
+  "next_series_number": 1,
+  "active_series": {
     "title": "Static Tide",
     "premise": "Weather observer Mara Venn takes a seven-night relief shift at Gull Rock Station, a lonely cliff outpost whose previous keeper vanished without a trace. On her first night, the old shortwave radio crackles to life. A calm voice reads tomorrow's weather log, and the log includes the line: 'Observer Venn does not log out.' Each day the entries come true, and the fog arrives earlier. Mara must find out who is broadcasting, what happened to keeper Tobias Hale, and why the station keeps replaying one fatal night before the tide takes her too.",
     "total_parts": 5,
     "characters": [
       {
+        "id": "character_1",
         "name": "Mara Venn",
-        "age": "not specified",
         "appearance": "Round white head with a simple black-dot-eyed face. Short black bob haircut with a straight fringe. Thin black stick body. Always wears a small pair of round glasses drawn as two white circles.",
-        "clothing": "Mustard-yellow knit beanie, long teal coat reaching the knees, dark gray trousers, brown boots. Carries a small brown notebook and wears a silver wristwatch drawn as a tiny circle on the left wrist.",
-        "voice": "consistent recurring voice",
-        "role": "established character"
+        "clothes": "Mustard-yellow knit beanie, long teal coat reaching the knees, dark gray trousers, brown boots. Carries a small brown notebook and wears a silver wristwatch drawn as a tiny circle on the left wrist.",
+        "colors": "Teal coat, mustard beanie, black hair, gray trousers, brown boots, silver watch"
       },
       {
+        "id": "character_2",
         "name": "Tobias Hale",
-        "age": "not specified",
         "appearance": "Round white head, tall thin stick body, long gray beard drawn as a downward triangle, bushy gray eyebrows, bald on top. Appears slightly translucent and flickers like static when he is a memory or echo.",
-        "clothing": "Bright red rain slicker with a hood down, black rubber waders, a brass key ring hanging from his belt.",
-        "voice": "consistent recurring voice",
-        "role": "established character"
+        "clothes": "Bright red rain slicker with a hood down, black rubber waders, a brass key ring hanging from his belt.",
+        "colors": "Red slicker, black waders, gray beard, brass key ring"
       },
       {
+        "id": "character_3",
         "name": "Dorian Pike",
-        "age": "not specified",
         "appearance": "Round white head, stocky stick body drawn with a thicker torso line, a short messy ginger hair tuft, a ginger mustache, and a thin white scar line across the left cheek.",
-        "clothing": "Navy-blue fisherman's sweater, olive-green cap, black boots, a coil of rope over the right shoulder.",
-        "voice": "consistent recurring voice",
-        "role": "established character"
+        "clothes": "Navy-blue fisherman's sweater, olive-green cap, black boots, a coil of rope over the right shoulder.",
+        "colors": "Navy sweater, olive cap, ginger hair and mustache, black boots, tan rope"
       },
       {
+        "id": "character_4",
         "name": "Wren Hale",
-        "age": "not specified",
         "appearance": "Round white head, small thin stick body, a messy ponytail drawn as a short curved line, a freckle pattern of three dots on each cheek. Appears only as a faint pale-blue glowing echo.",
-        "clothing": "Oversized orange life vest, rolled-up gray pants, no shoes.",
-        "voice": "consistent recurring voice",
-        "role": "established character"
+        "clothes": "Oversized orange life vest, rolled-up gray pants, no shoes.",
+        "colors": "Orange life vest, gray pants, pale-blue glow, dark brown ponytail"
       }
     ],
     "locations": [
       {
-        "name": "location_1",
-        "visual_description": "Gull Rock Station exterior: a narrow black cliff island under a dark indigo sky. A squat white two-story weather station with a flat roof, a single glowing yellow window, a tall red-and-white striped lattice antenna mast on the right, and a rusty gray foghorn horn on a metal post at the cliff edge. Thick pale-gray fog rolls in from the left. A zigzag stone path leads down to a wooden dock."
+        "id": "location_1",
+        "description": "Gull Rock Station exterior: a narrow black cliff island under a dark indigo sky. A squat white two-story weather station with a flat roof, a single glowing yellow window, a tall red-and-white striped lattice antenna mast on the right, and a rusty gray foghorn horn on a metal post at the cliff edge. Thick pale-gray fog rolls in from the left. A zigzag stone path leads down to a wooden dock."
       },
       {
-        "name": "location_2",
-        "visual_description": "The Radio Room: a small circular-feeling room with dark green walls. A wooden desk in the center holds an old shortwave radio with two big round dials and a glowing amber dial light. A large wall clock stuck at 3:17 hangs above the desk. A tall shelf of identical black logbooks lines the left wall. A round window on the right shows the sea. A single hanging bulb sways slightly."
+        "id": "location_2",
+        "description": "The Radio Room: a small circular-feeling room with dark green walls. A wooden desk in the center holds an old shortwave radio with two big round dials and a glowing amber dial light. A large wall clock stuck at 3:17 hangs above the desk. A tall shelf of identical black logbooks lines the left wall. A round window on the right shows the sea. A single hanging bulb sways slightly."
       },
       {
-        "name": "location_3",
-        "visual_description": "The Foghorn Shed: a narrow concrete shed at the cliff edge with a heavy metal hand-crank, a rusted pressure gauge, a chalkboard marked with tally lines in groups of five, and a small trapdoor in the floor leading to the sea cave below. Lit by a single blue emergency lamp."
+        "id": "location_3",
+        "description": "The Foghorn Shed: a narrow concrete shed at the cliff edge with a heavy metal hand-crank, a rusted pressure gauge, a chalkboard marked with tally lines in groups of five, and a small trapdoor in the floor leading to the sea cave below. Lit by a single blue emergency lamp."
       },
       {
-        "name": "location_4",
-        "visual_description": "The Wooden Dock and Boat: a weathered wooden dock extending into dark water under a low moon drawn as a pale white circle. Dorian's small blue supply boat is tied at the end with a single hanging lantern. In the water beyond, the faint outline of a sunken fishing boat named MARIGOLD shows beneath the waves, with pale-blue glowing lines."
+        "id": "location_4",
+        "description": "The Wooden Dock and Boat: a weathered wooden dock extending into dark water under a low moon drawn as a pale white circle. Dorian's small blue supply boat is tied at the end with a single hanging lantern. In the water beyond, the faint outline of a sunken fishing boat named MARIGOLD shows beneath the waves, with pale-blue glowing lines."
       }
     ],
-    "mystery_solution": "Weather observer Mara Venn takes a shift at Gull Rock Station and finds a radio that broadcasts tomorrow's log in her own voice. She uncovers a loop of repeating weeks tied to the night the fishing boat Marigold wrecked, when keeper Tobias Hale missed the chance to warn his son Wren's boat. With help from Dorian Pike, a survivor of the wreck, Mara repairs the foghorn and sends the missing warning at 3:17 a.m. The loop breaks, the echoes of the past find peace, and Mara leaves the station under clear skies.",
-    "episode_outline": [
+    "arc": [
       "Part 1 - The First Forecast: Mara arrives at Gull Rock after Dorian Pike drops her off nervously and refuses to stay past dusk. In the Radio Room she finds Tobias Hale's last logbook entry, which stops mid-sentence at 3:17 a.m. That night the radio turns on by itself and a voice reads tomorrow's log, ending with 'Observer Venn does not log out.' Mara writes down the predictions to test them.",
       "Part 2 - Forecast Fulfilled: The predictions begin to come true, including a dropped mug, a gull on the antenna and a sudden fog bank. Mara finds shelves of identical logbooks in the Radio Room, each filled with the same week of entries in different handwriting. She realizes other observers have been here before her. Every logbook ends at 3:17 a.m. on the seventh night. She also notices the clock never moves past 3:17.",
       "Part 3 - The Voice Is Familiar: Mara records the broadcast and compares it to her own voice. The radio voice is hers, transmitting from a later repeat of the week. She decodes a pattern in the logbooks: every observer tried to leave on a different night, and every attempt ended with the fog returning and the week resetting. Dorian arrives with supplies, and Mara notices his scar and his refusal to look at the sea. She confronts him. Dorian admits he was a deckhand on the fishing boat Marigold and says the station was supposed to warn them.",
       "Part 4 - The Night of the Marigold: In the Foghorn Shed, Mara finds Tobias's chalk tally of repeated nights and a note: 'Horn failed. Warning never sent.' Tobias appears as a flickering echo in his red slicker and explains. Eleven years ago, a storm hit and the foghorn's crank jammed. Tobias's son Wren was aboard the Marigold as a deckhand. Tobias fell asleep at the radio and missed the call that would have warned them. When the boat wrecked on the rocks, his grief tied the station to that night, replaying it in the hope of someone sending the warning in time. Every observer after him failed to understand the pattern. Wren's pale-blue echo is glimpsed at the cave trapdoor.",
       "Part 5 - Send the Warning: Mara uses the knowledge from all the logbooks to fix the jammed crank with Tobias's brass key and a bent antenna wire, then sends the warning on the exact frequency from the radio room at 3:17 a.m. Dorian, forced to face his guilt, helps hold the crank steady and radios from his own boat, guiding the Marigold away from the rocks in a vision of the past. The fog lifts, the wreck outline in the water dissolves, and Wren's echo smiles and waves. Tobias thanks Mara and fades. The clock finally moves to 3:18. At dawn, Mara signs out of the final logbook and boards Dorian's boat. The radio plays one last forecast: clear skies."
     ],
-    "decision_parts": [
+    "clues": [
+      "Tobias Hale's logbook ends mid-sentence at 3:17 a.m.",
+      "The wall clock in the Radio Room is stuck at 3:17.",
+      "The radio voice reads tomorrow's log, including the line 'Observer Venn does not log out.'",
+      "A shelf of identical logbooks in different handwriting, each covering the same seven nights.",
+      "Chalk tally marks on the Foghorn Shed wall in groups of five, far too many for one week.",
+      "Dorian Pike has a scar on his left cheek and never looks at the sea after dark.",
+      "The sunken outline of the MARIGOLD is visible beneath the dock at night.",
+      "The brass key on Tobias's key ring fits the foghorn's jammed crank.",
+      "The radio voice is Mara's own, broadcasting from a later loop.",
+      "Wren Hale's orange life vest hangs in the cave below the trapdoor.",
+      "Tobias Hale's logbook ends mid-sentence at 3:17 a.m.: 'Fog early. Someone is...'",
+      "The Radio Room clock is stuck at 3:17.",
+      "The radio predicted a dropped mug, a gull on the antenna, and fog by afternoon.",
+      "The radio ended with 'Observer Venn does not log out.'",
+      "Dorian Pike refused to stay past dusk and never looked at the sea.",
+      "A shelf of identical black logbooks lines the Radio Room wall."
+    ],
+    "choices": [
+      "Mara chooses to test the radio's predictions instead of ignoring them.",
+      "Mara chooses to confront Dorian instead of waiting for him to speak.",
+      "Mara chooses to stay past the seventh night instead of leaving on the boat.",
+      "Dorian chooses to help Mara instead of fleeing.",
+      "Mara chooses to send the warning rather than silence the radio.",
+      {
+        "part": 1,
+        "chosen": "A",
+        "a": "Open the black logbooks tonight",
+        "b": "Watch the radio until dawn"
+      }
+    ],
+    "summary": "Weather observer Mara Venn takes a shift at Gull Rock Station and finds a radio that broadcasts tomorrow's log in her own voice. She uncovers a loop of repeating weeks tied to the night the fishing boat Marigold wrecked, when keeper Tobias Hale missed the chance to warn his son Wren's boat. With help from Dorian Pike, a survivor of the wreck, Mara repairs the foghorn and sends the missing warning at 3:17 a.m. The loop breaks, the echoes of the past find peace, and Mara leaves the station under clear skies. Mara Venn arrives at Gull Rock Station, dropped off by a nervous Dorian Pike. She finds keeper Tobias Hale's last logbook entry breaking off at 3:17 a.m. At midnight the radio switches on and reads tomorrow's log, ending with 'Observer Venn does not log out.' Mara writes the predictions down to test them, then must decide whether to open the shelf of logbooks. Canonical choice: A, open the logbooks.",
+    "number": 1,
+    "next_part": 3,
+    "published_parts": [
       1,
-      3
+      2
     ]
   },
-  "episodes": [
-    {
-      "part": 1,
-      "episode_title": "The First Forecast",
-      "summary": "Part 1 - The First Forecast: Mara arrives at Gull Rock after Dorian Pike drops her off nervously and refuses to stay past dusk. In the Radio Room she finds Tobias Hale's last logbook entry, which stops mid-sentence at 3:17 a.m. That night the radio turns on by itself and a voice reads tomorrow's log, ending with 'Observer Venn does not log out.' Mara writes down the predictions to test them. Canonical branch A: Open the black logbooks tonight.",
-      "options": {
-        "A": "Open the black logbooks tonight",
-        "B": "Watch the radio until dawn"
-      },
-      "selected_option": "A"
-    },
-    {
-      "part": 2,
-      "episode_title": "Forecast Fulfilled",
-      "summary": "Part 2 - Forecast Fulfilled: The predictions begin to come true, including a dropped mug, a gull on the antenna and a sudden fog bank. Mara finds shelves of identical logbooks in the Radio Room, each filled with the same week of entries in different handwriting. She realizes other observers have been here before her. Every logbook ends at 3:17 a.m. on the seventh night. She also notices the clock never moves past 3:17. Part 1 branch A was selected: open the black logbooks.",
-      "options": null,
-      "selected_option": null
-    }
-  ],
-  "last_completed_part": 2
+  "history": [],
+  "settings": {
+    "min_parts": 3,
+    "preferred_max_parts": 7,
+    "min_duration_seconds": 45,
+    "max_duration_seconds": 90,
+    "language": "en",
+    "visual_style": "minimalist 2D stick-figure animation, dark cinematic backgrounds",
+    "daily_slots_et": [
+      "12:30",
+      "19:30"
+    ]
+  }
 }
