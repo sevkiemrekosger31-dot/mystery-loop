@@ -973,68 +973,70 @@ def main():
 
         current_time += seconds
 
-    # Final interactive choice screen.
-    last_scene = scenes[-1]
+    # Only decision episodes get an A/B ending.
+    if story.get("choice_a") and story.get("choice_b"):
+        # Final interactive choice screen.
+        last_scene = scenes[-1]
 
-    digest = hashlib.sha256(
-        (
-            last_scene["prompt"] + stem
-        ).encode()
-    ).hexdigest()[:14]
+        digest = hashlib.sha256(
+            (
+                last_scene["prompt"] + stem
+            ).encode()
+        ).hexdigest()[:14]
 
-    last_image = ASSETS / (
-        f"{stem}_{len(scenes):02d}_{digest}.jpg"
-    )
+        last_image = ASSETS / (
+            f"{stem}_{len(scenes):02d}_{digest}.jpg"
+        )
 
-    base = Image.open(
-        last_image
-    ).convert("RGBA")
+        base = Image.open(
+            last_image
+        ).convert("RGBA")
 
-    dark_mask = Image.new(
-        "RGBA",
-        base.size,
-        (0, 0, 0, 110)
-    )
+        dark_mask = Image.new(
+            "RGBA",
+            base.size,
+            (0, 0, 0, 110)
+        )
 
-    base = Image.alpha_composite(
-        base, dark_mask
-    )
+        base = Image.alpha_composite(
+            base, dark_mask
+        )
 
-    choices = [
-        f'A - {story["choice_a"]}',
-        f'B - {story["choice_b"]}',
-        "What would YOU do? Comment A or B."
-    ]
+        choices = [
+            f'A - {story["choice_a"]}',
+            f'B - {story["choice_b"]}',
+            "What would YOU do? Comment A or B."
+        ]
 
-    final_overlay = overlay(
-        "YOUR CHOICE?",
-        badge,
-        choices
-    )
+        final_overlay = overlay(
+            "YOUR CHOICE?",
+            badge,
+            choices
+        )
 
-    base = Image.alpha_composite(
-        base, final_overlay
-    )
+        base = Image.alpha_composite(
+            base, final_overlay
+        )
 
-    final_image = ASSETS / (
-        stem + "_choice.png"
-    )
+        final_image = ASSETS / (
+            stem + "_choice.png"
+        )
 
-    base.convert("RGB").save(
-        final_image
-    )
+        base.convert("RGB").save(
+            final_image
+        )
 
-    choice_clip = ASSETS / (
-        stem + "_choice.mp4"
-    )
+        choice_clip = ASSETS / (
+            stem + "_choice.mp4"
+        )
 
-    render_choice(
-        final_image,
-        choice_clip,
-        seconds=6
-    )
+        render_choice(
+            final_image,
+            choice_clip,
+            seconds=6
+        )
 
-    clips.append(choice_clip)
+        clips.append(choice_clip)
 
     # Combine video scenes.
     concatenate(
