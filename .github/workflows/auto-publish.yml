@@ -82,12 +82,63 @@ jobs:
           else: print('Starting new series:',s['next_series_number'])
           PYCODE
 
+      - name: Snapshot original story state
+        if: steps.gate.outputs.proceed == 'true'
+        run: cp story_state.json "$RUNNER_TEMP/story_state_before.json"
+
       - name: Generate story draft
         if: steps.gate.outputs.proceed == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_MODEL: claude-sonnet-5-5
         run: python story_engine.py
+
+      - name: Normalize candidate state from either story engine version
+        if: steps.gate.outputs.proceed == 'true'
+        run: |
+          python - <<'PYCODE'
+          import json, os, shutil
+          from pathlib import Path
+          original = Path(os.environ['RUNNER_TEMP']) / 'story_state_before.json'
+          committed = Path('story_state.json')
+          candidate = Path('output/next_state.json')
+          before = json.loads(original.read_text(encoding='utf-8'))
+          if not candidate.is_file():
+              # The original 631-line engine writes progress directly to story_state.json.
+              after = json.loads(committed.read_text(encoding='utf-8'))
+              if after == before:
+                  raise RuntimeError('Engine generated no candidate state or updated story state')
+              candidate.parent.mkdir(parents=True, exist_ok=True)
+              candidate.write_text(json.dumps(after, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+              print('Captured candidate state from original engine')
+          else:
+              after = json.loads(candidate.read_text(encoding='utf-8'))
+              print('Using candidate state from patched engine')
+          old_active = before.get('active_series')
+          new_active = after.get('active_series')
+          if old_active:
+              expected_part = int(old_active['next_part'])
+              if expected_part in old_active.get('published_parts', []):
+                  raise RuntimeError('Already published before generation')
+              if expected_part < int(old_active['total_parts']):
+                  if not new_active or int(new_active.get('next_part', -1)) != expected_part + 1:
+                      raise RuntimeError('Candidate did not advance exactly one part')
+                  parts = new_active.setdefault('published_parts', [])
+                  if expected_part not in parts:
+                      parts.append(expected_part)
+              else:
+                  if new_active is not None or int(after.get('next_series_number', -1)) != int(old_active['number']) + 1:
+                      raise RuntimeError('Final part transition invalid')
+          else:
+              if not new_active or int(new_active.get('next_part', -1)) != 2:
+                  raise RuntimeError('New series state invalid')
+              if 1 not in new_active.setdefault('published_parts', []):
+                  new_active['published_parts'].append(1)
+          candidate.write_text(json.dumps(after, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          # Never leave advanced state in working tree before confirmed public upload.
+          shutil.copyfile(original, committed)
+          print('Candidate validated; original story state restored')
+          PYCODE
 
       - name: Select generated story and prevent duplicate
         if: steps.gate.outputs.proceed == 'true'
