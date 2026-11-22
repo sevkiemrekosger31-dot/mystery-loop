@@ -81,7 +81,12 @@
       "Each logbook circles a different night the observer tried to leave, and each attempt ended in fog and a reset.",
       "Dorian Pike was a deckhand on the Marigold and his scar came from the rope.",
       "Dorian says the station never sounded the horn or sent a call.",
-      "The radio also announced 'Dorian Pike does not leave the dock.'"
+      "The radio also announced 'Dorian Pike does not leave the dock.'",
+      "Tobias fell asleep at the radio and missed the 3:17 call.",
+      "The foghorn crank jammed in the storm eleven years ago.",
+      "Wren Hale's pale-blue echo stands in the sea cave below the trapdoor.",
+      "The tally marks count every repeated night.",
+      "Tobias says the station replays the night hoping someone sends the warning in time."
     ],
     "choices": [
       "Mara chooses to test the radio's predictions instead of ignoring them.",
@@ -100,15 +105,22 @@
         "chosen": "A",
         "a": "Go to the Foghorn Shed and find what Dorian is afraid of",
         "b": "Leave tonight on Dorian's boat before the fog closes in"
+      },
+      {
+        "part": 4,
+        "chosen": "A",
+        "a": "Climb down the trapdoor into the sea cave to reach Wren's echo",
+        "b": "Stay and try to force the jammed crank free before the fog arrives"
       }
     ],
-    "summary": "Weather observer Mara Venn takes a shift at Gull Rock Station and finds a radio that broadcasts tomorrow's log in her own voice. She uncovers a loop of repeating weeks tied to the night the fishing boat Marigold wrecked, when keeper Tobias Hale missed the chance to warn his son Wren's boat. With help from Dorian Pike, a survivor of the wreck, Mara repairs the foghorn and sends the missing warning at 3:17 a.m. The loop breaks, the echoes of the past find peace, and Mara leaves the station under clear skies. Mara Venn arrives at Gull Rock Station, dropped off by a nervous Dorian Pike. She finds keeper Tobias Hale's last logbook entry breaking off at 3:17 a.m. At midnight the radio switches on and reads tomorrow's log, ending with 'Observer Venn does not log out.' Mara writes the predictions down to test them, then must decide whether to open the shelf of logbooks. Canonical choice: A, open the logbooks. Mara records the radio broadcast and confirms the voice is her own, speaking from a later repeat of the week. Reading the logbooks, she finds each observer tried to leave on a different night and the fog reset the week every time. Dorian arrives, and Mara notices his scar and that he avoids the sea. She confronts him and he admits he was a deckhand on the Marigold and that the station was supposed to warn them. The radio then names Dorian too. Canonical choice: A, go to the Foghorn Shed.",
+    "summary": "Weather observer Mara Venn takes a shift at Gull Rock Station and finds a radio that broadcasts tomorrow's log in her own voice. She uncovers a loop of repeating weeks tied to the night the fishing boat Marigold wrecked, when keeper Tobias Hale missed the chance to warn his son Wren's boat. With help from Dorian Pike, a survivor of the wreck, Mara repairs the foghorn and sends the missing warning at 3:17 a.m. The loop breaks, the echoes of the past find peace, and Mara leaves the station under clear skies. Mara Venn arrives at Gull Rock Station, dropped off by a nervous Dorian Pike. She finds keeper Tobias Hale's last logbook entry breaking off at 3:17 a.m. At midnight the radio switches on and reads tomorrow's log, ending with 'Observer Venn does not log out.' Mara writes the predictions down to test them, then must decide whether to open the shelf of logbooks. Canonical choice: A, open the logbooks. Mara records the radio broadcast and confirms the voice is her own, speaking from a later repeat of the week. Reading the logbooks, she finds each observer tried to leave on a different night and the fog reset the week every time. Dorian arrives, and Mara notices his scar and that he avoids the sea. She confronts him and he admits he was a deckhand on the Marigold and that the station was supposed to warn them. The radio then names Dorian too. Canonical choice: A, go to the Foghorn Shed. In the Foghorn Shed, Mara finds Tobias's tally marks and the note that the horn failed and the warning was never sent. Tobias's echo explains the Marigold wreck, his son Wren, and how his grief looped the station. Wren's glowing echo appears in the cave below the trapdoor. Canonical choice: A, climb down to the cave.",
     "number": 1,
-    "next_part": 4,
+    "next_part": 5,
     "published_parts": [
       1,
       2,
-      3
+      3,
+      4
     ]
   },
   "history": [],
