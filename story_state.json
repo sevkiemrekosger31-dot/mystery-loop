@@ -77,7 +77,13 @@
       "The painted-shut drawer was sealed by a note signed by the entire town council.",
       "The 1934 attendance book has the thirteenth name scratched out so hard the page tore, with a tiny bell drawn in the margin.",
       "Amos feels sick at the sound of any handbell and cannot remember what he did.",
-      "A real small handbell rang outside the Town Hall, separate from the tower bell, and Amos's red thread pulled toward the door."
+      "A real small handbell rang outside the Town Hall, separate from the tower bell, and Amos's red thread pulled toward the door.",
+      "Pip rang his handbell to guide twelve children home in the 1934 dust storm.",
+      "Pip was shut out when the schoolhouse door was bolted from outside.",
+      "Miss Voss shields the blank thirteenth line because she is a guardian bound to the roll call.",
+      "The town swore never to speak Pip's name out of shame.",
+      "Pip's glowing footprints, one boot and one bare, lead along the red thread across the prairie.",
+      "Amos turns away from Pip and grips his red thread when the bolt is mentioned."
     ],
     "choices": [
       "Part 1: A) Stay in the schoolhouse and watch the chalkboard, or B) Run to the road. Canonical choice: A, stay and watch.",
@@ -96,14 +102,21 @@
         "chosen": "A",
         "a": "Carry the attendance book back to the schoolhouse",
         "b": "Stay and rub the torn page to reveal the lost name"
+      },
+      {
+        "part": 3,
+        "chosen": "B",
+        "a": "Listen to Miss Voss and leave the schoolhouse",
+        "b": "Follow Pip's glowing footprints into the prairie"
       }
     ],
-    "summary": "Nora Quill, an archivist, is assigned to catalog Dry Fork Schoolhouse before demolition. The bell tolls thirteen times each night at 9:41 for twelve known students. Nora discovers an erased boy, Pip Alder, who rang a handbell to guide the other children home in the 1934 dust storm and was shut out by the frightened town, which then chose to forget him. With old Amos Greer, who carries the guilt, and the stern ghostly teacher Miss Voss, who has kept the roll call all these years, Nora recovers Pip's handbell and the missing clapper. At dawn she rings thirteen times as Amos speaks Pip's full name, Pip answers 'Present,' goes home, and the bell finally falls silent. Nora Quill arrives at Dry Fork Schoolhouse the night before demolition. Amos Greer warns her to leave before 9:41. The bell rings thirteen times without the rope moving, and the chalkboard writes twelve names plus a blank thirteenth line with a tiny bell. Nora decides to stay and watch. Having stayed to watch the chalkboard, Nora sees the chalk write Town Hall. Amos brings her to the Records Room, where she finds a 1934 class photo cut to twelve with a sliver of red scarf and the words Cut to twelve on the back. They pry open a drawer sealed by the entire town council and find the 1934 attendance book with a thirteenth name scratched out and a tiny bell in the margin. Amos admits a guilt he can't explain, then a real handbell rings outside and his red thread pulls toward the door. Canonical choice: A, carry the book back to the schoolhouse.",
+    "summary": "Nora Quill, an archivist, is assigned to catalog Dry Fork Schoolhouse before demolition. The bell tolls thirteen times each night at 9:41 for twelve known students. Nora discovers an erased boy, Pip Alder, who rang a handbell to guide the other children home in the 1934 dust storm and was shut out by the frightened town, which then chose to forget him. With old Amos Greer, who carries the guilt, and the stern ghostly teacher Miss Voss, who has kept the roll call all these years, Nora recovers Pip's handbell and the missing clapper. At dawn she rings thirteen times as Amos speaks Pip's full name, Pip answers 'Present,' goes home, and the bell finally falls silent. Nora Quill arrives at Dry Fork Schoolhouse the night before demolition. Amos Greer warns her to leave before 9:41. The bell rings thirteen times without the rope moving, and the chalkboard writes twelve names plus a blank thirteenth line with a tiny bell. Nora decides to stay and watch. Having stayed to watch the chalkboard, Nora sees the chalk write Town Hall. Amos brings her to the Records Room, where she finds a 1934 class photo cut to twelve with a sliver of red scarf and the words Cut to twelve on the back. They pry open a drawer sealed by the entire town council and find the 1934 attendance book with a thirteenth name scratched out and a tiny bell in the margin. Amos admits a guilt he can't explain, then a real handbell rings outside and his red thread pulls toward the door. Canonical choice: A, carry the book back to the schoolhouse. Back at the schoolhouse, Miss Voss appears and orders Nora out, but Nora realizes she is a guardian shielding the blank thirteenth line. Pip Alder's glowing echo reveals that in the 1934 dust storm he rang his handbell to guide twelve children home, then was shut out when the door was bolted from outside. The town vowed never to speak his name. Amos stays silent and ashamed. Pip's glowing footprints and a red thread lead into the prairie. Canonical choice: B, follow Pip's footprints.",
     "number": 2,
-    "next_part": 3,
+    "next_part": 4,
     "published_parts": [
       1,
-      2
+      2,
+      3
     ]
   },
   "history": [
