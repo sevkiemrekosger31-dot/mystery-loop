@@ -83,7 +83,14 @@
       "Miss Voss shields the blank thirteenth line because she is a guardian bound to the roll call.",
       "The town swore never to speak Pip's name out of shame.",
       "Pip's glowing footprints, one boot and one bare, lead along the red thread across the prairie.",
-      "Amos turns away from Pip and grips his red thread when the bolt is mentioned."
+      "Amos turns away from Pip and grips his red thread when the bolt is mentioned.",
+      "Amos only remembers his guilt at night and forgets it by daylight.",
+      "Amos was the older boy who bolted the door, after being told the storm would follow the bell inside.",
+      "Pip's brass handbell, engraved P.A., was hanging from the red thread in the Alder well.",
+      "A locked iron box in the well held the missing bell tower clapper, opened by one of Amos's three iron keys.",
+      "The handbell rings twelve times by itself, then pauses for the thirteenth answer.",
+      "The tower bell rings by memory, calling roll for Pip.",
+      "Amos cannot yet speak Pip's full name aloud."
     ],
     "choices": [
       "Part 1: A) Stay in the schoolhouse and watch the chalkboard, or B) Run to the road. Canonical choice: A, stay and watch.",
@@ -108,15 +115,22 @@
         "chosen": "B",
         "a": "Listen to Miss Voss and leave the schoolhouse",
         "b": "Follow Pip's glowing footprints into the prairie"
+      },
+      {
+        "part": 4,
+        "chosen": "B",
+        "a": "Nora rings the bell alone before dawn",
+        "b": "Nora rings it together with Amos and Miss Voss, speaking the full name"
       }
     ],
-    "summary": "Nora Quill, an archivist, is assigned to catalog Dry Fork Schoolhouse before demolition. The bell tolls thirteen times each night at 9:41 for twelve known students. Nora discovers an erased boy, Pip Alder, who rang a handbell to guide the other children home in the 1934 dust storm and was shut out by the frightened town, which then chose to forget him. With old Amos Greer, who carries the guilt, and the stern ghostly teacher Miss Voss, who has kept the roll call all these years, Nora recovers Pip's handbell and the missing clapper. At dawn she rings thirteen times as Amos speaks Pip's full name, Pip answers 'Present,' goes home, and the bell finally falls silent. Nora Quill arrives at Dry Fork Schoolhouse the night before demolition. Amos Greer warns her to leave before 9:41. The bell rings thirteen times without the rope moving, and the chalkboard writes twelve names plus a blank thirteenth line with a tiny bell. Nora decides to stay and watch. Having stayed to watch the chalkboard, Nora sees the chalk write Town Hall. Amos brings her to the Records Room, where she finds a 1934 class photo cut to twelve with a sliver of red scarf and the words Cut to twelve on the back. They pry open a drawer sealed by the entire town council and find the 1934 attendance book with a thirteenth name scratched out and a tiny bell in the margin. Amos admits a guilt he can't explain, then a real handbell rings outside and his red thread pulls toward the door. Canonical choice: A, carry the book back to the schoolhouse. Back at the schoolhouse, Miss Voss appears and orders Nora out, but Nora realizes she is a guardian shielding the blank thirteenth line. Pip Alder's glowing echo reveals that in the 1934 dust storm he rang his handbell to guide twelve children home, then was shut out when the door was bolted from outside. The town vowed never to speak his name. Amos stays silent and ashamed. Pip's glowing footprints and a red thread lead into the prairie. Canonical choice: B, follow Pip's footprints.",
+    "summary": "Nora Quill, an archivist, is assigned to catalog Dry Fork Schoolhouse before demolition. The bell tolls thirteen times each night at 9:41 for twelve known students. Nora discovers an erased boy, Pip Alder, who rang a handbell to guide the other children home in the 1934 dust storm and was shut out by the frightened town, which then chose to forget him. With old Amos Greer, who carries the guilt, and the stern ghostly teacher Miss Voss, who has kept the roll call all these years, Nora recovers Pip's handbell and the missing clapper. At dawn she rings thirteen times as Amos speaks Pip's full name, Pip answers 'Present,' goes home, and the bell finally falls silent. Nora Quill arrives at Dry Fork Schoolhouse the night before demolition. Amos Greer warns her to leave before 9:41. The bell rings thirteen times without the rope moving, and the chalkboard writes twelve names plus a blank thirteenth line with a tiny bell. Nora decides to stay and watch. Having stayed to watch the chalkboard, Nora sees the chalk write Town Hall. Amos brings her to the Records Room, where she finds a 1934 class photo cut to twelve with a sliver of red scarf and the words Cut to twelve on the back. They pry open a drawer sealed by the entire town council and find the 1934 attendance book with a thirteenth name scratched out and a tiny bell in the margin. Amos admits a guilt he can't explain, then a real handbell rings outside and his red thread pulls toward the door. Canonical choice: A, carry the book back to the schoolhouse. Back at the schoolhouse, Miss Voss appears and orders Nora out, but Nora realizes she is a guardian shielding the blank thirteenth line. Pip Alder's glowing echo reveals that in the 1934 dust storm he rang his handbell to guide twelve children home, then was shut out when the door was bolted from outside. The town vowed never to speak his name. Amos stays silent and ashamed. Pip's glowing footprints and a red thread lead into the prairie. Canonical choice: B, follow Pip's footprints. Nora follows the red thread and Pip's glowing footprints to the Alder farm ruins. Amos confesses that he was the older boy who bolted the schoolhouse door and can only remember at night. In the well, Nora finds Pip's brass handbell engraved P.A. and an iron box that Amos's strange key opens, holding the missing bell tower clapper. The handbell rings twelve times, then waits for a thirteenth answer. Amos cannot speak Pip's full name, and dawn approaches. Canonical choice: B, ring together with Amos and Miss Voss.",
     "number": 2,
-    "next_part": 4,
+    "next_part": 5,
     "published_parts": [
       1,
       2,
-      3
+      3,
+      4
     ]
   },
   "history": [
