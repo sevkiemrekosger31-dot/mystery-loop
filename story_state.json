@@ -1,6 +1,138 @@
 {
   "next_series_number": 3,
-  "active_series": null,
+  "active_series": {
+    "title": "Cabin Nine",
+    "premise": "Juno Marsh takes a lonely night job at the closed-for-season Pale Ridge Gondola. Every night at 2:09 a.m., one cabin that was decommissioned decades ago, Cabin 9, glides silently into the base station with fogged windows and a new forgotten object inside. Each object belongs to someone who vanished in the 1987 whiteout. To stop the loop, Juno must learn what really happened on the mountain that night and bring the last ride home.",
+    "total_parts": 5,
+    "characters": [
+      {
+        "id": "character_1",
+        "name": "Juno Marsh",
+        "appearance": "Stick figure with a round white head, short black bob haircut with straight bangs, small dot eyes, and a determined flat mouth. Always carries a slim flashlight in her right hand.",
+        "clothes": "Orange high-visibility maintenance vest over a dark teal zip jacket, charcoal work pants, black boots, and a lanyard with a white ID badge.",
+        "colors": "Teal, orange, charcoal, black hair"
+      },
+      {
+        "id": "character_2",
+        "name": "Hollis Reed",
+        "appearance": "Tall, slightly stooped stick figure with a round pale head, a thick white mustache drawn as a curved line, and bushy white eyebrows. Walks with a wooden cane.",
+        "clothes": "Faded red wool coat, gray flat cap, brown trousers, and a brass whistle on a cord around his neck.",
+        "colors": "Faded red, gray, brown, white mustache"
+      },
+      {
+        "id": "character_3",
+        "name": "Tilly Brandt",
+        "appearance": "Small stick figure child with a round head and two tiny braids drawn as short curved lines. Seen as a soft pale-blue glowing outline. She wears only one mitten, and the other hand is bare.",
+        "clothes": "Yellow beanie with a white pom-pom, a puffy light blue snowsuit, and one red mitten.",
+        "colors": "Yellow, light blue, red, white glow"
+      },
+      {
+        "id": "character_4",
+        "name": "Garrick Dunmore",
+        "appearance": "Broad-shouldered stick figure with a square head, slicked-back gray hair, and a stern straight-line mouth. Appears only in old photos, the logbook, and flashbacks, drawn in sepia tones.",
+        "clothes": "Dark green resort manager blazer with a gold nameplate, white shirt, black tie, and black gloves.",
+        "colors": "Dark green, gold, black, sepia tone"
+      }
+    ],
+    "locations": [
+      {
+        "id": "location_1",
+        "description": "Pale Ridge Base Station: a narrow concrete-and-wood hall with a single flickering yellow lamp, a rusted turnstile, a faded trail map on the left wall, and a control booth with a cracked glass window on the right. Empty cabin rails run through an open archway at the back into black night. Cold blue light and drifting fog at floor level."
+      },
+      {
+        "id": "location_2",
+        "description": "Cabin 9: a small rounded gondola cabin with a faded green body, a white number 9 on the door, two benches facing each other, and windows fogged from inside. Handprints appear on the glass and a small brass bell hangs above the door. Interior lit by a dim, flickering amber bulb."
+      },
+      {
+        "id": "location_3",
+        "description": "Control Booth: a cramped room with a wall of old analog dials, a red emergency lever under a cracked plastic cover, a desk with a thick brown logbook, a dusty wall clock stopped at 2:09, and a corkboard of yellowed staff photos."
+      },
+      {
+        "id": "location_4",
+        "description": "Summit Station: an exposed wind-battered platform with iron railings, a huge dormant drive wheel, a hand-crank evacuation drive in a red metal box, and endless swirling white snow against a black sky. A single lantern hangs from a hook."
+      }
+    ],
+    "arc": [
+      "Part 1: Juno begins her first night shift and sees Cabin 9 arrive at 2:09 a.m. even though it was decommissioned. Inside is a warm thermos with a lift ticket dated February 1987. The logbook shows an entry written in her handwriting that she does not remember writing.",
+      "Part 2: The next night, a child's red mitten appears in the cabin. Juno finds Hollis Reed, the retired operator, who tells her about the 1987 whiteout. He admits nine riders were stranded and the official record says the lift was empty. He gives her the brass whistle and warns that the lift only listens to its operator.",
+      "Part 3: Juno matches the objects to the missing riders using the corkboard photos. Tilly Brandt appears and leads her to a hidden page in the logbook. It shows Garrick Dunmore ordered the lift shut down to avoid a safety shutdown report, leaving Cabin 9 stuck between towers.",
+      "Part 4: At 2:09 the cabin rises with Juno inside and carries her toward the summit through the whiteout. The riders' echoes show their last hour. Tilly reveals the lift never finished its final run because the evacuation drive was never cranked. Juno must decide whether to trust Hollis, who is waiting at the base with the emergency lever.",
+      "Part 5: At the summit, Juno cranks the evacuation drive by hand while Hollis pulls the base lever and blows his whistle to confirm the final run. Cabin 9 descends, the nine riders step off at last, and Hollis finally signs the true log. At dawn the cabin is gone, the clock moves on to 2:10, and Juno keeps Tilly's red mitten."
+    ],
+    "clues": [
+      "Cabin 9 is listed as decommissioned in 1988 but arrives every night at exactly 2:09.",
+      "The thermos has a lift ticket dated February 1987 and is still warm.",
+      "A logbook entry in Juno's handwriting reads: 'Run 9 not completed.'",
+      "Hollis's brass whistle matches the one drawn in the operator's photo on the corkboard.",
+      "The wall clock in the control booth stopped at 2:09.",
+      "The red mitten has a name tag reading TILLY B.",
+      "A hidden logbook page signed by Garrick Dunmore orders: 'Do not log Run 9. Report lift empty.'",
+      "The evacuation drive crank at the summit has never been used, and its seal is intact.",
+      "Cabin 9 arrives silently at 2:09 a.m. with no power to the rails.",
+      "The thermos is still warm and has a lift ticket dated February 1987.",
+      "The booth wall clock is stopped at 2:09.",
+      "A logbook entry in Juno's handwriting, which she doesn't remember writing, has ink that is still wet."
+    ],
+    "choices": [
+      {
+        "part": 1,
+        "question": "Does Juno open the cabin door or read the logbook first?",
+        "options": [
+          "A: Open the cabin door",
+          "B: Read the logbook"
+        ],
+        "canonical": "A"
+      },
+      {
+        "part": 2,
+        "question": "Does Juno trust Hollis's warning or investigate the corkboard alone?",
+        "options": [
+          "A: Trust Hollis and take the whistle",
+          "B: Search the corkboard alone"
+        ],
+        "canonical": "A"
+      },
+      {
+        "part": 3,
+        "question": "Does Juno follow Tilly to the hidden page or ride the cabin right away?",
+        "options": [
+          "A: Follow Tilly to the hidden page",
+          "B: Ride Cabin 9 immediately"
+        ],
+        "canonical": "A"
+      },
+      {
+        "part": 4,
+        "question": "Does Juno stay in the cabin to the summit or get off at the stuck tower?",
+        "options": [
+          "A: Ride to the summit",
+          "B: Get off at the stuck tower"
+        ],
+        "canonical": "A"
+      },
+      {
+        "part": 5,
+        "question": "Does Juno keep the red mitten or leave it in the cabin?",
+        "options": [
+          "A: Keep the mitten",
+          "B: Leave it behind"
+        ],
+        "canonical": "A"
+      },
+      {
+        "part": 1,
+        "chosen": "A",
+        "a": "Open the cabin door",
+        "b": "Read the logbook"
+      }
+    ],
+    "summary": "Night technician Juno Marsh watches a decommissioned gondola, Cabin 9, arrive each night at 2:09 carrying belongings of riders lost in a 1987 whiteout. With help from retired operator Hollis Reed and the ghost of a child named Tilly, she discovers the manager Garrick Dunmore buried the stranded run to avoid a shutdown report. Juno rides to the summit, cranks the unused evacuation drive, and brings Cabin 9 home as Hollis blows the whistle to complete the final run. The nine riders step off, the stopped clock moves to 2:10, and Juno keeps Tilly's red mitten. On her first night shift at the closed Pale Ridge Gondola, Juno Marsh watches decommissioned Cabin 9 glide in at 2:09 a.m. She finds a warm thermos with a February 1987 lift ticket, then a logbook line in her own handwriting she doesn't remember writing. The cabin door swings wider, and she must choose between opening it and reading the logbook. The canonical choice is to open the cabin door.",
+    "number": 3,
+    "next_part": 2,
+    "published_parts": [
+      1
+    ]
+  },
   "history": [
     {
       "number": 1,
