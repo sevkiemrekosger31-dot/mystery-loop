@@ -1,144 +1,18 @@
 {
-  "next_series_number": 2,
-  "active_series": {
-    "title": "The Thirteenth Bell",
-    "premise": "Nora Quill, a young archivist, is hired to catalog the contents of the abandoned Dry Fork Schoolhouse before it is demolished. Every night at 9:41 the rusted bell rings thirteen times, though the schoolhouse has only twelve desks and the town records list only twelve students. When a chalk roll call starts writing itself on the blackboard with a thirteenth name that no one in town remembers, Nora must find out who was erased, why the town chose to forget, and what the bell is calling for before the demolition crew arrives at dawn.",
-    "total_parts": 5,
-    "characters": [
-      {
-        "id": "character_1",
-        "name": "Nora Quill",
-        "appearance": "Stick figure with a round white head, short black bob haircut with straight bangs, small black dot eyes, and a thin determined mouth line. Slightly shorter than the other adult figure.",
-        "clothes": "Mustard-yellow raincoat over a dark gray sweater, black trousers, brown boots, and a brown canvas satchel across her chest. Wears a small silver whistle on a cord around her neck and carries a round white flashlight.",
-        "colors": "Mustard yellow, charcoal gray, brown, silver"
-      },
-      {
-        "id": "character_2",
-        "name": "Amos Greer",
-        "appearance": "Tall, thin stick figure with a white round head, bushy white eyebrows, a white handlebar mustache, and a slight stoop. Moves slowly with a wooden cane.",
-        "clothes": "Faded green flannel jacket, gray work trousers, black suspenders, and a flat tan cap. Carries a ring of three iron keys on his belt and a dented tin lantern.",
-        "colors": "Faded green, tan, gray, rust-orange lantern glow"
-      },
-      {
-        "id": "character_3",
-        "name": "Pip Alder",
-        "appearance": "Small stick figure child with a round pale-blue-tinted head, messy spiky short hair outlined in light blue, and a faint glowing outline. His feet never quite touch the floor.",
-        "clothes": "Oversized pale gray knee-length coat, rolled-up shorts, one boot and one bare foot, and a red wool scarf that trails behind him. Holds a small brass handbell.",
-        "colors": "Pale blue glow, light gray, bright red scarf, brass gold"
-      },
-      {
-        "id": "character_4",
-        "name": "Miss Cordelia Voss",
-        "appearance": "Tall stick figure with a white round head and a tight gray bun on top, thin round spectacles, and a stern straight mouth. Semi-transparent and flickers like old film, always holds a wooden pointer stick.",
-        "clothes": "High-collared long black dress with a white cameo brooch, and a long gray shawl. No shoes visible, since the dress covers her feet.",
-        "colors": "Black, gray, white brooch, dusty gray static flicker"
-      }
-    ],
-    "locations": [
-      {
-        "id": "location_1",
-        "description": "Dry Fork Schoolhouse: a small one-room wooden schoolhouse with peeling white paint, a crooked bell tower on the roof, and a sagging front porch with three steps. Inside are twelve small wooden desks in three rows, a large black chalkboard on the front wall, a cold iron stove in the corner, a wall clock stopped at 9:41, and dusty windows letting in pale moonlight. The bell rope hangs by the door."
-      },
-      {
-        "id": "location_2",
-        "description": "The Dry Fork Road and empty prairie: a flat, wide, dark-blue field with dead gray grass, a single dirt road, one leaning fence line, and a distant lone grain silo silhouette. Drifting dust and a heavy moon in the sky."
-      },
-      {
-        "id": "location_3",
-        "description": "Dry Fork Town Hall Records Room: a cramped, low-ceilinged room lined with tall wooden shelves of cardboard boxes and ledgers, a single hanging bulb swinging gently, a heavy oak table, and a green metal filing cabinet with one drawer that has been painted shut. Brown water stains on the walls."
-      },
-      {
-        "id": "location_4",
-        "description": "Alder Farm ruins: the remains of a farmhouse with only a stone chimney and a half-collapsed porch standing in the prairie. A rusted well, a dead tree with a broken swing, and a faint trail of red thread leading toward the schoolhouse in the distance."
-      }
-    ],
-    "arc": [
-      "Part 1: Nora arrives to catalog the schoolhouse the night before demolition. Amos warns her to leave before 9:41. The bell rings thirteen times, the chalkboard begins writing a roll call of twelve names, and a thirteenth line appears blank, with a small bell drawn beside it.",
-      "Part 2: Nora searches the Town Hall records and finds the class photo with twelve children and one cropped edge showing a red scarf. A painted-shut drawer holds the 1934 attendance book where the thirteenth name has been scratched out. Amos reveals he has carried a guilty feeling he cannot explain.",
-      "Part 3: Back at the schoolhouse, Miss Voss appears and tries to drive Nora out, but Nora sees that the teacher is not a villain but a guardian bound to the roll call. Pip's glowing echo reveals the truth: during the dust storm of 1934, Pip rang his handbell to guide the twelve students home and was left behind when the adults sealed the doors. The town agreed never to speak his name out of shame.",
-      "Part 4: Nora follows the red thread to the Alder farm ruins, where Amos confesses that he was the older boy who locked the door and has forgotten why only in the daylight. She finds Pip's brass handbell, the bell tower's missing clapper, and learns the bell has been ringing thirteen times because it counts Pip as still missing, with the thirteenth ring waiting for an answer.",
-      "Part 5: As the demolition trucks approach at dawn, Nora, Amos, and Miss Voss complete the roll call aloud, Amos speaking Pip's full name for the first time in ninety years. Nora rings the bell thirteen times with the clapper restored, Pip answers 'Present,' and he walks home through the opened door. The clock finally moves past 9:41, the bell falls silent, and the chalkboard wipes clean except for one name written in full."
-    ],
-    "clues": [
-      "The bell rings thirteen times at 9:41, but there are only twelve desks.",
-      "The chalkboard roll call has a blank thirteenth line with a tiny bell drawn beside it.",
-      "The class photo has its right edge cropped, with a sliver of red scarf visible.",
-      "The 1934 attendance book has a thirteenth line scratched out so hard it tore the page.",
-      "The painted-shut drawer in Town Hall was sealed by the whole town council, per a signed note.",
-      "Amos feels sick whenever he hears a handbell, and he keeps a red thread knotted around his key ring.",
-      "The bell tower's clapper is missing, so the sound is not coming from the metal bell.",
-      "A trail of red thread leads from the schoolhouse porch to the Alder farm ruins.",
-      "Pip's brass handbell is buried in the Alder well, and its handle is engraved with the initials P.A.",
-      "Amos Greer wears a red thread knotted around his key ring and grips it nervously.",
-      "The bell rope never moves when the bell rings.",
-      "The thirteenth chalk line is blank, with a tiny bell drawn beside it.",
-      "The wall clock is stopped at 9:41, the same time the bell rings.",
-      "The class photo's right edge was deliberately cut off, leaving only a sliver of red wool, and the back says: Cut to twelve.",
-      "The painted-shut drawer was sealed by a note signed by the entire town council.",
-      "The 1934 attendance book has the thirteenth name scratched out so hard the page tore, with a tiny bell drawn in the margin.",
-      "Amos feels sick at the sound of any handbell and cannot remember what he did.",
-      "A real small handbell rang outside the Town Hall, separate from the tower bell, and Amos's red thread pulled toward the door.",
-      "Pip rang his handbell to guide twelve children home in the 1934 dust storm.",
-      "Pip was shut out when the schoolhouse door was bolted from outside.",
-      "Miss Voss shields the blank thirteenth line because she is a guardian bound to the roll call.",
-      "The town swore never to speak Pip's name out of shame.",
-      "Pip's glowing footprints, one boot and one bare, lead along the red thread across the prairie.",
-      "Amos turns away from Pip and grips his red thread when the bolt is mentioned.",
-      "Amos only remembers his guilt at night and forgets it by daylight.",
-      "Amos was the older boy who bolted the door, after being told the storm would follow the bell inside.",
-      "Pip's brass handbell, engraved P.A., was hanging from the red thread in the Alder well.",
-      "A locked iron box in the well held the missing bell tower clapper, opened by one of Amos's three iron keys.",
-      "The handbell rings twelve times by itself, then pauses for the thirteenth answer.",
-      "The tower bell rings by memory, calling roll for Pip.",
-      "Amos cannot yet speak Pip's full name aloud."
-    ],
-    "choices": [
-      "Part 1: A) Stay in the schoolhouse and watch the chalkboard, or B) Run to the road. Canonical choice: A, stay and watch.",
-      "Part 2: A) Open the painted-shut drawer, or B) Question Amos first. Canonical choice: A, open the drawer.",
-      "Part 3: A) Listen to Miss Voss and leave the building, or B) Follow Pip's glowing footprints. Canonical choice: B, follow Pip's footprints.",
-      "Part 4: A) Search the Alder well, or B) Climb the bell tower to find the clapper. Canonical choice: A, search the well, then recover the clapper with Amos's keys.",
-      "Part 5: A) Ring the bell alone, or B) Ring it together with Amos and Miss Voss saying the full name. Canonical choice: B, together.",
-      {
-        "part": 1,
-        "chosen": "A",
-        "a": "Stay in the schoolhouse and watch the chalkboard",
-        "b": "Run to the road after Amos"
-      },
-      {
-        "part": 2,
-        "chosen": "A",
-        "a": "Carry the attendance book back to the schoolhouse",
-        "b": "Stay and rub the torn page to reveal the lost name"
-      },
-      {
-        "part": 3,
-        "chosen": "B",
-        "a": "Listen to Miss Voss and leave the schoolhouse",
-        "b": "Follow Pip's glowing footprints into the prairie"
-      },
-      {
-        "part": 4,
-        "chosen": "B",
-        "a": "Nora rings the bell alone before dawn",
-        "b": "Nora rings it together with Amos and Miss Voss, speaking the full name"
-      }
-    ],
-    "summary": "Nora Quill, an archivist, is assigned to catalog Dry Fork Schoolhouse before demolition. The bell tolls thirteen times each night at 9:41 for twelve known students. Nora discovers an erased boy, Pip Alder, who rang a handbell to guide the other children home in the 1934 dust storm and was shut out by the frightened town, which then chose to forget him. With old Amos Greer, who carries the guilt, and the stern ghostly teacher Miss Voss, who has kept the roll call all these years, Nora recovers Pip's handbell and the missing clapper. At dawn she rings thirteen times as Amos speaks Pip's full name, Pip answers 'Present,' goes home, and the bell finally falls silent. Nora Quill arrives at Dry Fork Schoolhouse the night before demolition. Amos Greer warns her to leave before 9:41. The bell rings thirteen times without the rope moving, and the chalkboard writes twelve names plus a blank thirteenth line with a tiny bell. Nora decides to stay and watch. Having stayed to watch the chalkboard, Nora sees the chalk write Town Hall. Amos brings her to the Records Room, where she finds a 1934 class photo cut to twelve with a sliver of red scarf and the words Cut to twelve on the back. They pry open a drawer sealed by the entire town council and find the 1934 attendance book with a thirteenth name scratched out and a tiny bell in the margin. Amos admits a guilt he can't explain, then a real handbell rings outside and his red thread pulls toward the door. Canonical choice: A, carry the book back to the schoolhouse. Back at the schoolhouse, Miss Voss appears and orders Nora out, but Nora realizes she is a guardian shielding the blank thirteenth line. Pip Alder's glowing echo reveals that in the 1934 dust storm he rang his handbell to guide twelve children home, then was shut out when the door was bolted from outside. The town vowed never to speak his name. Amos stays silent and ashamed. Pip's glowing footprints and a red thread lead into the prairie. Canonical choice: B, follow Pip's footprints. Nora follows the red thread and Pip's glowing footprints to the Alder farm ruins. Amos confesses that he was the older boy who bolted the schoolhouse door and can only remember at night. In the well, Nora finds Pip's brass handbell engraved P.A. and an iron box that Amos's strange key opens, holding the missing bell tower clapper. The handbell rings twelve times, then waits for a thirteenth answer. Amos cannot speak Pip's full name, and dawn approaches. Canonical choice: B, ring together with Amos and Miss Voss.",
-    "number": 2,
-    "next_part": 5,
-    "published_parts": [
-      1,
-      2,
-      3,
-      4
-    ]
-  },
+  "next_series_number": 3,
+  "active_series": null,
   "history": [
     {
       "number": 1,
       "title": "Static Tide",
       "parts": 5,
       "summary": "ains the Marigold wreck, his son Wren, and how his grief looped the station. Wren's glowing echo appears in the cave below the trapdoor. Canonical choice: A, climb down to the cave. Mara frees the jammed foghorn with Tobias's brass key and a bent antenna wire, with Dorian holding the crank. At 3:17 she broadcasts the warning in her own voice while Dorian radios from his boat. The Marigold turns from the rocks, the wreck dissolves, Wren waves goodbye and Tobias fades. The clock reaches 3:18. Mara signs out at dawn, and the radio forecasts clear skies. She is left with the brass key, still warm."
+    },
+    {
+      "number": 2,
+      "title": "The Thirteenth Bell",
+      "parts": 5,
+      "summary": "s strange key opens, holding the missing bell tower clapper. The handbell rings twelve times, then waits for a thirteenth answer. Amos cannot speak Pip's full name, and dawn approaches. Canonical choice: B, ring together with Amos and Miss Voss. At dawn, Nora restores the clapper while Amos speaks Pip's full name, Philip Alder, and Miss Voss completes the roll. Nora rings thirteen times, Pip answers Present and walks home through the opened door. The clock passes 9:41, Miss Voss fades, and one name stays on the chalkboard. Demolition trucks arrive, leaving a final choice about the schoolhouse."
     }
   ],
   "settings": {
