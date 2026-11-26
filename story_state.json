@@ -71,7 +71,13 @@
       "Cabin 9 arrives silently at 2:09 a.m. with no power to the rails.",
       "The thermos is still warm and has a lift ticket dated February 1987.",
       "The booth wall clock is stopped at 2:09.",
-      "A logbook entry in Juno's handwriting, which she doesn't remember writing, has ink that is still wet."
+      "A logbook entry in Juno's handwriting, which she doesn't remember writing, has ink that is still wet.",
+      "The red mitten is damp and has a TILLY B. name tag.",
+      "Hollis Reed is the operator in the corkboard photo wearing the brass whistle.",
+      "Nine riders were stranded on the last run in February 1987.",
+      "The official record says the lift was empty.",
+      "Hollis gives Juno the whistle and warns the lift only listens to its operator.",
+      "A small bare-fingered handprint appears on Cabin 9's window from the inside."
     ],
     "choices": [
       {
@@ -124,13 +130,20 @@
         "chosen": "A",
         "a": "Open the cabin door",
         "b": "Read the logbook"
+      },
+      {
+        "part": 2,
+        "chosen": "A",
+        "a": "Trust Hollis, keep the whistle, and wait for the next ride with him",
+        "b": "Ignore Hollis and search the corkboard alone"
       }
     ],
-    "summary": "Night technician Juno Marsh watches a decommissioned gondola, Cabin 9, arrive each night at 2:09 carrying belongings of riders lost in a 1987 whiteout. With help from retired operator Hollis Reed and the ghost of a child named Tilly, she discovers the manager Garrick Dunmore buried the stranded run to avoid a shutdown report. Juno rides to the summit, cranks the unused evacuation drive, and brings Cabin 9 home as Hollis blows the whistle to complete the final run. The nine riders step off, the stopped clock moves to 2:10, and Juno keeps Tilly's red mitten. On her first night shift at the closed Pale Ridge Gondola, Juno Marsh watches decommissioned Cabin 9 glide in at 2:09 a.m. She finds a warm thermos with a February 1987 lift ticket, then a logbook line in her own handwriting she doesn't remember writing. The cabin door swings wider, and she must choose between opening it and reading the logbook. The canonical choice is to open the cabin door.",
+    "summary": "Night technician Juno Marsh watches a decommissioned gondola, Cabin 9, arrive each night at 2:09 carrying belongings of riders lost in a 1987 whiteout. With help from retired operator Hollis Reed and the ghost of a child named Tilly, she discovers the manager Garrick Dunmore buried the stranded run to avoid a shutdown report. Juno rides to the summit, cranks the unused evacuation drive, and brings Cabin 9 home as Hollis blows the whistle to complete the final run. The nine riders step off, the stopped clock moves to 2:10, and Juno keeps Tilly's red mitten. On her first night shift at the closed Pale Ridge Gondola, Juno Marsh watches decommissioned Cabin 9 glide in at 2:09 a.m. She finds a warm thermos with a February 1987 lift ticket, then a logbook line in her own handwriting she doesn't remember writing. The cabin door swings wider, and she must choose between opening it and reading the logbook. The canonical choice is to open the cabin door. The night after opening Cabin 9's door, Juno finds a damp red mitten with a TILLY B. name tag. She recognizes Hollis Reed on the corkboard, and he appears at the station. He reveals nine riders were stranded in the 1987 whiteout, the official record says the lift was empty, and he gives her his brass whistle with a warning that the lift only listens to its operator. A small handprint appears on the cabin glass. Canonical choice: Juno trusts Hollis and keeps the whistle.",
     "number": 3,
-    "next_part": 2,
+    "next_part": 3,
     "published_parts": [
-      1
+      1,
+      2
     ]
   },
   "history": [
