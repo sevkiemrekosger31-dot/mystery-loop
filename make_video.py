@@ -15,14 +15,14 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
-from openai import OpenAI
+from openai import OpenAI, BadRequestError
 
 # ==========================================
 # MYSTERY LOOP - CINEMATIC VIDEO ENGINE
 # Original soundtrack + sound effects
 # ==========================================
 
-client = OpenAI()
+client = OpenAI(timeout=180, max_retries=2)
 
 ROOT = Path(".")
 OUT = ROOT / "video_output"
@@ -39,9 +39,7 @@ SAMPLE_RATE = 24000
 MUSIC_LEVEL = 0.15
 VOICE_LEVEL = 1.0
 
-IMAGE_MODEL = os.getenv(
-    "IMAGE_MODEL", "gpt-image-1-mini"
-)
+IMAGE_MODEL = "gpt-image-2.6-flare"
 TTS_MODEL = os.getenv("TTS_MODEL", "tts-1")
 TTS_VOICE = os.getenv("TTS_VOICE", "onyx")
 
@@ -282,11 +280,25 @@ def generate_image(prompt, filename):
         + str(prompt)
     )
 
-    result = client.images.generate(
-        model=IMAGE_MODEL,
-        prompt=full_prompt,
-        size="1024x1536"
-    )
+    try:
+        result = client.images.generate(
+            model=IMAGE_MODEL,
+            prompt=full_prompt,
+            size="1024x1536"
+        )
+    except BadRequestError as exc:
+        if not any(term in str(exc).lower() for term in (
+            "safety", "content_policy", "moderation", "violence"
+        )):
+            raise
+        print("Scene rejected; using a nonviolent establishing shot.", flush=True)
+        result = client.images.generate(
+            model=IMAGE_MODEL,
+            prompt=("Vertical minimalist 2D mystery animation background. "
+                    "An empty quiet hallway with a closed door, soft shadows, "
+                    "atmospheric lighting, no people, no text or logos."),
+            size="1024x1536"
+        )
 
     encoded = result.data[0].b64_json
 
@@ -807,10 +819,10 @@ def mix_cinematic_audio(
     # Final music gain is approximately 15%.
     filters = (
         "[0:a]aresample=44100,"
-        "volume=1.0[voice];"
+        "volume=1.0,asplit=2[voice][voice_sidechain];"
         "[1:a]aresample=44100,"
         f"volume={MUSIC_LEVEL}[music];"
-        "[music][voice]"
+        "[music][voice_sidechain]"
         "sidechaincompress="
         "threshold=0.025:"
         "ratio=5:"
@@ -848,6 +860,7 @@ def mix_cinematic_audio(
 
 def main():
     print("MYSTERY LOOP ENGINE STARTED", flush=True)
+    print("Using image model:", IMAGE_MODEL, flush=True)
     print("Script:", Path(__file__).resolve(), flush=True)
     print("Working directory:", Path.cwd(), flush=True)
     if len(sys.argv) < 2:
