@@ -83,7 +83,14 @@
       "The Conductor punched a hole in Ines's clipboard sheet",
       "The vision shows the Night Mail entering the tunnel on a red signal",
       "A shadow with a flat cap and red lantern grips the lever in the vision",
-      "Basil is climbing the cabin stairs"
+      "Basil is climbing the cabin stairs",
+      "Basil Okafor was the signalman on duty on 14 November 1987",
+      "Basil fell asleep, panicked and set the signal red to hide a switch mistake",
+      "The unfinished tunnel swallowed the Night Mail",
+      "Basil's guilt created the loop",
+      "The Conductor's condition: every item claimed by name and the signal changed by the one who set it",
+      "Dot's ticket appears as the last unclaimed item, seat 23",
+      "Edda Calloway, Ines's grandmother, is named as the passenger who held Dot's hand"
     ],
     "choices": [
       {
@@ -139,15 +146,22 @@
         "chosen": "A",
         "a": "Confront Basil now",
         "b": "Search for the missing ledger page first"
+      },
+      {
+        "part": 4,
+        "chosen": "A",
+        "a": "Ask Basil to climb the stairs and pull the lever himself",
+        "b": "Take the lever herself to spare him the final walk"
       }
     ],
-    "summary": "Ines Calloway works nights at the lost property office of the closed Harrow Lane Station, where items from the vanished 1987 Night Mail appear at 11:52 each night. With the help of Dot, a child ghost, and the silent Conductor, she discovers that signalman Basil Okafor set the signal red after a mistake and trapped the train in the tunnel. Ines returns all 41 items by name, Basil pulls the lever to green, and the train finally arrives. The loop ends, the clock reaches 11:53, and Ines is left with Dot's yellow umbrella. On her first night at the Harrow Lane Station lost property office, Ines sees a green coat button appear at 11:52 with a tag reading Claim by dawn, stamped 14 November 1987, seat 23. Basil warns her never to read the tags. On Platform Zero she sees Dot, a pale child with a coat missing one button. The tag flips over to show non-human handwriting. Ines reads the tags and finds all 41 items belong to the Night Mail passengers. She returns Dot's yellow umbrella on Platform Zero, and Dot says the train is still arriving. Ines sees Basil hide a brass key in his lantern base, then finds a clipping saying the signalman was never named. With the key in hand and the red lamp pulsing, she must choose between following Dot to the cabin or chasing Basil. The canonical choice is to follow Dot. Ines uses Basil's key to enter the Signal Cabin and finds the ledger's final page torn out. The red lamp pulses as she nears the lever. The Conductor punches a hole in her clipboard sheet and shows the Night Mail entering the tunnel on red, with a shadow in a flat cap and lantern at the lever. Basil climbs the stairs. The canonical choice is to confront Basil.",
+    "summary": "Ines Calloway works nights at the lost property office of the closed Harrow Lane Station, where items from the vanished 1987 Night Mail appear at 11:52 each night. With the help of Dot, a child ghost, and the silent Conductor, she discovers that signalman Basil Okafor set the signal red after a mistake and trapped the train in the tunnel. Ines returns all 41 items by name, Basil pulls the lever to green, and the train finally arrives. The loop ends, the clock reaches 11:53, and Ines is left with Dot's yellow umbrella. On her first night at the Harrow Lane Station lost property office, Ines sees a green coat button appear at 11:52 with a tag reading Claim by dawn, stamped 14 November 1987, seat 23. Basil warns her never to read the tags. On Platform Zero she sees Dot, a pale child with a coat missing one button. The tag flips over to show non-human handwriting. Ines reads the tags and finds all 41 items belong to the Night Mail passengers. She returns Dot's yellow umbrella on Platform Zero, and Dot says the train is still arriving. Ines sees Basil hide a brass key in his lantern base, then finds a clipping saying the signalman was never named. With the key in hand and the red lamp pulsing, she must choose between following Dot to the cabin or chasing Basil. The canonical choice is to follow Dot. Ines uses Basil's key to enter the Signal Cabin and finds the ledger's final page torn out. The red lamp pulses as she nears the lever. The Conductor punches a hole in her clipboard sheet and shows the Night Mail entering the tunnel on red, with a shadow in a flat cap and lantern at the lever. Basil climbs the stairs. The canonical choice is to confront Basil. Ines confronts Basil in the Signal Cabin and he confesses: he fell asleep, misset the switch, then panicked and set the signal red, sending the Night Mail into the unfinished tunnel. His guilt created the loop. The Conductor states the condition: every item claimed by name, and the signal changed by the one who set it. The final item appears, Dot's ticket for seat 23, with Edda Calloway, Ines's grandmother, named as the passenger who held Dot's hand. Dilemma: Basil pulls the lever, or Ines does. Canonical: Basil pulls it.",
     "number": 4,
-    "next_part": 4,
+    "next_part": 5,
     "published_parts": [
       1,
       2,
-      3
+      3,
+      4
     ]
   },
   "history": [
