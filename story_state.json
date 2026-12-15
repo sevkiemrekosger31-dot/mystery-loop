@@ -1,6 +1,128 @@
 {
   "next_series_number": 5,
-  "active_series": null,
+  "active_series": {
+    "title": "Moth Hollow Drive-In",
+    "premise": "On her first night shift at a drive-in cinema that closed thirty years ago and is being reopened for one summer, sixteen-year-old Posy Hargrove watches the dead screen light up by itself. It plays a black-and-white film of tonight: the same lot, the same cars, and Posy herself. Each reel shows the next ten minutes before they happen. The film is the work of Ambrose Quill, a projectionist who vanished on the 1994 closing night. Only seven reels exist, and the eighth is missing. Posy must use the film to survive the night, learn what happened in the booth, and find the last reel before the screen goes dark with Ambrose still inside it.",
+    "total_parts": 5,
+    "characters": [
+      {
+        "id": "character_1",
+        "name": "Posy Hargrove",
+        "appearance": "Teen stick figure with a round white head, a short black bob with straight bangs, and small dot eyes. Slim, slightly hunched posture, always holding a flashlight. A yellow hair clip sits on the left side of her head.",
+        "clothes": "Mustard-yellow snack-bar apron over a navy hoodie, dark gray jeans, white sneakers, and a paper name tag reading POSY.",
+        "colors": "Navy, mustard yellow, charcoal gray, white; black outlines."
+      },
+      {
+        "id": "character_2",
+        "name": "Ambrose Quill",
+        "appearance": "Tall, thin stick figure drawn in flickering gray-white, like old film. Swept-back gray hair, round wire glasses, a slight stoop. He appears only on the screen, in window reflections, and as a faint figure in the projection beam. He speaks through white subtitle text.",
+        "clothes": "Long cardigan with big buttons, rolled shirtsleeves, and a long scarf printed with a film-strip pattern.",
+        "colors": "Silver-gray and white with a faint sepia glow; the scarf has black and white squares."
+      },
+      {
+        "id": "character_3",
+        "name": "Ruth Delacroix",
+        "appearance": "Adult stick figure with a round head and tight, bright red curly hair tied in a high puff. Sharp, tired eyebrows and an upright, brisk posture. A heavy ring of keys hangs from her belt and jingles in every scene.",
+        "clothes": "Forest-green raincoat, black trousers, black boots, and a silver whistle on a cord.",
+        "colors": "Forest green, black, bright red hair, silver accents."
+      },
+      {
+        "id": "character_4",
+        "name": "Walter Delacroix",
+        "appearance": "Appears only as a tall black stick-figure silhouette in the film and in the dark. He has a round head with a flat-brimmed hat, a wide-shouldered coat, and a ticket punch in his hand. His face is always blank white. His outline stutters like a skipping frame.",
+        "clothes": "Long black overcoat, black hat with a red band, and a gold pocket-watch chain.",
+        "colors": "Solid black with a single red hatband and gold chain."
+      }
+    ],
+    "locations": [
+      {
+        "id": "location_1",
+        "description": "The main lot of Moth Hollow Drive-In at night. A giant cracked white screen stands on the left, with curved rows of low grass mounds and about twenty dented speaker poles on metal stands. Faint moths swirl around tall amber lamp posts. A single rusted sign at the entrance reads MOTH HOLLOW with the O flickering. A dark pine forest rings the lot. A thin, dusty blue-gray fog hangs over the ground."
+      },
+      {
+        "id": "location_2",
+        "description": "The snack bar, a squat cream-colored building with a red-and-white striped awning and a long counter. Inside are a glass popcorn machine with a brass kettle, a flickering yellow neon HOT DOGS sign, a cracked checkerboard floor, a wall clock stopped at 11:40, a cash drawer, and a corkboard of curled old flyers. The warm yellow light is the only warm color in the setting."
+      },
+      {
+        "id": "location_3",
+        "description": "The projection booth, a narrow concrete room above the snack bar, reached by a steel spiral staircase. Inside are a huge black 35mm projector with two round reel arms, shelves of rusted film cans numbered 1 to 8 (can 8 is empty), a small square window facing the screen, a scorched wall on the right, and a heavy door with a brass lock. Dust floats in the beam. The only light is a pale blue-white shaft from the projector."
+      },
+      {
+        "id": "location_4",
+        "description": "Speaker Row 13, the farthest row at the back of the lot. It has twelve ordinary speaker poles and one thirteenth pole painted red with a rusted hollow base. Tall grass grows between the mounds and an old wooden bench sits at the end. The screen is far ahead, and the row is lit only by its glow."
+      },
+      {
+        "id": "location_5",
+        "description": "The ghost audience lot. This is the same main lot as location_1, but in black-and-white film grain. Pale transparent 1994 cars with glowing round headlights sit in neat rows, and shadowy stick-figure viewers fill the windows. The screen is fully lit and the fog is gone."
+      }
+    ],
+    "arc": [
+      "Part 1: On her first night shift, Posy sees the dead screen light up with a film of the lot, showing her own car-lined rows and a flicker of a figure waving from the booth. She finds a 1994 ticket stub numbered 0001 in the cash drawer and a subtitle that reads DON'T LEAVE THE LOT. The film foretells a falling lamp post, and she saves herself by moving.",
+      "Part 2: Posy climbs to the booth and finds Ambrose Quill's logbook, a shelf of seven filled film cans, and an empty can marked 8. She learns the film is Ambrose's one-way warning and that each reel predicts ten minutes. Using the film, she helps Ruth Delacroix avoid a collapsing speaker pole, but Ruth hides the burn marks on the wall and denies knowing about the booth. Posy must decide whether to trust Ruth.",
+      "Part 3: Ruth admits she is Walter Delacroix's granddaughter and that the official story says Ambrose quit on closing night. Reel 7 shows Walter locking the booth door during a fire. Ambrose's subtitles explain that he hid the true last reel so no one could bury the truth. The film's clue says it is where the thirteenth speaker listens. Walter's silhouette begins to hunt them across the lot.",
+      "Part 4: Posy and Ruth reach Speaker Row 13 and open the red hollow pole base. They retrieve reel 8, but Walter's silhouette swallows the lamplight and blocks the way back to the booth. The 1994 audience cars appear and flash their headlights to guide the pair through the dark. Ruth recognizes her grandfather's pocket watch chain and learns he was not only a villain but also a frightened man who made one terrible choice.",
+      "Part 5: In the booth, Posy loads reel 8 while Ruth uses the old brass key to unlock the sealed door. The final reel shows what happened, with Walter turning the lock, Ambrose saving the reels and handing the key to the ghost audience for safekeeping, and the fire never spreading to the lot because Ambrose rang the alarm. Ruth speaks the truth aloud for the screen, Ambrose walks out of the beam into the audience lot and the headlights honk once in thanks. Walter's silhouette bows its head and dissolves. By dawn Ruth offers Posy a choice: finish the summer reopening and keep the projector running, or leave the place sealed forever."
+    ],
+    "clues": [
+      "Ticket stub numbered 0001, dated closing night 1994, found in the cash drawer",
+      "The wall clock in the snack bar is stopped at 11:40",
+      "Subtitle: DON'T LEAVE THE LOT",
+      "Seven filled film cans and one empty can marked 8",
+      "Ambrose's logbook with an entry: The film shows ten minutes ahead. Watch the corners",
+      "Burn marks on the right wall of the booth that Ruth tries to hide",
+      "Ruth's ring of keys is missing the one brass key that fits the booth lock",
+      "Walter's silhouette always carries a ticket punch and a gold pocket-watch chain",
+      "Reel 7 ends with the subtitle: Look where the thirteenth speaker listens",
+      "Speaker Row 13 has twelve normal poles and one red hollow pole",
+      "Ticket stub 0001 dated closing night 1994 found in the cash drawer",
+      "The snack bar wall clock is stopped at 11:40",
+      "Subtitle: DON'T LEAVE THE LOT",
+      "The film shows events ten minutes ahead of time",
+      "A figure waves from the booth window in the film, but the real window is dark",
+      "The film showed rows of cars on a lot that is actually empty"
+    ],
+    "choices": [
+      {
+        "part": 2,
+        "question": "Does Posy trust Ruth with what the film shows?",
+        "options": [
+          "A: Tell Ruth everything",
+          "B: Keep the film secret and watch her"
+        ],
+        "canonical": "A"
+      },
+      {
+        "part": 3,
+        "question": "Where do Posy and Ruth go first?",
+        "options": [
+          "A: Back to the booth for safety",
+          "B: Straight to Speaker Row 13"
+        ],
+        "canonical": "B"
+      },
+      {
+        "part": 5,
+        "question": "What does Posy do at dawn?",
+        "options": [
+          "A: Help reopen the drive-in for the summer",
+          "B: Leave it sealed forever"
+        ],
+        "canonical": "A"
+      },
+      {
+        "part": 1,
+        "chosen": "A",
+        "a": "Climb the spiral stairs to the booth",
+        "b": "Stay on the lot and wait for the next reel"
+      }
+    ],
+    "summary": "Posy Hargrove takes a night job at the reopening Moth Hollow Drive-In and finds the dead screen playing a film of tonight, made by the long-lost projectionist Ambrose Quill. Each reel predicts the next ten minutes, and the eighth reel is missing. With Ruth Delacroix, the owner's granddaughter, Posy learns that Ruth's grandfather Walter locked the booth on closing night in 1994. She finds reel 8 in the red hollow pole at Speaker Row 13, guided by the headlights of a ghostly 1994 audience. In the booth, Ruth opens the old lock and says the truth aloud. The film shows Ambrose saving the reels and ringing the alarm so the fire never spread. Ambrose walks free into the audience lot and Walter's shadow dissolves. At dawn Ruth offers Posy the chance to run the drive-in for the summer. On her first night shift at the reopening Moth Hollow Drive-In, Posy finds a 1994 ticket stub numbered 0001 and sees the dead screen play a film of tonight. A figure waves from the booth, a subtitle warns DON'T LEAVE THE LOT, and the film shows a lamp post falling. Posy dodges it just in time. She decides to climb to the booth.",
+    "number": 5,
+    "next_part": 2,
+    "published_parts": [
+      1
+    ]
+  },
   "history": [
     {
       "number": 1,
