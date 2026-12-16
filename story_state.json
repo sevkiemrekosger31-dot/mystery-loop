@@ -79,7 +79,12 @@
       "Subtitle: DON'T LEAVE THE LOT",
       "The film shows events ten minutes ahead of time",
       "A figure waves from the booth window in the film, but the real window is dark",
-      "The film showed rows of cars on a lot that is actually empty"
+      "The film showed rows of cars on a lot that is actually empty",
+      "Ambrose's subtitle: I CANNOT CHANGE WHAT I SHOW. I CAN ONLY WARN YOU.",
+      "Ruth stood in front of the scorched wall and claimed she had never been in the booth",
+      "Ruth's key ring has an empty hook where the brass key should hang",
+      "A silhouette with a ticket punch appears in the corner of the film frame",
+      "Ruth was shown under a falling pole on Speaker Row Six"
     ],
     "choices": [
       {
@@ -114,13 +119,20 @@
         "chosen": "A",
         "a": "Climb the spiral stairs to the booth",
         "b": "Stay on the lot and wait for the next reel"
+      },
+      {
+        "part": 2,
+        "chosen": "A",
+        "a": "Tell Ruth everything the film shows",
+        "b": "Keep the film secret and watch her"
       }
     ],
-    "summary": "Posy Hargrove takes a night job at the reopening Moth Hollow Drive-In and finds the dead screen playing a film of tonight, made by the long-lost projectionist Ambrose Quill. Each reel predicts the next ten minutes, and the eighth reel is missing. With Ruth Delacroix, the owner's granddaughter, Posy learns that Ruth's grandfather Walter locked the booth on closing night in 1994. She finds reel 8 in the red hollow pole at Speaker Row 13, guided by the headlights of a ghostly 1994 audience. In the booth, Ruth opens the old lock and says the truth aloud. The film shows Ambrose saving the reels and ringing the alarm so the fire never spread. Ambrose walks free into the audience lot and Walter's shadow dissolves. At dawn Ruth offers Posy the chance to run the drive-in for the summer. On her first night shift at the reopening Moth Hollow Drive-In, Posy finds a 1994 ticket stub numbered 0001 and sees the dead screen play a film of tonight. A figure waves from the booth, a subtitle warns DON'T LEAVE THE LOT, and the film shows a lamp post falling. Posy dodges it just in time. She decides to climb to the booth.",
+    "summary": "Posy Hargrove takes a night job at the reopening Moth Hollow Drive-In and finds the dead screen playing a film of tonight, made by the long-lost projectionist Ambrose Quill. Each reel predicts the next ten minutes, and the eighth reel is missing. With Ruth Delacroix, the owner's granddaughter, Posy learns that Ruth's grandfather Walter locked the booth on closing night in 1994. She finds reel 8 in the red hollow pole at Speaker Row 13, guided by the headlights of a ghostly 1994 audience. In the booth, Ruth opens the old lock and says the truth aloud. The film shows Ambrose saving the reels and ringing the alarm so the fire never spread. Ambrose walks free into the audience lot and Walter's shadow dissolves. At dawn Ruth offers Posy the chance to run the drive-in for the summer. On her first night shift at the reopening Moth Hollow Drive-In, Posy finds a 1994 ticket stub numbered 0001 and sees the dead screen play a film of tonight. A figure waves from the booth, a subtitle warns DON'T LEAVE THE LOT, and the film shows a lamp post falling. Posy dodges it just in time. She decides to climb to the booth. Posy climbs to the booth and finds Ambrose's logbook, seven full film cans and the empty can 8. The film warns her that Ruth will be crushed by a speaker pole in ten minutes, and she saves her. Ruth hides the burn marks and denies knowing the booth, though a brass key is missing from her ring. A silhouette with a ticket punch appears in the film's corner. Posy decides to tell Ruth everything.",
     "number": 5,
-    "next_part": 2,
+    "next_part": 3,
     "published_parts": [
-      1
+      1,
+      2
     ]
   },
   "history": [
