@@ -1,19 +1,29 @@
 name: Mystery Loop - Full Automation
 
-on:
+"on":
+  push:
+    branches: [main]
+    paths: ['.github/workflows/auto-publish.yml', 'loop_film.py', 'loop_queue.py']
   workflow_dispatch:
     inputs:
       confirm_publish:
-        description: 'Publish one PUBLIC video now?'
-        required: true
+        description: "Publish ONE extra public Short now? Leave off for refill only."
         type: boolean
+        required: true
         default: false
   schedule:
-    # Noon and 7 PM Eastern, both DST possibilities
-    - cron: '0 0,16,17,23 * * *'
+    - cron: '0 12 * * *'
+      timezone: America/New_York
+    - cron: '23 15 * * *'
+      timezone: America/New_York
+    - cron: '0 19 * * *'
+      timezone: America/New_York
+    - cron: '23 22 * * *'
+      timezone: America/New_York
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: mystery-loop-full-automation
@@ -21,218 +31,250 @@ concurrency:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main' && vars.ML_PAUSED != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-          persist-credentials: true
-
-      - name: Check Eastern publishing time
-        id: gate
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          CONFIRM_PUBLISH: ${{ inputs.confirm_publish }}
-        run: |
-          python - <<'PYCODE'
-          import os
-          from datetime import datetime
-          from zoneinfo import ZoneInfo
-          now=datetime.now(ZoneInfo('America/New_York'))
-          manual=os.getenv('EVENT_NAME')=='workflow_dispatch'
-          confirmed=os.getenv('CONFIRM_PUBLISH','false').lower()=='true'
-          # scheduled jobs may start a little late
-          slot='manual' if manual and confirmed else ('scheduled' if not manual and now.hour in (12,19) else None)
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              f.write('proceed='+('true' if slot else 'false')+'\n')
-          print('Eastern:',now.isoformat(),'slot:',slot)
-          PYCODE
-
-      - name: Set up Python
-        if: steps.gate.outputs.proceed == 'true'
-        uses: actions/setup-python@v5
+          ref: main
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        if: steps.gate.outputs.proceed == 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install 'anthropic>=0.40,<1' 'openai>=1,<3' 'Pillow>=10,<13' 'numpy>=1.26,<3' google-api-python-client google-auth google-auth-httplib2
-
-      - name: Validate original story progress
-        if: steps.gate.outputs.proceed == 'true'
-        run: |
-          python - <<'PYCODE'
-          import json
-          from pathlib import Path
-          s=json.loads(Path('story_state.json').read_text(encoding='utf-8'))
-          assert isinstance(s.get('next_series_number'),int), 'Missing next_series_number'
-          a=s.get('active_series')
-          if a:
-              assert isinstance(a.get('arc'),list) and len(a['arc'])==a['total_parts'], 'Invalid arc'
-              assert 1<=a['next_part']<=a['total_parts'], 'Invalid next_part'
-              assert a['next_part'] not in a.get('published_parts',[]), 'Next part already published'
-              print('Continue:',a['title'],'part:',a['next_part'])
-          else: print('Starting new series:',s['next_series_number'])
-          PYCODE
-
-      - name: Snapshot original story state
-        if: steps.gate.outputs.proceed == 'true'
-        run: cp story_state.json "$RUNNER_TEMP/story_state_before.json"
-
-      - name: Generate story draft
-        if: steps.gate.outputs.proceed == 'true'
+      - name: Validate queue and select publication
+        id: gate
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_MODEL: claude-sonnet-5-5
-        run: python story_engine.py
-
-      - name: Normalize candidate state from either story engine version
-        if: steps.gate.outputs.proceed == 'true'
+          CONFIRM: ${{ inputs.confirm_publish }}
+          CRON: ${{ github.event.schedule }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python - <<'PYCODE'
-          import json, os, shutil
-          from pathlib import Path
-          original = Path(os.environ['RUNNER_TEMP']) / 'story_state_before.json'
-          committed = Path('story_state.json')
-          candidate = Path('output/next_state.json')
-          before = json.loads(original.read_text(encoding='utf-8'))
-          if not candidate.is_file():
-              # The original 631-line engine writes progress directly to story_state.json.
-              after = json.loads(committed.read_text(encoding='utf-8'))
-              if after == before:
-                  raise RuntimeError('Engine generated no candidate state or updated story state')
-              candidate.parent.mkdir(parents=True, exist_ok=True)
-              candidate.write_text(json.dumps(after, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-              print('Captured candidate state from original engine')
-          else:
-              after = json.loads(candidate.read_text(encoding='utf-8'))
-              print('Using candidate state from patched engine')
-          old_active = before.get('active_series')
-          new_active = after.get('active_series')
-          if old_active:
-              expected_part = int(old_active['next_part'])
-              if expected_part in old_active.get('published_parts', []):
-                  raise RuntimeError('Already published before generation')
-              if expected_part < int(old_active['total_parts']):
-                  if not new_active or int(new_active.get('next_part', -1)) != expected_part + 1:
-                      raise RuntimeError('Candidate did not advance exactly one part')
-                  parts = new_active.setdefault('published_parts', [])
-                  if expected_part not in parts:
-                      parts.append(expected_part)
-              else:
-                  if new_active is not None or int(after.get('next_series_number', -1)) != int(old_active['number']) + 1:
-                      raise RuntimeError('Final part transition invalid')
-          else:
-              if not new_active or int(new_active.get('next_part', -1)) != 2:
-                  raise RuntimeError('New series state invalid')
-              if 1 not in new_active.setdefault('published_parts', []):
-                  new_active['published_parts'].append(1)
-          candidate.write_text(json.dumps(after, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-          # Never leave advanced state in working tree before confirmed public upload.
-          shutil.copyfile(original, committed)
-          print('Candidate validated; original story state restored')
-          PYCODE
+          python -m py_compile loop_queue.py loop_film.py upload_youtube.py
+          python test_loop.py
+          python loop_queue.py plan
 
-      - name: Select generated story and prevent duplicate
-        if: steps.gate.outputs.proceed == 'true'
-        run: |
-          python - <<'PYCODE'
-          import json,os
-          from pathlib import Path
-          paths=list(Path('output').glob('series_*_part_*.json'))
-          if len(paths)!=1: raise RuntimeError(f'Expected one new story: {paths}')
-          p=paths[0]; d=json.loads(p.read_text(encoding='utf-8'))
-          stem=f"series_{int(d['series_number']):03d}_part_{int(d['part']):02d}"
-          if p.stem!=stem: raise RuntimeError('Story filename mismatch')
-          if not Path('output/next_state.json').is_file(): raise RuntimeError('Candidate state missing')
-          marker=Path('published_records')/(stem+'.json')
-          if marker.exists(): raise RuntimeError(f'Already published: {stem}')
-          with open(os.environ['GITHUB_ENV'],'a') as f:
-              f.write(f'STEM={stem}\nSTORY_FILE={p}\nVIDEO_FILE=video_output/{stem}.mp4\nMETADATA_FILE=video_output/{stem}_metadata.json\n')
-          print('Selected:',stem)
-          PYCODE
+      - name: Install YouTube client
+        if: steps.gate.outputs.slot != '' || github.event_name != 'schedule'
+        run: python -m pip install -q google-api-python-client google-auth google-auth-httplib2 requests
 
-      - name: Render video
-        if: steps.gate.outputs.proceed == 'true'
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          IMAGE_MODEL: gpt-image-1-mini
-          TTS_MODEL: tts-1
-          TTS_VOICE: onyx
-        run: python make_video.py "$STORY_FILE"
-
-      - name: Verify video and metadata
-        if: steps.gate.outputs.proceed == 'true'
-        run: |
-          test -s "$VIDEO_FILE"
-          test -s "$METADATA_FILE"
-          python - <<'PYCODE'
-          import json,os,subprocess
-          from pathlib import Path
-          metadata=json.loads(Path(os.environ['METADATA_FILE']).read_text())
-          if not metadata.get('title'): raise RuntimeError('Missing title')
-          p=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',os.environ['VIDEO_FILE']],capture_output=True,text=True,check=True)
-          duration=float(p.stdout.strip())
-          if not 45<=duration<=90: raise RuntimeError(f'Invalid video duration: {duration}')
-          print('Verified video duration:',duration)
-          PYCODE
-
-      - name: Backup video before publishing
-        if: steps.gate.outputs.proceed == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: mystery-loop-video-${{ github.run_id }}
-          path: |
-            ${{ env.VIDEO_FILE }}
-            ${{ env.METADATA_FILE }}
-          retention-days: 7
-          if-no-files-found: error
-
-      - name: Upload PUBLIC to YouTube
-        if: steps.gate.outputs.proceed == 'true'
+      - name: Check channel before publishing or starting initial production
+        if: steps.gate.outputs.slot != '' || github.event_name != 'schedule'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
-        run: python upload_youtube.py "$VIDEO_FILE" "$METADATA_FILE"
+        run: python upload_youtube.py --check-channel
 
-      - name: Backup upload receipt
-        if: steps.gate.outputs.proceed == 'true'
+      - name: Download completed episode from the producing run
+        if: steps.gate.outputs.slot != ''
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.gate.outputs.run }}
+          artifact-ids: ${{ steps.gate.outputs.artifact }}
+          merge-multiple: true
+          path: delivery
+
+      - name: Verify MP4 and reserve upload
+        if: steps.gate.outputs.slot != ''
+        env:
+          SLOT: ${{ steps.gate.outputs.slot }}
+        run: |
+          python loop_queue.py reserve
+          bash loop_save.sh "reserve $SLOT"
+
+      - name: Publish to MysteryLoop and verify public status
+        if: steps.gate.outputs.slot != ''
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: |
+          python upload_youtube.py delivery/short.mp4 upload.json
+          python loop_queue.py confirm
+          bash loop_save.sh 'confirm public video'
+
+      - name: Preserve YouTube receipt even on failed verification
+        if: always() && steps.gate.outputs.slot != '' && hashFiles('youtube_upload_result.json') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: mystery-loop-upload-${{ github.run_id }}
+          name: receipt-${{ github.run_id }}-${{ github.run_attempt }}
           path: youtube_upload_result.json
           retention-days: 30
+
+      - name: Count remaining MP4s
+        id: stock
+        run: python loop_queue.py refill
+
+      - name: Check production credentials
+        if: fromJSON(steps.stock.outputs.count) > 0
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          test -n "$ANTHROPIC_API_KEY" && test -n "$OPENAI_API_KEY" || { echo "Missing production credentials"; exit 1; }
+
+      - name: Install rendering dependencies
+        if: fromJSON(steps.stock.outputs.count) > 0
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install -q 'anthropic>=0.49' 'Pillow>=10' 'numpy>=1.26' requests 'websockets>=15,<17'
+          python -c 'import loop_film, anthropic, websockets.sync.client'
+
+      - name: Produce queued drama 1
+        if: fromJSON(steps.stock.outputs.count) >= 1
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
+          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
+        run: python -u loop_film.py
+
+      - name: Store ready MP4 1
+        if: fromJSON(steps.stock.outputs.count) >= 1
+        uses: actions/upload-artifact@v4
+        id: film1
+        with:
+          name: drama-${{ github.run_id }}-${{ github.run_attempt }}-1
+          path: |
+            render/short.mp4
+            render/story.json
+            render/item.json
+          compression-level: 0
+          retention-days: 14
           if-no-files-found: error
 
-      - name: Commit story progress after confirmed PUBLIC upload
-        if: steps.gate.outputs.proceed == 'true'
+      - name: Save queue after drama 1
+        if: fromJSON(steps.stock.outputs.count) >= 1
+        env:
+          ARTIFACT: ${{ steps.film1.outputs.artifact-id }}
         run: |
-          python - <<'PYCODE'
-          import json,os,shutil
-          from pathlib import Path
-          r=json.loads(Path('youtube_upload_result.json').read_text(encoding='utf-8'))
-          if r.get('privacy')!='public': raise RuntimeError('PUBLIC not confirmed')
-          state=Path('output/next_state.json')
-          if not state.exists(): raise RuntimeError('Candidate state missing')
-          stem=os.environ['STEM']
-          marker=Path('published_records')/(stem+'.json')
-          marker.parent.mkdir(exist_ok=True)
-          if marker.exists(): raise RuntimeError('Duplicate marker')
-          marker.write_text(json.dumps(r,indent=2)+'\n',encoding='utf-8')
-          shutil.copyfile(state,'story_state.json')
-          print('Published:',r['video_url'])
-          PYCODE
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add story_state.json published_records/
-          git diff --cached --quiet || git commit -m "Advance Mystery Loop $STEM"
-          git push origin HEAD:main
+          python loop_queue.py enqueue
+          bash loop_save.sh 'enqueue ready MP4'
+
+      - name: Produce queued drama 2
+        if: fromJSON(steps.stock.outputs.count) >= 2
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
+          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
+        run: python -u loop_film.py
+
+      - name: Store ready MP4 2
+        if: fromJSON(steps.stock.outputs.count) >= 2
+        uses: actions/upload-artifact@v4
+        id: film2
+        with:
+          name: drama-${{ github.run_id }}-${{ github.run_attempt }}-2
+          path: |
+            render/short.mp4
+            render/story.json
+            render/item.json
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Save queue after drama 2
+        if: fromJSON(steps.stock.outputs.count) >= 2
+        env:
+          ARTIFACT: ${{ steps.film2.outputs.artifact-id }}
+        run: |
+          python loop_queue.py enqueue
+          bash loop_save.sh 'enqueue ready MP4'
+
+      - name: Produce queued drama 3
+        if: fromJSON(steps.stock.outputs.count) >= 3
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
+          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
+        run: python -u loop_film.py
+
+      - name: Store ready MP4 3
+        if: fromJSON(steps.stock.outputs.count) >= 3
+        uses: actions/upload-artifact@v4
+        id: film3
+        with:
+          name: drama-${{ github.run_id }}-${{ github.run_attempt }}-3
+          path: |
+            render/short.mp4
+            render/story.json
+            render/item.json
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Save queue after drama 3
+        if: fromJSON(steps.stock.outputs.count) >= 3
+        env:
+          ARTIFACT: ${{ steps.film3.outputs.artifact-id }}
+        run: |
+          python loop_queue.py enqueue
+          bash loop_save.sh 'enqueue ready MP4'
+
+      - name: Produce queued drama 4
+        if: fromJSON(steps.stock.outputs.count) >= 4
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
+          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
+        run: python -u loop_film.py
+
+      - name: Store ready MP4 4
+        if: fromJSON(steps.stock.outputs.count) >= 4
+        uses: actions/upload-artifact@v4
+        id: film4
+        with:
+          name: drama-${{ github.run_id }}-${{ github.run_attempt }}-4
+          path: |
+            render/short.mp4
+            render/story.json
+            render/item.json
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Save queue after drama 4
+        if: fromJSON(steps.stock.outputs.count) >= 4
+        env:
+          ARTIFACT: ${{ steps.film4.outputs.artifact-id }}
+        run: |
+          python loop_queue.py enqueue
+          bash loop_save.sh 'enqueue ready MP4'
+
+      - name: Produce queued drama 5
+        if: fromJSON(steps.stock.outputs.count) >= 5
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
+          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
+        run: python -u loop_film.py
+
+      - name: Store ready MP4 5
+        if: fromJSON(steps.stock.outputs.count) >= 5
+        uses: actions/upload-artifact@v4
+        id: film5
+        with:
+          name: drama-${{ github.run_id }}-${{ github.run_attempt }}-5
+          path: |
+            render/short.mp4
+            render/story.json
+            render/item.json
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Save queue after drama 5
+        if: fromJSON(steps.stock.outputs.count) >= 5
+        env:
+          ARTIFACT: ${{ steps.film5.outputs.artifact-id }}
+        run: |
+          python loop_queue.py enqueue
+          bash loop_save.sh 'enqueue ready MP4'

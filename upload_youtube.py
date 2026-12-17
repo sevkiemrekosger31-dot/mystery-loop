@@ -17,18 +17,19 @@ SCOPES = [
 
 
 def main():
-    if len(sys.argv) < 3:
+    preflight = sys.argv[1:] == ["--check-channel"]
+    if not preflight and len(sys.argv) < 3:
         raise SystemExit(
             "Usage: python upload_youtube.py VIDEO.mp4 METADATA.json"
         )
 
-    video_path = Path(sys.argv[1])
-    metadata_path = Path(sys.argv[2])
+    video_path = Path(sys.argv[1]) if not preflight else None
+    metadata_path = Path(sys.argv[2]) if not preflight else None
 
-    if not video_path.is_file():
+    if not preflight and not video_path.is_file():
         raise FileNotFoundError(f"Video not found: {video_path}")
 
-    if not metadata_path.is_file():
+    if not preflight and not metadata_path.is_file():
         raise FileNotFoundError(f"Metadata not found: {metadata_path}")
 
     required = [
@@ -97,7 +98,7 @@ def main():
         None,
     )
 
-    if matching_channel is None:
+    if matching_channel is None or len(channels) != 1:
         actual_ids = [
             channel.get("id") for channel in channels
         ]
@@ -111,6 +112,10 @@ def main():
 
     print("Authenticated channel:", channel_name, flush=True)
     print("Channel ID:", actual_channel, flush=True)
+
+    if preflight:
+        print("Channel preflight passed. No upload requested.")
+        return
 
     metadata = json.loads(
         metadata_path.read_text(encoding="utf-8")
@@ -139,6 +144,11 @@ def main():
             "selfDeclaredMadeForKids": False,
         },
     }
+
+    if metadata.get("synthetic") is True:
+        body["status"]["containsSyntheticMedia"] = True
+        body["snippet"]["defaultLanguage"] = "en"
+        body["snippet"]["defaultAudioLanguage"] = "en"
 
     print("Uploading PUBLIC video:", video_path, flush=True)
 

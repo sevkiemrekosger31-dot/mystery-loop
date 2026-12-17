@@ -1,0 +1,75 @@
+"""No live credentials, network calls or charges."""
+import json
+import os
+import tempfile
+import unittest
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+from unittest.mock import patch
+import loop_queue as q
+
+class LoopTest(unittest.TestCase):
+    def test_categories(self):
+        for start in range(1,121,20):
+            self.assertEqual(Counter(q.topic(n) for n in range(start,start+20)),
+                {q.TOPICS[k]:v for k,v in dict(J=6,B=5,F=4,S=3,E=2).items()})
+
+    def test_times(self):
+        for stamp,cron,expected in [
+            ("2026-12-17T20:18:14+00:00","0 12 * * *","2026-12-17-12"),
+            ("2026-12-17T22:31:14+00:00","23 15 * * *","2026-12-17-12"),
+            ("2026-12-18T02:00:00+00:00","0 19 * * *","2026-12-17-19"),
+            ("2026-12-18T06:30:00+00:00","23 22 * * *","2026-12-17-19"),
+            ("2026-12-18T01:00:00+00:00","0 12 * * *",""),
+            ("2026-07-04T16:00:00+00:00","0 12 * * *","2026-07-04-12"),
+            ("2026-07-04T23:00:00+00:00","0 19 * * *","2026-07-04-19")]:
+            t=datetime.fromisoformat(stamp)
+            self.assertEqual(q.due(t,t,"schedule","",cron,set()),expected)
+            self.assertFalse(q.due(t,t,"schedule","",cron,{expected}))
+            self.assertFalse(q.due(t,t,"push","",cron,set()))
+            self.assertFalse(q.due(t,t,"workflow_dispatch","false",cron,set()))
+            self.assertFalse(q.due(t+q.timedelta(days=1),t,"schedule","",cron,set()))
+
+    def test_restock(self):
+        self.assertEqual([q.deficit({"ready":[None]*n}) for n in range(6)],[5,4,3,2,0,0])
+        self.assertEqual(q.deficit({"ready":[None]*4,"restocking":True}),1)
+
+    def test_fifo_and_crash(self):
+        cwd=os.getcwd()
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ,dict(
+            GITHUB_OUTPUT="out",GITHUB_STEP_SUMMARY="summary",GITHUB_RUN_ID="42",
+            YOUTUBE_CHANNEL_ID="test-only",ARTIFACT="100",SLOT="2026-12-17-12")):
+            try:
+                os.chdir(temp)
+                for name in ("delivery","render"):
+                    Path(name).mkdir()
+                    Path(name+"/short.mp4").write_bytes(b"test only")
+                q.main("refill")
+                for i in range(1,6):
+                    Path("render/item.json").write_text(json.dumps(dict(n=i,topic=q.topic(i),metadata=dict(title=str(i)),
+                        sha256=q.checksum("render/short.mp4"),logline="test")))
+                    q.main("enqueue")
+                self.assertEqual(q.deficit(q.load()),0)
+                for k in ("12","19"):
+                    os.environ["SLOT"]="2026-12-17-"+k
+                    q.main("reserve")
+                    with self.assertRaises(RuntimeError):q.main("plan")
+                    with self.assertRaises(RuntimeError):q.main("reserve")
+                    receipt=dict(privacy="private",video_id="test",channel_id="test-only",video_url="mock")
+                    Path("youtube_upload_result.json").write_text(json.dumps(receipt))
+                    with self.assertRaises(RuntimeError):q.main("confirm")
+                    receipt["privacy"]="public"
+                    Path("youtube_upload_result.json").write_text(json.dumps(receipt))
+                    q.main("confirm")
+                    with self.assertRaises(RuntimeError):q.main("reserve")
+                self.assertEqual(q.deficit(q.load()),2)
+                self.assertEqual([x["n"] for x in q.load()["ready"]],[3,4,5])
+                Path("delivery/short.mp4").write_bytes(b"corrupt")
+                os.environ["SLOT"]="another"
+                with self.assertRaises(RuntimeError):q.main("reserve")
+            finally:
+                os.chdir(cwd)
+
+if __name__=="__main__":
+    unittest.main()
