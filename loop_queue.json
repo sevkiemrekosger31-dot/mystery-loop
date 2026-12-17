@@ -1,0 +1,22 @@
+{
+  "next": 2,
+  "ready": [
+    {
+      "n": 1,
+      "topic": "Revenge and justice",
+      "metadata": {
+        "title": "Gary Pocketed the Crew's Tip While a Camera Rolled",
+        "description": "An original fictional short drama from Mystery Loop. All characters and events are fictional. AI-generated visuals and voices.\n\n#Shorts #Drama #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "A catering lead thanks her manager on purpose after he pockets the crew's wedding tip, and when the bride's uncut video plays at a staff meeting, he repays the crew and surrenders his keys.",
+      "sha256": "b058d2e78d2f9442c30542c4f7997aeef906e073ddf969adaf8fa38009381400",
+      "artifact": 17163526245,
+      "run": 50153846068,
+      "created": "2026-12-17T20:51:01.740036+00:00"
+    }
+  ],
+  "published": [],
+  "pending": null,
+  "restocking": true
+}
