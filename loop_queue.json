@@ -1,5 +1,5 @@
 {
-  "next": 2,
+  "next": 3,
   "ready": [
     {
       "n": 1,
@@ -14,6 +14,20 @@
       "artifact": 17163526245,
       "run": 50153846068,
       "created": "2026-12-17T20:51:01.740036+00:00"
+    },
+    {
+      "n": 2,
+      "topic": "Betrayal and infidelity",
+      "metadata": {
+        "title": "My Single Boyfriend Wore a Ring at the Rehearsal Dinner",
+        "description": "An original fictional short drama from Mystery Loop. All characters and events are fictional. AI-generated visuals and voices.\n\n#Shorts #Drama #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "A wedding photographer discovers her single boyfriend is married, then learns the wife hired her on purpose, so she returns his apartment key and offers the wife every message as proof.",
+      "sha256": "2bd9cd434adf10c3ba64bae4186a1b03b2302915371f8fe2646cf2317e682daa",
+      "artifact": 17162017980,
+      "run": 50153846068,
+      "created": "2026-12-17T20:55:32.366142+00:00"
     }
   ],
   "published": [],
