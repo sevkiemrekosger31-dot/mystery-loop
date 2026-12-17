@@ -1,5 +1,5 @@
 {
-  "next": 5,
+  "next": 6,
   "ready": [
     {
       "n": 1,
@@ -56,9 +56,23 @@
       "artifact": 17163278201,
       "run": 50153846068,
       "created": "2026-12-17T21:03:46.979799+00:00"
+    },
+    {
+      "n": 5,
+      "topic": "Emotional reversal",
+      "metadata": {
+        "title": "Walt Paid Five Dollars for My Burnt Pancake Every Saturday",
+        "description": "An original fictional short drama from Mystery Loop. All characters and events are fictional. AI-generated visuals and voices.\n\n#Shorts #Drama #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "A home baker about to quit her porch pancake stand learns her gruff neighbor has been buying her burnt first pancake each week to track her progress, so she reopens the stand and serves him a perfect one for free.",
+      "sha256": "96d41edc9f2f9ad8f90eeffb4c63732f08180bba643c23ffe673adf9fef9ef6b",
+      "artifact": 17164762649,
+      "run": 50153846068,
+      "created": "2026-12-17T21:06:45.387090+00:00"
     }
   ],
   "published": [],
   "pending": null,
-  "restocking": true
+  "restocking": false
 }
