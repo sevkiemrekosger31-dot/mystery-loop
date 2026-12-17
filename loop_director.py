@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from loop_queue import topic, checksum
+from loop_resume import asset
 from loop_media import OUT, RATE, FPS, run, ff, speak, photo
 
 EFFECTS = 'none cut sweep key wood replay pulse paper ping glass shutter bright tap slide pen'.split()
@@ -148,7 +149,7 @@ def trim(raw):
     if len(hot)<100 or not .25<=len(a)/RATE<=14:raise ValueError("Unexpected voice length")
     return a[max(0,hot[0]-1100):hot[-1]+2200]
 
-def synth(story,fixture):
+def synth(story,fixture,n=None):
     cache={}; tracks=[]; gaps=[]
     for i,s in enumerate(story['shots']):
         key=(s['line'],s['voice'])
@@ -157,7 +158,11 @@ def synth(story,fixture):
                 t=np.arange(round(RATE*len(s['line'].split())*.38))/RATE
                 a=.17*np.sin(2*np.pi*270*t)
             else:
-                a=trim(speak(s))
+                def record():
+                    raw=speak(s)
+                    trim(raw)
+                    return raw
+                a=trim(asset(n,[key,s['delivery']],'pcm',record))
             cache[key]=a
         a=cache[key]
         if s['fx']=='replay':
@@ -183,7 +188,7 @@ def render(story,n,fixture=False):
     if OUT.exists():shutil.rmtree(OUT)
     OUT.mkdir()
     shots=story['shots']
-    speech=synth(story,fixture)
+    speech=synth(story,fixture,n)
     times=[0]+list(np.cumsum([frames/FPS for a,frames in speech]))
     print('Timeline',times[-1],flush=True)
     if not 38<=times[-1]<=56:raise ValueError("Timing failed")
@@ -197,7 +202,13 @@ def render(story,n,fixture=False):
     for i,(s,(a,frames)) in enumerate(zip(shots,speech)):
         print(f'Film {n} shot {i+1} of {len(shots)}, {frames/FPS:.2f}s',flush=True)
         if fixture:img=Image.new('RGB',(1080,1920),(40+11*i,67,93))
-        else:img=photo(story,s,ref)
+        else:
+            def shoot():
+                b=io.BytesIO()
+                photo(story,s,ref).save(b,"PNG")
+                return b.getvalue()
+            sig=[story['cast'],shots[0]['visual'],s['visual'],s.get('on_camera')]
+            img=Image.open(io.BytesIO(asset(n,sig,'png',shoot))).convert("RGB")
         if i==0:
             buf=io.BytesIO()
             img.save(buf,'PNG')

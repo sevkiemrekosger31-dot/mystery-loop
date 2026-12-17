@@ -31,7 +31,7 @@ def call(route,**kwargs):
             kind="unclassified"
         safe_code=re.sub("[^a-z0-9_.-]","",str(kind).lower())[:55]
         print(f"{route}: HTTP {res.status_code} ({safe_code})",flush=True)
-        if safe_code in {"insufficient_quota","billing_hard_limit_reached","billing_not_active","usage_limit_reached"}:
+        if safe_code in {"credit_balance_exhausted","insufficient_quota","billing_hard_limit_reached","billing_not_active","usage_limit_reached"}:
             raise RuntimeError("Billing limit: verify OpenAI credits before producing additional episodes.")
         if not delay:
             return res
@@ -46,6 +46,8 @@ def photo(story,shot,ref):
         "Fictional adults only. Character continuity guide, only include people specified in shot: "+story["cast"]+
         ". "+("Use reference only for identities and wardrobe. Create a different shot from scratch. " if ref else "")+
         "Shot: "+shot["visual"])
+    if shot.get('on_camera'):
+        prompt+=". Strict framing. Show only: "+str(shot['on_camera'])[:160]+". Exclude every other cast member even in the background. Do not copy people from the reference who are not listed here."
     args=dict(model=os.getenv("IMAGE_MODEL","gpt-image-2.6-flare"),prompt=prompt,size="1024x1536",n=1)
     if ref:
         r=call("images/edits",data=args,files={"image":("cast.png",ref,"image/png")})
