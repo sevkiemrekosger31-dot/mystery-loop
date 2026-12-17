@@ -1,48 +1,60 @@
-name: Mystery Loop - Finish three remaining edits
+name: Mystery Loop - Verify first five final masters
 "on":
   push:
     branches: [main]
     paths: ['.github/workflows/recut.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
-  cut:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 20
     strategy:
-      fail-fast: true
-      max-parallel: 1
+      fail-fast: false
       matrix:
-        film: [3, 4, 5]
+        include:
+          - { film: 1, run_id: '50159807936', artifact: '17165496873' }
+          - { film: 2, run_id: '50159807936', artifact: '17166077206' }
+          - { film: 3, run_id: '50160954401', artifact: '17167590964' }
+          - { film: 4, run_id: '50160954401', artifact: '17167036197' }
+          - { film: 5, run_id: '50160954401', artifact: '17167972428' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Check scripts and install renderer
+      - name: Retrieve staged edit
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run_id }}
+          artifact-ids: ${{ matrix.artifact }}
+          merge-multiple: true
+          path: source
+      - name: Retrieve chapel wide shot
+        if: matrix.film == 3
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: '50153846068'
+          artifact-ids: '17164020912'
+          merge-multiple: true
+          path: prior
+      - name: Check source, finish the opening and verify streams offline
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
-          python -m pip install -q 'Pillow>=10' 'numpy>=1.26' requests 'websockets>=15,<17'
-          python - <<'PY'
-          import json
-          import loop_director
-          for film in json.load(open('first_five.json')):
-              loop_director.validate(film)
-          PY
-      - name: Render new cut without publishing
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
-        run: python -u loop_director.py ${{ matrix.film }}
-      - name: Save review copy
+          python -m pip install -q 'Pillow>=10' 'numpy>=1.26' requests
+          python -u finish_batch.py ${{ matrix.film }}
+      - name: Archive verified release
         uses: actions/upload-artifact@v4
         with:
-          name: edit-${{ matrix.film }}-${{ github.run_attempt }}
-          retention-days: 14
+          name: final-${{ matrix.film }}-${{ github.run_attempt }}
           compression-level: 0
           if-no-files-found: error
+          retention-days: 14
           path: |
             render/short.mp4
-            render/story.json
             render/item.json
+            render/story.json
