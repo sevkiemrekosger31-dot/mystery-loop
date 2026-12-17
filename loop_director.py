@@ -1,10 +1,10 @@
 """Microdrama editor: one spoken beat per shot, evidence inserts and timed sound design."""
-import io, json, math, os, re, shutil, sys, wave
+import io, json, math, re, shutil, sys, wave
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
-from loop_queue import load, topic, checksum
-from loop_film import OUT, RATE, FPS, run, ff, speak, photo
+from loop_queue import topic, checksum
+from loop_media import OUT, RATE, FPS, run, ff, speak, photo
 
 EFFECTS = 'none cut sweep key wood replay pulse paper ping glass shutter bright tap slide pen'.split()
 
