@@ -1,0 +1,48 @@
+name: Mystery Loop - Review five new edits
+"on":
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recut.yml']
+permissions:
+  contents: read
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        film: [2, 1, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check scripts and install renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install -q 'Pillow>=10' 'numpy>=1.26' requests 'websockets>=15,<17'
+          python - <<'PY'
+          import json
+          import loop_director
+          for film in json.load(open('first_five.json')):
+              loop_director.validate(film)
+          PY
+      - name: Render new cut without publishing
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
+        run: python -u loop_director.py ${{ matrix.film }}
+      - name: Save review copy
+        uses: actions/upload-artifact@v4
+        with:
+          name: edit-${{ matrix.film }}-${{ github.run_attempt }}
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            render/short.mp4
+            render/story.json
+            render/item.json

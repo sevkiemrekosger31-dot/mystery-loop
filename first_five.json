@@ -1,0 +1,618 @@
+[
+  {
+    "title": "I Thanked My Boss for Stealing Our $1,000 Tip",
+    "logline": "A caterer gets her boss to acknowledge a cash tip on a live wedding mic. The bride plays it back, and eight servers collect their shares.",
+    "cast": "Dana Reyes, 38, catering lead, warm brown skin, tired hazel eyes, black hair in a tight bun, white server shirt with black vest. Gary Voss, 54, banquet manager, ruddy round face, thinning gray hair, silver mustache, navy blazer with a loosened tie. Priya Nair, 30, bride, deep brown eyes, long dark hair in a loose braid, cream sundress and denim jacket.",
+    "theme": "tension",
+    "shots": [
+      {
+        "voice": "coral",
+        "delivery": "controlled anger, quick opening",
+        "line": "I thanked my boss for stealing our thousand-dollar tip.",
+        "visual": "At a wedding reception Gary slips a fat cream envelope into his inside jacket pocket. Dana watches him from inches away with a rigid smile. Center the hand and envelope.",
+        "fx": "paper",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "casually dismissive",
+        "line": "Sorry, folks. The bride didn't leave us a dime.",
+        "visual": "Different scene. Cold fluorescent service kitchen at midnight. Gary alone addresses exhausted servers off camera, both palms up. Stacked plates.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "confiding, slight anger",
+        "line": "Two hours earlier, I'd watched her hand it to him.",
+        "visual": "Flashback, over Dana's shoulder, sunlit outdoor wedding arch, Priya hands the cream envelope to Gary. Focus on the handoff.",
+        "fx": "sweep",
+        "proof": []
+      },
+      {
+        "voice": "nova",
+        "delivery": "cheerful, matter of fact",
+        "line": "One thousand dollars, Gary. Split it between all eight servers.",
+        "visual": "Close on Priya looking directly at Gary with generous smile, gold afternoon light, wedding flowers.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "conspiratorial, lower volume",
+        "line": "He checked for cameras. He missed one little red light.",
+        "visual": "Extreme macro detail, a tiny black wireless lavalier microphone clipped to the bride's ivory dress, a single glowing red LED. No faces.",
+        "fx": "pulse",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "innocent with a hint of mischief",
+        "line": "Thanks, Gary. You'll split that thousand eight ways, right?",
+        "visual": "Outdoor reception. Dana leaning close to Priya and Gary so the bride's microphone will pick her up. Dana's smile holds a challenge.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "hurried and distracted",
+        "line": "Absolutely. I'll pay everyone after cleanup.",
+        "visual": "Tight portrait, Gary nodding impatiently as he buttons his navy jacket, daylight.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "accelerate toward the reveal",
+        "line": "The next morning, I called the bride. She sent one audio file.",
+        "visual": "Dana sitting on apartment steps in morning light, listening to a phone, eyes widening. Phone screen turned away.",
+        "fx": "ping",
+        "proof": [
+          "PRIYA   /   8:02 AM",
+          "Wedding audio",
+          "Voice attachment"
+        ]
+      },
+      {
+        "voice": "coral",
+        "delivery": "quiet anticipation",
+        "line": "At the staff meeting, Gary denied it. So I hit play.",
+        "visual": "Boardroom at catering company. Dana taps a phone on the table. Rack of empty chairs, Gary stiff with arms folded on the far side.",
+        "fx": "tap",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "hurried and distracted",
+        "line": "Absolutely. I'll pay everyone after cleanup.",
+        "visual": "Tight, Gary visibly panicked, sweating in a silent staff meeting, other staff turning to him with disbelief.",
+        "fx": "replay",
+        "proof": [
+          "WEDDING AUDIO   /   PLAY",
+          "Gary's promise",
+          "Audio replay"
+        ]
+      },
+      {
+        "voice": "coral",
+        "delivery": "restrained satisfaction",
+        "line": "Nobody spoke. Then Gary opened his wallet.",
+        "visual": "Detail of Gary's hands slowly opening a brown leather billfold over a meeting table, other hands waiting behind.",
+        "fx": "paper",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "warm, triumphant",
+        "line": "Eight of us walked out with a hundred and twenty-five dollars each.",
+        "visual": "High angle of happy servers leaving the venue into warm daylight with cash, Dana at center counting her share, genuine relief.",
+        "fx": "bright",
+        "proof": [
+          "TIP SPLIT   /   8 SERVERS",
+          "$1,000 ÷ 8",
+          "$125 each"
+        ]
+      },
+      {
+        "voice": "coral",
+        "delivery": "wry smile, softly amused",
+        "line": "This time, when I said thanks, I meant it.",
+        "visual": "Tight candid portrait of Dana sharing a relieved laugh with a fellow server outdoors at sunrise, cash folded in her hand.",
+        "fx": "none",
+        "proof": []
+      }
+    ]
+  },
+  {
+    "title": "His Wife Booked Me to Photograph Him",
+    "logline": "A photographer is hired to expose the man dating her. Two women exchange proof and return matching keys.",
+    "cast": "Marnie, 32, brown skin, short curly black hair, black blazer, camera strap across her chest. Dale, 38, white, sandy hair, trimmed beard, navy suit, gold wedding ring. Ruth, 41, freckled, auburn bob, emerald satin dress, calm steady gaze.",
+    "theme": "tension",
+    "shots": [
+      {
+        "voice": "nova",
+        "delivery": "incredulous, urgent",
+        "line": "I got paid to photograph my boyfriend with his wife.",
+        "visual": "Through a tight wedding photographer angle, Dale in navy embraces Ruth in emerald, his left hand with gold wedding band on her shoulder. Marnie's tight curls and camera edge in foreground. Candlelit rehearsal dinner.",
+        "fx": "shutter",
+        "proof": []
+      },
+      {
+        "voice": "nova",
+        "delivery": "quiet, disbelieving",
+        "line": "That morning, I'd asked Dale one last time.",
+        "visual": "Morning apartment, Marnie with short curls in black blazer checking a phone by a window. Screen concealed. Uneasy expression.",
+        "fx": "tap",
+        "proof": [
+          "MARNIE   /   8:12 AM",
+          "Are you married?",
+          "Be honest."
+        ]
+      },
+      {
+        "voice": "nova",
+        "delivery": "hurt, almost laughing",
+        "line": "He actually put it in writing.",
+        "visual": "Extreme detail, phone in Marnie's hand face down on a table beside a professional camera bag and a single brass key, reflected morning light.",
+        "fx": "ping",
+        "proof": [
+          "DALE   /   8:13 AM",
+          "I'm single.",
+          "I promise."
+        ]
+      },
+      {
+        "voice": "nova",
+        "delivery": "whisper, stunned",
+        "line": "That night, my lens caught the gold band.",
+        "visual": "Extreme close-up on a single gold wedding band on Dale's ring finger as his left hand grips a glass, navy sleeve, candlelit bokeh, no faces.",
+        "fx": "shutter",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "desperate whisper, fast",
+        "line": "Marnie, put the camera down. I can explain.",
+        "visual": "Tight panicked Dale, leaning in to Marnie in black by the banquet table, begging her, worried about someone watching.",
+        "fx": "pulse",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "suddenly bright, addressing a room",
+        "line": "Everyone, raise a glass to my husband, Dale.",
+        "visual": "Low angle Ruth standing in emerald lifting champagne glass for a toast, Dale frozen in his chair, guests blur.",
+        "fx": "glass",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "cold and deliberate",
+        "line": "And to Marnie. He told her he was single.",
+        "visual": "Reverse angle. Marnie lowers her professional camera, eyes wide with humiliation, guests turning to stare.",
+        "fx": "cut",
+        "proof": []
+      },
+      {
+        "voice": "nova",
+        "delivery": "stunned, voice small",
+        "line": "Wait. How do you know my name?",
+        "visual": "Tight shot of Marnie confronting Ruth in a quiet corridor outside the reception. Marnie looks wounded, not angry.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "kind but firm",
+        "line": "I saw his messages. I asked the bride to hire you.",
+        "visual": "Ruth alone against a dim wall, offering a phone to Marnie offscreen, emerald dress, tears but composed.",
+        "fx": "ping",
+        "proof": [
+          "RUTH TO THE BRIDE",
+          "Book Marnie.",
+          "I'll cover the fee."
+        ]
+      },
+      {
+        "voice": "nova",
+        "delivery": "hurt, searching",
+        "line": "You brought me here to humiliate me?",
+        "visual": "Tight on Marnie with a tear on her cheek, softly lit by the corridor wall sconce, looking at Ruth off camera.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "gentle, almost breaking",
+        "line": "No. He told me you were lying, too.",
+        "visual": "Intimate reverse portrait, Ruth's eyes wet, looking at Marnie. She is slowly shaking her head, same corridor.",
+        "fx": "cut",
+        "proof": []
+      },
+      {
+        "voice": "nova",
+        "delivery": "hushed realization",
+        "line": "I put his apartment key on the table.",
+        "visual": "Close on Marnie's hand setting a single brass key on dark polished wood beside a champagne glass, exact detail. No faces.",
+        "fx": "key",
+        "proof": []
+      },
+      {
+        "voice": "nova",
+        "delivery": "pause after mine, resolved",
+        "line": "Ruth put hers beside mine. We left together.",
+        "visual": "Close-up of TWO identical brass apartment keys together on the table in sharp focus, two women in green and black exiting arm in arm in soft focus behind, Dale left alone.",
+        "fx": "key",
+        "proof": []
+      }
+    ]
+  },
+  {
+    "title": "Dad Left an Empty Chair at His Own Funeral",
+    "logline": "A letter delivered too late reunites two daughters. They change the last line of their father's eulogy together.",
+    "cast": "Dana Whitlock, 36, narrator, olive skin, dark brown shoulder-length hair pulled back, small scar splitting her left eyebrow, charcoal dress. Renee Okafor, 33, warm brown skin, short natural curls, same scar through her left eyebrow, navy blazer, damp from rain. Ray Dillard, 62, Dana's uncle, gray crew cut, weathered face, rumpled black suit, loosened tie.",
+    "theme": "warm",
+    "shots": [
+      {
+        "voice": "coral",
+        "delivery": "hushed, arresting",
+        "line": "Dad reserved an empty chair at his own funeral.",
+        "visual": "Memorial service in a chapel. Dana in charcoal about to fold a conspicuously empty wooden folding chair beside her. Ray catches her wrist gently. Grieving adults in soft focus.",
+        "fx": "wood",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "soft urgent whisper",
+        "line": "Don't fold it, Dana. It's for your sister.",
+        "visual": "Close on Ray, older uncle in black, serious as he leans in to whisper, chapel window in background.",
+        "fx": "cut",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "upset, under breath",
+        "line": "Uncle Ray, I'm an only child.",
+        "visual": "Close on Dana, shoulder-length dark hair and charcoal dress, jolted, gripping a folded eulogy, window light on her face.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "regretful, dry throat",
+        "line": "Your dad had another daughter before he met your mom.",
+        "visual": "Ray holding a worn closed envelope sealed with a blue wax seal in a quiet aisle, looking down.",
+        "fx": "paper",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "confiding",
+        "line": "He'd mailed her a birthday card every year.",
+        "visual": "Overhead close-up of an open shoebox filled with many worn blue envelopes of different ages with faded stamps, blank sides facing up, wood table, afternoon light.",
+        "fx": "paper",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "slowly, sad emphasis on every",
+        "line": "Every single one came back unopened.",
+        "visual": "Tight macro of one weathered unopened blue envelope in elderly male hands, faded red postal markings blurred.",
+        "fx": "none",
+        "proof": [
+          "POST OFFICE",
+          "Return to sender",
+          "Address unknown"
+        ]
+      },
+      {
+        "voice": "coral",
+        "delivery": "startled, quiet",
+        "line": "Then the chapel doors opened.",
+        "visual": "Wide cinematic shot from aisle of chapel doors opening, Renee in a navy blazer holding a blue envelope, wet curls, backlit by rain.",
+        "fx": "wood",
+        "proof": []
+      },
+      {
+        "voice": "nova",
+        "delivery": "nervous, out of breath",
+        "line": "I'm Renee. Ray found me on Tuesday.",
+        "visual": "Renee close-up, rain on navy blazer, one blue letter clutched tightly, unsure whether to stay.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "nova",
+        "delivery": "vulnerable, falter slightly",
+        "line": "I got my first birthday card yesterday. I'm thirty-three.",
+        "visual": "Close on Renee wiping her eye with the blue card at her chest, lights glowing behind.",
+        "fx": "cut",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "gentle invitation",
+        "line": "I slid the chair over. She sat down.",
+        "visual": "Side view of the sisters sitting shoulder to shoulder on folding chairs at the front of the chapel, blue card between them.",
+        "fx": "wood",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "holding back tears",
+        "line": "My eulogy ended with the words, his only daughter.",
+        "visual": "Macro of white eulogy paper turned away in Dana's hand, black pen poised to make a change, no faces.",
+        "fx": "paper",
+        "proof": [
+          "LAST LINE OF THE EULOGY",
+          "His only daughter",
+          "Dana"
+        ]
+      },
+      {
+        "voice": "coral",
+        "delivery": "firm warmth",
+        "line": "I crossed out that line. Then I gave her the pen.",
+        "visual": "Close-up of Dana handing a black pen to Renee over a folded sheet of paper on their knees, two hands only.",
+        "fx": "pen",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "emotion rising",
+        "line": "We walked up together. She read the last line.",
+        "visual": "Wide view from congregation, sisters sharing one lectern under a shaft of light, Dana nodding to Renee to speak.",
+        "fx": "bright",
+        "proof": []
+      },
+      {
+        "voice": "nova",
+        "delivery": "tender, tears and a slight smile",
+        "line": "He's survived by his daughters. Dana and Renee.",
+        "visual": "Tight shot of Renee at lectern with Dana beside her, their hands clasped, a relieved smile through tears, chapel.",
+        "fx": "none",
+        "proof": []
+      }
+    ]
+  },
+  {
+    "title": "My Boss Followed Me to a Roller Rink",
+    "logline": "An accountant's secret Wednesday skating class has a connection to her boss's late wife. He finds a way to come back.",
+    "cast": "Marla Reyes, 36, accountant and volunteer skate coach: oval face, warm brown skin, dark eyes, black hair in a high ponytail, striped referee shirt, black shorts, white rental-style skates, brass whistle on a red cord. Dennis Hoyt, 58, her boss: long tired face, gray mustache, rimless glasses, thinning silver hair, rumpled navy blazer, loosened yellow tie, holding a manila folder.",
+    "theme": "warm",
+    "shots": [
+      {
+        "voice": "coral",
+        "delivery": "breathless, half laugh",
+        "line": "My boss caught me skipping work. In roller skates.",
+        "visual": "Marla on white skates and striped referee shirt with brass whistle around neck, skidding to a stop inches from her startled suited boss Dennis at a retro neon roller rink.",
+        "fx": "slide",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "stern frustration",
+        "line": "Every Wednesday at three. You call this a client meeting?",
+        "visual": "Low angle on Dennis holding up a time sheet in a manila folder, neon skating rink behind him, tight lips.",
+        "fx": "paper",
+        "proof": [
+          "TIME SHEET   /   WED",
+          "3:00 PM",
+          "Client meeting"
+        ]
+      },
+      {
+        "voice": "coral",
+        "delivery": "embarrassed, plain",
+        "line": "It started when the senior center lost its skating coach.",
+        "visual": "Marla looking over shoulder at a group of elderly adult skaters waiting by the rail, blue-pink rink glow, candid.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "warm pride",
+        "line": "Eleven retirees. No budget. So I taught them for free.",
+        "visual": "Full wide rink scene, Marla steadying an elderly smiling woman learning to balance on skates, other senior skaters, glitter ball.",
+        "fx": "sweep",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "wary, slower",
+        "line": "Dennis wasn't looking at my time sheet anymore.",
+        "visual": "Very close on Dennis's shocked eyes looking down at a small object below frame, neon reflections in glasses.",
+        "fx": "pulse",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "tentative whisper",
+        "line": "Where did you get that whistle?",
+        "visual": "Extreme macro of a worn brass whistle with a tiny dent on a red cord against black and white striped fabric. No face.",
+        "fx": "cut",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "careful",
+        "line": "It belonged to the last coach. Her name was June.",
+        "visual": "Detail of a faded vintage portrait of a joyful older female roller skating coach wearing a similar brass whistle, pinned to blue rink lockers, no text.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "quiet grief, short inhale",
+        "line": "June was my wife.",
+        "visual": "Dennis alone at the rail gripping the folder in both hands, tearful recognition, intimate medium close-up.",
+        "fx": "cut",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "soft, burdened",
+        "line": "I haven't been inside this place since the funeral.",
+        "visual": "Dennis looking toward the skating rink from dark entrance, reflection of a disco ball on his jacket, wistful.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "ashamed and decisive",
+        "line": "I corrected my hours. Wednesdays would come out of my vacation.",
+        "visual": "Close-up Marla's striped sleeve and pen amending a form on the skating counter, paper turned away, no text.",
+        "fx": "pen",
+        "proof": [
+          "TIME SHEET   /   REVISED",
+          "Personal leave",
+          "Every Wednesday"
+        ]
+      },
+      {
+        "voice": "coral",
+        "delivery": "a little surprised",
+        "line": "Next Wednesday, Dennis showed up again. No folder.",
+        "visual": "One week later, Dennis at the rental counter, no blazer, rolled-up pale blue shirt and glasses, hopeful, no folder.",
+        "fx": "bright",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "shy, voice catching",
+        "line": "Think you've got room for one more beginner?",
+        "visual": "Close up of worn tan roller skates with red wheels in Dennis's hands over rental counter, nostalgic golden light.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "warm, a smile in the voice",
+        "line": "I gave him the skates. And her whistle.",
+        "visual": "Dennis wearing skates in blue shirt as Marla passes him the brass whistle with its red cord, pleased seniors greeting him, full rink, hopeful ending.",
+        "fx": "key",
+        "proof": []
+      }
+    ]
+  },
+  {
+    "title": "Why He Kept Buying My Burnt Pancakes",
+    "logline": "A baker about to close finds a photo diary of her progress and finally understands why a neighbor bought the worst pancake each week.",
+    "cast": "Maya Reyes, 34, round freckled face, dark curly hair under a yellow bandana, mustard apron over a denim shirt. Walt Brandt, 68, weathered square jaw, bristly white mustache, gray crew cut, green flannel jacket, reading glasses on a cord.",
+    "theme": "warm",
+    "shots": [
+      {
+        "voice": "coral",
+        "delivery": "playfully incredulous",
+        "line": "Walt paid five bucks for the pancake I was throwing away.",
+        "visual": "Maya in a yellow bandana at a sunlit American porch pancake stand about to discard a charred pancake. Walt in green flannel offers a five-dollar bill. Pancake clearly visible.",
+        "fx": "tap",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "grumpy, deadpan",
+        "line": "That one. The burnt one.",
+        "visual": "Close on weathered Walt with a white mustache pointing firmly at the blackened pancake on a spatula, porch light.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "lightly amused",
+        "line": "He did it nine Saturdays in a row.",
+        "visual": "Low angle from the griddle, Maya in yellow bandana holding up a pancake, Walt waiting with coffee. Early autumn porch, maple leaves.",
+        "fx": "sweep",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "trying to hide disappointment",
+        "line": "Some weeks, his five dollars was all I made.",
+        "visual": "Close on battered open cash box with a single crumpled green banknote. Empty street beyond the stand, late afternoon.",
+        "fx": "paper",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "defeated",
+        "line": "So I packed up the griddle. Walt, I'm done.",
+        "visual": "Wide, Maya tying up a brown box on her porch, mustard apron hanging loose, empty counter, Walt walks up with a small blue notebook.",
+        "fx": "wood",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "kind but brusque",
+        "line": "Before you quit, look at this.",
+        "visual": "Walt opens a blue pocket photo album on the wooden counter and turns it toward Maya. Focus on his face and reading glasses.",
+        "fx": "paper",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "curious, intimate",
+        "line": "He'd taken a picture before every first bite.",
+        "visual": "Close on Walt's green flannel sleeves framing a phone photo of a single pancake on a white plate, camera looking straight down, warm light.",
+        "fx": "shutter",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "dry humor",
+        "line": "Week one. Charcoal.",
+        "visual": "Overhead extreme food close-up. One black scorched pancake on a stark white round plate on a teal checkered tablecloth. No people or cutlery.",
+        "fx": "tap",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "matter of fact",
+        "line": "Week five. Just the edges.",
+        "visual": "Overhead extreme food close-up, white plate teal checkered tablecloth. One golden pancake with a dark burnt outer rim, pale center, no people.",
+        "fx": "tap",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "gentle, let it land",
+        "line": "Now tell me what's wrong with today's.",
+        "visual": "Same overhead white plate and teal checkered tablecloth. One beautiful perfectly golden fluffy round pancake with an even surface, no people or toppings.",
+        "fx": "cut",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "soft realization",
+        "line": "Nothing. I'd been throwing it out without even looking.",
+        "visual": "Maya holding the golden pancake on a spatula with a tearful laugh, yellow bandana, midday porch.",
+        "fx": "none",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "soft, personal",
+        "line": "You kept counting customers. I was counting Saturdays.",
+        "visual": "Intimate portrait of Walt closing his blue album, warm, gentle smile across the counter, natural sunlight.",
+        "fx": "bright",
+        "proof": []
+      },
+      {
+        "voice": "coral",
+        "delivery": "joyful, decisive",
+        "line": "I unpacked the griddle. This one's on me, Walt.",
+        "visual": "Wide Maya in mustard apron at reopened stand handing Walt a golden pancake on white plate, both smiling, morning sun, mixing bowl.",
+        "fx": "slide",
+        "proof": []
+      },
+      {
+        "voice": "onyx",
+        "delivery": "smiling, playful callback",
+        "line": "Keep the five. I'm buying the second one.",
+        "visual": "Tight shot of Walt smiling with two golden pancakes stacked on his plate and a bill on the counter. Maya laughing behind him.",
+        "fx": "none",
+        "proof": []
+      }
+    ]
+  }
+]
