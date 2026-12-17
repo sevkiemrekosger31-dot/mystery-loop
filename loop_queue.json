@@ -1,5 +1,5 @@
 {
-  "next": 3,
+  "next": 4,
   "ready": [
     {
       "n": 1,
@@ -28,6 +28,20 @@
       "artifact": 17162017980,
       "run": 50153846068,
       "created": "2026-12-17T20:55:32.366142+00:00"
+    },
+    {
+      "n": 3,
+      "topic": "Family secrets",
+      "metadata": {
+        "title": "Dad Saved a Folding Chair for a Daughter I Never Met",
+        "description": "An original fictional short drama from Mystery Loop. All characters and events are fictional. AI-generated visuals and voices.\n\n#Shorts #Drama #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "At her father's memorial, a daughter learns the spare folding chair was meant for a half-sister both mothers hid, so she rewrites her eulogy and seats her beside her.",
+      "sha256": "af113eefb1747993769e9764ab958fb2575530c58b3f5cd871fb6e9a46e64a7a",
+      "artifact": 17164020912,
+      "run": 50153846068,
+      "created": "2026-12-17T20:59:07.598757+00:00"
     }
   ],
   "published": [],
