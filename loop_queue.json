@@ -1,5 +1,5 @@
 {
-  "next": 4,
+  "next": 5,
   "ready": [
     {
       "n": 1,
@@ -42,6 +42,20 @@
       "artifact": 17164020912,
       "run": 50153846068,
       "created": "2026-12-17T20:59:07.598757+00:00"
+    },
+    {
+      "n": 4,
+      "topic": "Secret lives",
+      "metadata": {
+        "title": "The Accountant Who Vanished Every Wednesday at Three",
+        "description": "An original fictional short drama from Mystery Loop. All characters and events are fictional. AI-generated visuals and voices.\n\n#Shorts #Drama #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "An accountant's boss tracks her to a roller rink to confront her about her Wednesday absences, but he has secretly covered for her because his late wife once taught there, so she decides to tell the partners the truth and hands him the whistle.",
+      "sha256": "8c747c6abcc3bb6a2637509dfe62ae9debf80e57fc2e5b95483b4e2771d358cd",
+      "artifact": 17163278201,
+      "run": 50153846068,
+      "created": "2026-12-17T21:03:46.979799+00:00"
     }
   ],
   "published": [],
