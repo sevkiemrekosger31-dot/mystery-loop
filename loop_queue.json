@@ -12,7 +12,7 @@
     }
   ],
   "pending": null,
-  "restocking": false,
+  "restocking": true,
   "archived": [
     {
       "n": 2,
@@ -70,5 +70,8 @@
       "run": "50165570693",
       "created": "2026-12-17T21:48:16Z"
     }
-  ]
+  ],
+  "stick_attempts": {
+    "2026-12": 1
+  }
 }
