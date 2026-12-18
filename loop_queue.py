@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 STATE = Path("loop_queue.json")
 NY = ZoneInfo("America/New_York")
-LOW, TARGET = 3, 5
+LOW, TARGET = 1, 2
 ORDER = "JBFSEJBFJSFBEJSJBFJB"
 TOPICS = dict(J="Revenge and justice", B="Betrayal and infidelity",
               F="Family secrets", S="Secret lives", E="Emotional reversal")
@@ -36,7 +36,7 @@ def load():
     state = json.loads(STATE.read_text()) if STATE.exists() else {
         "next": 1, "ready": [], "published": [], "pending": None}
     ids = [x["n"] for x in state["published"] + state["ready"]]
-    if ids != list(range(1,state["next"])) or len(state["ready"]) > TARGET:
+    if ids != list(range(1,state["next"])) or len(state["ready"]) > 5:
         raise RuntimeError("Unexpected queue order. Inspect loop_queue.json")
     return state
 
@@ -76,7 +76,15 @@ def main(action):
     state = load()
     queue = state["ready"]
     env = os.environ
-    if action == "plan":
+    if action == "budget":
+        month=utc().strftime("%Y-%m")
+        ledger=state.setdefault("ink_attempts",{})
+        if state["pending"] or len(queue)>=TARGET or ledger.get(month,0)>=90:
+            raise RuntimeError("Production blocked by queue or monthly attempt limit")
+        ledger[month]=ledger.get(month,0)+1
+        save(state)
+        note(f"Script reservation {ledger[month]}/90 in {month} UTC. Local images and speech.")
+    elif action == "plan":
         if state["pending"]:
             raise RuntimeError("Previous upload is unconfirmed. Check YouTube Studio and the receipt in the run linked in loop_queue.json before resuming.")
         event = env["GITHUB_EVENT_NAME"]
@@ -140,7 +148,8 @@ def main(action):
 
 def deficit(state):
     n=len(state["ready"])
-    return TARGET-n if n<=LOW or state.get("restocking") else 0
+    return max(0,TARGET-n)
 
 if __name__ == "__main__":
     main(sys.argv[1])
+

@@ -10,6 +10,16 @@ from unittest.mock import patch
 import loop_queue as q
 
 class LoopTest(unittest.TestCase):
+    def test_budget(self):
+        month=q.utc().strftime('%Y-%m')
+        state={'ready':[],'pending':None,'ink_attempts':{month:89}}
+        with patch.object(q,'load',return_value=state),patch.object(q,'save'),patch.object(q,'note'):
+            q.main('budget')
+            self.assertEqual(state['ink_attempts'][month],90)
+            with self.assertRaises(RuntimeError):
+                q.main('budget')
+            self.assertEqual(q.deficit({'ready':[1,2,3,4]}),0)
+
     def test_categories(self):
         for start in range(1,121,20):
             self.assertEqual(Counter(q.topic(n) for n in range(start,start+20)),
@@ -32,8 +42,8 @@ class LoopTest(unittest.TestCase):
             self.assertFalse(q.due(t+q.timedelta(days=1),t,"schedule","",cron,set()))
 
     def test_restock(self):
-        self.assertEqual([q.deficit({"ready":[None]*n}) for n in range(6)],[5,4,3,2,0,0])
-        self.assertEqual(q.deficit({"ready":[None]*4,"restocking":True}),1)
+        self.assertEqual([q.deficit({"ready":[None]*n}) for n in range(6)],[2,1,0,0,0,0])
+        self.assertEqual(q.deficit({"ready":[None]*4,"restocking":True}),0)
 
     def test_fifo_and_crash(self):
         cwd=os.getcwd()
@@ -46,12 +56,12 @@ class LoopTest(unittest.TestCase):
                     Path(name).mkdir()
                     Path(name+"/short.mp4").write_bytes(b"test only")
                 q.main("refill")
-                for i in range(1,6):
+                for i in range(1,3):
                     Path("render/item.json").write_text(json.dumps(dict(n=i,topic=q.topic(i),metadata=dict(title=str(i)),
                         sha256=q.checksum("render/short.mp4"),logline="test")))
                     q.main("enqueue")
                 self.assertEqual(q.deficit(q.load()),0)
-                for k in ("12","19"):
+                for k in ("12",):
                     os.environ["SLOT"]="2026-12-17-"+k
                     q.main("reserve")
                     with self.assertRaises(RuntimeError):q.main("plan")
@@ -63,8 +73,8 @@ class LoopTest(unittest.TestCase):
                     Path("youtube_upload_result.json").write_text(json.dumps(receipt))
                     q.main("confirm")
                     with self.assertRaises(RuntimeError):q.main("reserve")
-                self.assertEqual(q.deficit(q.load()),2)
-                self.assertEqual([x["n"] for x in q.load()["ready"]],[3,4,5])
+                self.assertEqual(q.deficit(q.load()),1)
+                self.assertEqual([x["n"] for x in q.load()["ready"]],[2])
                 Path("delivery/short.mp4").write_bytes(b"corrupt")
                 os.environ["SLOT"]="another"
                 with self.assertRaises(RuntimeError):q.main("reserve")
@@ -73,3 +83,4 @@ class LoopTest(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
