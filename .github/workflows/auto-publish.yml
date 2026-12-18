@@ -1,9 +1,6 @@
 name: Mystery Loop - Full Automation
 
 "on":
-  push:
-    branches: [main]
-    paths: ['.github/workflows/auto-publish.yml', 'loop_film.py', 'loop_queue.py']
   workflow_dispatch:
     inputs:
       confirm_publish:
@@ -112,9 +109,8 @@ jobs:
         if: fromJSON(steps.stock.outputs.count) > 0
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          test -n "$ANTHROPIC_API_KEY" && test -n "$OPENAI_API_KEY" || { echo "Missing production credentials"; exit 1; }
+          test -n "$ANTHROPIC_API_KEY" || { echo "Missing production credentials"; exit 1; }
 
       - name: Install rendering dependencies
         if: fromJSON(steps.stock.outputs.count) > 0
@@ -124,6 +120,11 @@ jobs:
           python -m pip install -q 'anthropic>=0.49' 'Pillow>=10' 'numpy>=1.26' requests 'websockets>=15,<17'
           python -c 'import loop_film, anthropic, websockets.sync.client'
           python test_director.py
+          python -m pip install -q kokoro-onnx || echo "Using local Flite"
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1
+          for file in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl -fsSL --retry 2 --max-time 120 "$base/$file" -o "$file" || rm -f "$file"
+          done
 
       - name: Restore unfinished media after a previous interruption
         if: fromJSON(steps.stock.outputs.count) > 0
@@ -131,17 +132,14 @@ jobs:
         continue-on-error: true
         with:
           path: unfinished_film
-          key: ml-unfinished-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ml-ink-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            ml-unfinished-v2-
+            ml-ink-v1-
 
       - name: Produce queued drama 1
         if: fromJSON(steps.stock.outputs.count) >= 1
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
-          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
         run: python -u loop_film.py
 
       - name: Store ready MP4 1
@@ -171,9 +169,6 @@ jobs:
         if: fromJSON(steps.stock.outputs.count) >= 2
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
-          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
         run: python -u loop_film.py
 
       - name: Store ready MP4 2
@@ -199,106 +194,11 @@ jobs:
           bash loop_save.sh 'enqueue ready MP4'
           python -c "from loop_resume import PARTIAL; import shutil; shutil.rmtree(PARTIAL, ignore_errors=True)"
 
-      - name: Produce queued drama 3
-        if: fromJSON(steps.stock.outputs.count) >= 3
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
-          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
-        run: python -u loop_film.py
-
-      - name: Store ready MP4 3
-        if: fromJSON(steps.stock.outputs.count) >= 3
-        uses: actions/upload-artifact@v4
-        id: film3
-        with:
-          name: drama-${{ github.run_id }}-${{ github.run_attempt }}-3
-          path: |
-            render/short.mp4
-            render/story.json
-            render/item.json
-          compression-level: 0
-          retention-days: 14
-          if-no-files-found: error
-
-      - name: Save queue after drama 3
-        if: fromJSON(steps.stock.outputs.count) >= 3
-        env:
-          ARTIFACT: ${{ steps.film3.outputs.artifact-id }}
-        run: |
-          python loop_queue.py enqueue
-          bash loop_save.sh 'enqueue ready MP4'
-          python -c "from loop_resume import PARTIAL; import shutil; shutil.rmtree(PARTIAL, ignore_errors=True)"
-
-      - name: Produce queued drama 4
-        if: fromJSON(steps.stock.outputs.count) >= 4
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
-          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
-        run: python -u loop_film.py
-
-      - name: Store ready MP4 4
-        if: fromJSON(steps.stock.outputs.count) >= 4
-        uses: actions/upload-artifact@v4
-        id: film4
-        with:
-          name: drama-${{ github.run_id }}-${{ github.run_attempt }}-4
-          path: |
-            render/short.mp4
-            render/story.json
-            render/item.json
-          compression-level: 0
-          retention-days: 14
-          if-no-files-found: error
-
-      - name: Save queue after drama 4
-        if: fromJSON(steps.stock.outputs.count) >= 4
-        env:
-          ARTIFACT: ${{ steps.film4.outputs.artifact-id }}
-        run: |
-          python loop_queue.py enqueue
-          bash loop_save.sh 'enqueue ready MP4'
-          python -c "from loop_resume import PARTIAL; import shutil; shutil.rmtree(PARTIAL, ignore_errors=True)"
-
-      - name: Produce queued drama 5
-        if: fromJSON(steps.stock.outputs.count) >= 5
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ML_CLAUDE_MODEL || 'claude-sonnet-5-5' }}
-          IMAGE_MODEL: ${{ vars.ML_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
-        run: python -u loop_film.py
-
-      - name: Store ready MP4 5
-        if: fromJSON(steps.stock.outputs.count) >= 5
-        uses: actions/upload-artifact@v4
-        id: film5
-        with:
-          name: drama-${{ github.run_id }}-${{ github.run_attempt }}-5
-          path: |
-            render/short.mp4
-            render/story.json
-            render/item.json
-          compression-level: 0
-          retention-days: 14
-          if-no-files-found: error
-
-      - name: Save queue after drama 5
-        if: fromJSON(steps.stock.outputs.count) >= 5
-        env:
-          ARTIFACT: ${{ steps.film5.outputs.artifact-id }}
-        run: |
-          python loop_queue.py enqueue
-          bash loop_save.sh 'enqueue ready MP4'
-          python -c "from loop_resume import PARTIAL; import shutil; shutil.rmtree(PARTIAL, ignore_errors=True)"
-
       - name: Keep incomplete media for the next attempt
         if: failure() && hashFiles('unfinished_film/**') != ''
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
           path: unfinished_film
-          key: ml-unfinished-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ml-ink-v1-${{ github.run_id }}-${{ github.run_attempt }}
+

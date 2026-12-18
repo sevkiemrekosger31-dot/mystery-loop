@@ -5,7 +5,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from loop_queue import topic, checksum
 from loop_resume import asset
-from loop_media import OUT, RATE, FPS, run, ff, speak, photo
+from loop_media import OUT, RATE, FPS, run, ff
+from loop_ink import speak, animate
 
 EFFECTS = 'none cut sweep key wood replay pulse paper ping glass shutter bright tap slide pen'.split()
 
@@ -201,29 +202,10 @@ def render(story,n,fixture=False):
     clips=[]
     for i,(s,(a,frames)) in enumerate(zip(shots,speech)):
         print(f'Film {n} shot {i+1} of {len(shots)}, {frames/FPS:.2f}s',flush=True)
-        if fixture:img=Image.new('RGB',(1080,1920),(40+11*i,67,93))
-        else:
-            def shoot():
-                b=io.BytesIO()
-                photo(story,s,ref).save(b,"PNG")
-                return b.getvalue()
-            sig=[story['cast'],shots[0]['visual'],s['visual'],s.get('on_camera')]
-            img=Image.open(io.BytesIO(asset(n,sig,'png',shoot))).convert("RGB")
-        if i==0:
-            buf=io.BytesIO()
-            img.save(buf,'PNG')
-            ref=buf.getvalue()
-        ImageOps.fit(img,(1080,1920),method=Image.Resampling.LANCZOS).save(OUT/'frame.png')
+        pixels=animate(story,i,frames,a)
         subtitle(s['line'],a)
-        progress=f'on/{frames}'
         proof=s['proof']
-        # Cut to a tighter detail when the spoken beat is longer than four seconds.
-        z=[f'1.015+0.09*{progress}',f'1.12-0.1*{progress}',f'1.03+0.055*{progress}'][i%3]
-        if frames>104 and not proof:
-            z=f'1.015+0.08*{progress}+0.16*gte(on,{frames//2})'
-        x='0.5' if i%3!=2 else progress
-        graph=(f"[0:v]scale=2160:3840,zoompan=z='{z}':x='(iw-iw/zoom)*{x}':y='(ih-ih/zoom)*0.36':"
-               f"d={frames}:s=1080x1920:fps={FPS},setsar=1")
+        graph="[0:v]fps=25,scale=1080:1920:flags=lanczos,setsar=1"
         more=[]
         if proof:
             evidence(proof)
@@ -231,8 +213,8 @@ def render(story,n,fixture=False):
             graph+="[bg];[bg][1:v]overlay=x=0:y='90*pow(1-min(1,t/0.26),3)':eof_action=repeat"
         if i>0 and s['fx']=='shutter':graph+=",fade=t=in:st=0:d=0.115:color=white"
         graph+=",ass=render/captions.ass,format=yuv420p[v]"
-        ff('-i',OUT/'frame.png',*more,'-filter_complex',graph,'-map','[v]','-frames:v',frames,'-an','-c:v','libx264',
-           '-preset','veryfast','-crf',19,'-threads',3,OUT/f'{i}.mp4')
+        ff('-f','rawvideo','-pix_fmt','rgb24','-s','540x960','-r','12','-i','pipe:0',*more,'-filter_complex',graph,'-map','[v]','-frames:v',frames,'-an','-c:v','libx264',
+           '-preset','veryfast','-crf',19,'-threads',3,OUT/f'{i}.mp4',stdin=pixels)
         clips.append(f"file '{i}.mp4'")
     (OUT/'concat.txt').write_text('\n'.join(clips)+'\n')
     final=OUT/'short.mp4'
@@ -241,7 +223,7 @@ def render(story,n,fixture=False):
     v,a=json.loads(run('ffprobe','-v','error','-show_streams','-of','json',final))['streams']
     if (v['width'],v['height'],v['codec_name'],a['codec_name'])!=(1080,1920,'h264','aac') or abs(float(v['duration'])-float(a['duration']))>.12 or abs(float(v['duration'])-times[-1])>.1:
         raise RuntimeError('MP4 validation failed')
-    metadata={'title':story['title'],'description':'Original fictional drama by Mystery Loop. All characters and events are fictional. AI-generated images and voices.\n\n#Shorts #Drama #MysteryLoop','synthetic':True}
+    metadata={'title':story['title'],'description':'Original fictional drama by Mystery Loop. All characters and events are fictional. Original stick animation with synthetic voices.\n\n#Shorts #Drama #MysteryLoop','synthetic':True}
     item=dict(n=n,topic=topic(n),metadata=metadata,logline=story['logline'],sha256=checksum(final))
     (OUT/'item.json').write_text(json.dumps(item,indent=2))
     (OUT/'story.json').write_text(json.dumps(dict(story,times=times),indent=2))
@@ -250,3 +232,4 @@ if __name__=='__main__':
     i=int(sys.argv[1])
     if not 1<=i<=5:raise ValueError(i)
     render(json.loads(Path('first_five.json').read_text())[i-1],i,'--fixture' in sys.argv)
+

@@ -90,7 +90,10 @@ Schema: {"title":"...","logline":"one sentence including the resolution","cast":
 theme must be warm or tension. Do not add markdown or code fences."""
 
 def request(client, system, data, limit):
-    response=client.messages.create(model=os.getenv('ANTHROPIC_MODEL','claude-sonnet-5-5'),
+    payload=json.dumps(data,ensure_ascii=False)
+    if len((system+payload).encode())>50000 or not 0<limit<=6200:
+        raise RuntimeError('Script budget exceeded')
+    response=client.messages.create(model='claude-haiku-5-5',
         max_tokens=limit,system=system,messages=[{'role':'user','content':json.dumps(data,ensure_ascii=False)}])
     text=''.join(b.text for b in response.content if b.type=='text')
     draft=json.loads(text[text.index('{'):text.rindex('}')+1])
@@ -154,9 +157,9 @@ def review(client,story):
 def screenplay(state,client=None):
     if client is None:
         from anthropic import Anthropic
-        client=Anthropic(timeout=160,max_retries=1)
+        client=Anthropic(timeout=160,max_retries=0)
     n=state['next']
-    history=state['published'][-45:]+state['ready']
+    history=state['published'][-12:]+state['ready']
     recent=[{'title':x['title'] if 'title' in x else x['metadata']['title'],'logline':x['logline']} for x in history]
     seed=SEEDS[n-1] if n<=len(SEEDS) else random.choice([
         'a locksmith arriving just before midnight','a seat at a minor league baseball game',
@@ -176,7 +179,7 @@ def screenplay(state,client=None):
         except (ValueError,KeyError,TypeError,AttributeError) as err:
             brief['repair']=str(err)[:160]
     else:raise ValueError("Treatment failed review")
-    task={'genre':topic(n),'treatment':pitch}
+    task={'genre':topic(n),'treatment':pitch,'format':'Two stick figures. Tell the story through dialogue. Use a phone, key, envelope or ring as central evidence. Use the voice of the person on screen.'}
     for attempt in range(3):
         try:
             story=request(client,DIRECT,task,6200)
@@ -193,6 +196,10 @@ if __name__=='__main__':
     state=load()
     if state['pending'] or len(state['ready'])>=TARGET:
         raise RuntimeError("Unconfirmed upload or full queue")
+    import subprocess
+    subprocess.run(['python','loop_queue.py','budget'],check=True)
+    subprocess.run(['bash','loop_save.sh','reserve script budget'],check=True)
     story=draft(state,screenplay)
     validate_edit(story,[])
     render(story,state['next'])
+
