@@ -87,6 +87,12 @@ def main(action):
             created = datetime.fromisoformat(raw.strip().replace("Z","+00:00"))
         key = due(utc(),created,event,env.get("CONFIRM","false"),env.get("CRON",""),
                   {x["slot"] for x in state["published"]})
+        # One authorized premiere. Only the named push may publish episode 6.
+        if event == "push" and queue and queue[0]["n"] == 6 and env.get("GITHUB_EVENT_PATH"):
+            push=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
+            if (push.get("head_commit",{}).get("message","").strip()=="Publish animated Mystery Loop premiere 6 now"
+                    and push.get("after")==env.get("GITHUB_SHA") and env.get("GITHUB_RUN_ATTEMPT")=="1"):
+                key="premiere-6"
         if not queue:
             key = ""
         note(f"Ready before run: {len(queue)}. " + (f"Publish {key}." if key else "Queue maintenance only."))
@@ -119,6 +125,9 @@ def main(action):
     elif action=="refill":
         # Resume an interrupted refill even if the first new MP4 already landed.
         need = deficit(state)
+        if env.get("GITHUB_EVENT_NAME")=="push" and any(
+                x["slot"]=="premiere-6" for x in state["published"]):
+            need=0
         if need:
             state["restocking"] = True
             save(state)

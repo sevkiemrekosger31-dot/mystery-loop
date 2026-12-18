@@ -63,7 +63,11 @@ def photo(story,shot,ref):
         raise ValueError("Low resolution image")
     return img
 
+# Share a single output allowance across the 12 lines, including incomplete responses.
+_remaining_output = 3840
+
 def realtime(shot,direction):
+    global _remaining_output
     from websockets.sync.client import connect
     model=os.environ.get("REALTIME_MODEL","gpt-realtime-2.1-mini")
     if shot.get("stick"): model="gpt-realtime-2.1-mini"
@@ -76,7 +80,10 @@ def realtime(shot,direction):
               "audio":{"output":{"voice":shot["voice"],"format":{"type":"audio/pcm","rate":RATE}}},
               "instructions":"Voice actor. Perform EXACTLY the user text once, no extra words. "+direction,
               "input":[{"type":"message","role":"user","content":[{"type":"input_text","text":shot["line"]}]}]}
-        if shot.get("stick"): opts["max_output_tokens"]=320
+        if shot.get("stick"):
+            if _remaining_output < 96:
+                raise RuntimeError("Voice output allowance exhausted")
+            opts["max_output_tokens"]=min(768,_remaining_output)
         ws.send(json.dumps({"type":"response.create","response":opts}))
         transcript=""
         while True:
@@ -88,8 +95,12 @@ def realtime(shot,direction):
             if item["type"]=="response.output_audio_transcript.done":
                 transcript=item["transcript"]
             if item["type"]=="response.done":
+                if shot.get("stick"):
+                    usage=item["response"].get("usage") or {}
+                    _remaining_output-=int(usage.get("output_tokens",opts["max_output_tokens"]))
                 if item["response"]["status"]!="completed":
-                    raise RuntimeError("Incomplete narration")
+                    details=item["response"].get("status_details") or {}
+                    raise RuntimeError("Incomplete narration: "+str(details.get("reason","unknown")))
                 break
         norm=lambda s: re.sub("[^a-z0-9]","",s.lower())
         if not buf or difflib.SequenceMatcher(None,norm(shot["line"]),norm(transcript)).ratio()<.86:
@@ -98,7 +109,13 @@ def realtime(shot,direction):
 
 def speak(shot):
     direction="Natural American English, intimate film dialogue, clear and conversational, about 145 words per minute. "+shot["delivery"]
-    if shot.get("stick"): return realtime(shot,direction)
+    if shot.get("stick"):
+        try:
+            return realtime(shot,direction)
+        except RuntimeError as exc:
+            if not str(exc).startswith(("Incomplete narration: max_output_tokens","Voice transcript diverged")):
+                raise
+            return realtime(shot,direction+" Read just this one line verbatim and stop immediately.")
     if datetime.now(timezone.utc).date().isoformat()<"2027-01-06":
         r=call("audio/speech",json=dict(model="gpt-4o-mini-tts",voice=shot["voice"],
             input=shot["line"],instructions=direction,response_format="pcm"))
