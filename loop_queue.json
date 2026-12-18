@@ -1,21 +1,6 @@
 {
   "next": 7,
-  "ready": [
-    {
-      "n": 6,
-      "topic": "Everyday psychology",
-      "metadata": {
-        "title": "The Cup",
-        "description": "Original animated fiction by Mystery Loop. AI-generated voices.\n\n#Shorts #Animation #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "After a brutal shift, a man returns home with ten minutes before bed, misreading his partner's space-giving as rejection, until a forgotten cup becomes the bridge between their unspoken needs.",
-      "sha256": "c2ce8df0947e03d05d91af4a40c549885026a5527fe6d7e9977c6d48aa84e4bf",
-      "artifact": 17233248440,
-      "run": 50311585077,
-      "created": "2026-12-18T14:07:39.071980+00:00"
-    }
-  ],
+  "ready": [],
   "published": [
     {
       "n": 1,
@@ -24,13 +9,17 @@
       "title": "I Thanked My Boss for Stealing Our $1,000 Tip",
       "logline": "A caterer gets her boss to acknowledge a cash tip on a live wedding mic. The bride plays it back, and eight servers collect their shares.",
       "video_id": "LOERScBXqCE"
+    },
+    {
+      "n": 6,
+      "slot": "premiere-6",
+      "topic": "Everyday psychology",
+      "title": "The Cup",
+      "logline": "After a brutal shift, a man returns home with ten minutes before bed, misreading his partner's space-giving as rejection, until a forgotten cup becomes the bridge between their unspoken needs.",
+      "video_id": "Sr4a68qvhAg"
     }
   ],
-  "pending": {
-    "n": 6,
-    "slot": "premiere-6",
-    "run": "50311943034"
-  },
+  "pending": null,
   "restocking": true,
   "archived": [
     {
