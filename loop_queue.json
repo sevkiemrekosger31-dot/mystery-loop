@@ -73,6 +73,10 @@
     }
   ],
   "published": [],
-  "pending": null,
+  "pending": {
+    "n": 1,
+    "slot": "2026-12-17-19",
+    "run": "50227207254"
+  },
   "restocking": false
 }
