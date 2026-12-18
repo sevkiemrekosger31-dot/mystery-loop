@@ -66,6 +66,7 @@ def photo(story,shot,ref):
 def realtime(shot,direction):
     from websockets.sync.client import connect
     model=os.environ.get("REALTIME_MODEL","gpt-realtime-2.1-mini")
+    if shot.get("stick"): model="gpt-realtime-2.1-mini"
     headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]}
     buf=bytearray()
     with connect("wss://api.openai.com/v1/realtime?model="+model,additional_headers=headers,open_timeout=25) as ws:
@@ -75,6 +76,7 @@ def realtime(shot,direction):
               "audio":{"output":{"voice":shot["voice"],"format":{"type":"audio/pcm","rate":RATE}}},
               "instructions":"Voice actor. Perform EXACTLY the user text once, no extra words. "+direction,
               "input":[{"type":"message","role":"user","content":[{"type":"input_text","text":shot["line"]}]}]}
+        if shot.get("stick"): opts["max_output_tokens"]=320
         ws.send(json.dumps({"type":"response.create","response":opts}))
         transcript=""
         while True:
@@ -96,6 +98,7 @@ def realtime(shot,direction):
 
 def speak(shot):
     direction="Natural American English, intimate film dialogue, clear and conversational, about 145 words per minute. "+shot["delivery"]
+    if shot.get("stick"): return realtime(shot,direction)
     if datetime.now(timezone.utc).date().isoformat()<"2027-01-06":
         r=call("audio/speech",json=dict(model="gpt-4o-mini-tts",voice=shot["voice"],
             input=shot["line"],instructions=direction,response_format="pcm"))
@@ -110,4 +113,5 @@ def run(*args,stdin=None):
 
 def ff(*args,stdin=None):
     return run("ffmpeg","-v","error","-nostdin","-y",*args,stdin=stdin)
+
 

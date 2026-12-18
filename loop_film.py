@@ -190,9 +190,5 @@ def screenplay(state,client=None):
     raise ValueError("No valid storyboard after three attempts")
 
 if __name__=='__main__':
-    state=load()
-    if state['pending'] or len(state['ready'])>=TARGET:
-        raise RuntimeError("Unconfirmed upload or full queue")
-    story=draft(state,screenplay)
-    validate_edit(story,[])
-    render(story,state['next'])
+    from stick_studio import produce
+    produce()
