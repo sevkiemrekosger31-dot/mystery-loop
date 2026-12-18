@@ -2,20 +2,6 @@
   "next": 6,
   "ready": [
     {
-      "n": 1,
-      "topic": "Revenge and justice",
-      "metadata": {
-        "title": "I Thanked My Boss for Stealing Our $1,000 Tip",
-        "description": "Original fictional drama by Mystery Loop. All characters and events are fictional. AI-generated images and voices.\n\n#Shorts #Drama #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "A caterer gets her boss to acknowledge a cash tip on a live wedding mic. The bride plays it back, and eight servers collect their shares.",
-      "sha256": "b48ed0307b92b27259402a46aa41ec3857b694a225430091db54cea417a1f711",
-      "artifact": 17167871529,
-      "run": "50165570693",
-      "created": "2026-12-17T21:48:49Z"
-    },
-    {
       "n": 2,
       "topic": "Betrayal and infidelity",
       "metadata": {
@@ -72,11 +58,16 @@
       "created": "2026-12-17T21:48:16Z"
     }
   ],
-  "published": [],
-  "pending": {
-    "n": 1,
-    "slot": "2026-12-17-19",
-    "run": "50227207254"
-  },
+  "published": [
+    {
+      "n": 1,
+      "slot": "2026-12-17-19",
+      "topic": "Revenge and justice",
+      "title": "I Thanked My Boss for Stealing Our $1,000 Tip",
+      "logline": "A caterer gets her boss to acknowledge a cash tip on a live wedding mic. The bride plays it back, and eight servers collect their shares.",
+      "video_id": "LOERScBXqCE"
+    }
+  ],
+  "pending": null,
   "restocking": false
 }
