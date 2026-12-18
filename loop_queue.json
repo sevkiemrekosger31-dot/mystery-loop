@@ -1,6 +1,21 @@
 {
-  "next": 7,
-  "ready": [],
+  "next": 8,
+  "ready": [
+    {
+      "n": 7,
+      "topic": "Betrayal and infidelity",
+      "metadata": {
+        "title": "The Photo",
+        "description": "He found a photo taped behind the bedroom mirror. She'd hidden it for forty years. When he demanded answers about the face in the frame, everything changed.\n\nIf you discovered your partner kept a secret about someone from their past, would you want to know the truth?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nFictional story with AI-generated voices.\n\n#Shorts #StickFigureAnimation #Betrayal #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "A man discovers his wife kept a photo of her ex hidden for forty years. As they examine it together, betrayal transforms into understanding, revealing why some memories demand to be preserved.",
+      "sha256": "3f51bff749bdbd6a323a58ad99780e5bdaef821f40efad347f2ad5179655ef2f",
+      "artifact": 17278230825,
+      "run": 50412800451,
+      "created": "2026-12-18T23:47:58.358653+00:00"
+    }
+  ],
   "published": [
     {
       "n": 1,
