@@ -79,6 +79,12 @@ def write(state):
         messages=[dict(role='user',content=prompt+"Avoid these earlier hooks: "+json.dumps(recent,ensure_ascii=False)[:900])])
     story=next(b.input for b in r.content if b.type=='tool_use')
     # Full editing pass before any speech calls. No uncontrolled retry loop.
+    schema=obj(title=field(),logline=field(),shots=dict(type='array',items=shot),
+               teaser=field(),question=field())
+    prompt+=("For the YouTube description, write a teaser in natural US English, 12-25 words. "
+             "Use a specific detail from the opening, without the twist or ending. "
+             "Write a short question inviting viewers to share what they would do in this situation. "
+             "No spoilers, hashtags, links or labels in either field.")
     revision=client.messages.create(model='claude-haiku-4-5',max_tokens=1650,
         tools=[dict(name='film',description='Submit edited short',input_schema=schema)],
         tool_choice={'type':'tool','name':'film','disable_parallel_tool_use':True},
@@ -309,6 +315,24 @@ def frame(s,i,n,t,p,talking,caption):
     d.text((344,1015),caption,font=font(size),fill=GOLD if i==11 else CREAM,anchor='mm')
     return im
 
+TOPIC_TAGS = dict(J='Justice', B='Betrayal', F='FamilySecrets', S='SecretLives',
+                  E='EmotionalStories', P='Psychology')
+
+def description(story,n):
+    def clean(value):
+        return ' '.join(str(value or '').translate(str.maketrans('', '', '<>#')).split())
+    teaser=clean(story.get('teaser'))
+    if not teaser or len(teaser)>220:
+        teaser=clean(story['shots'][0]['line'])
+    question=clean(story.get('question'))
+    if not question.endswith('?') or len(question)>140:
+        question='What would you have done in their shoes?'
+    tag=TOPIC_TAGS[q.ORDER[(n-1)%len(q.ORDER)]]
+    return '\n\n'.join([teaser,question,
+        'Mystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.',
+        'Fictional story with AI-generated voices.',
+        f'#Shorts #StickFigureAnimation #{tag} #MysteryLoop'])
+
 def render(story,n,fixture=False):
     if OUT.exists():shutil.rmtree(OUT)
     OUT.mkdir()
@@ -338,7 +362,7 @@ def render(story,n,fixture=False):
     v,a=json.loads(run('ffprobe','-v','error','-show_streams','-of','json',final))['streams']
     if (v['width'],v['height'],v['codec_name'],a['codec_name'])!=(1080,1920,'h264','aac') or abs(float(v['duration'])-float(a['duration']))>.12 or abs(float(v['duration'])-times[-1])>.1 or not 38<=times[-1]<=60:
         raise RuntimeError('Invalid master')
-    metadata=dict(title=story['title'],description='Original animated fiction by Mystery Loop. AI-generated voices.\n\n#Shorts #Animation #MysteryLoop',synthetic=True)
+    metadata=dict(title=story['title'],description=description(story,n),synthetic=True)
     item=dict(n=n,topic=q.topic(n),metadata=metadata,logline=story['logline'],sha256=q.checksum(final))
     (OUT/'item.json').write_text(json.dumps(item,indent=2))
     (OUT/'story.json').write_text(json.dumps(dict(story,times=times),indent=2))
