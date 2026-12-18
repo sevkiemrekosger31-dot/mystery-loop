@@ -13,7 +13,13 @@ class LoopTest(unittest.TestCase):
     def test_categories(self):
         for start in range(1,121,20):
             self.assertEqual(Counter(q.topic(n) for n in range(start,start+20)),
-                {q.TOPICS[k]:v for k,v in dict(J=6,B=5,F=4,S=3,E=2).items()})
+                {q.TOPICS[k]:v for k,v in dict(J=4,B=4,F=4,S=3,E=2,P=3).items()})
+
+    def test_psychology_spacing(self):
+        self.assertEqual([n for n in range(1,41) if q.topic(n)==q.TOPICS['P']],
+                         [6,12,19,26,32,39])
+        for start in range(6,106):
+            self.assertEqual(sum(q.topic(n)==q.TOPICS['P'] for n in range(start,start+20)),3)
 
     def test_times(self):
         for stamp,cron,expected in [

@@ -31,6 +31,35 @@ def reserve(state):
     subprocess.run(['bash','loop_save.sh','reserve studio attempt'],check=True)
     q.note(f"Studio {month}: {ledger[month]}/80 attempts including failures")
 
+PSYCHOLOGY = (
+    "A man gets home after a long shift. His partner thinks he wants to be alone. He misses their evenings and has only ten minutes before bed. Set in the lounge.",
+    "He keeps answering work messages during their time together because he fears letting coworkers down.",
+    "She quietly plans every family detail and wishes someone would notice before she has to ask.",
+    "A man jokes whenever his friend asks how he is. Today he tries an honest answer.",
+    "Two partners mistake a need to be heard for a request to solve the problem.",
+    "A man feels guilty resting while a list of unfinished chores grows.",
+    "Someone in a busy cafe feels lonely and hesitates to reach out to an old friend.",
+    "A father is afraid that admitting uncertainty will disappoint his grown daughter.",
+    "Two people living together miss each other because their shifts barely overlap.",
+    "A man keeps saying yes at work because saying no feels like letting someone down.",
+    "A woman reading an unanswered message imagines rejection. She asks instead of guessing.",
+    "After a promotion, a man hides his fear that everyone else belongs more than he does.",
+    "A couple notices that the little ritual they took for granted has disappeared.",
+)
+
+def story_brief(n):
+    if q.topic(n)!=q.TOPICS['P']:
+        return ("Build a fair puzzle around ONE recurring physical prop, plant a clue, "
+                "change what it means, reveal the truth by shot 10.")
+    cycle,pos=divmod(n-1,len(q.ORDER))
+    index=cycle*q.ORDER.count('P')+q.ORDER[:pos].count('P')
+    return ("Everyday psychology microdrama. Premise: "+PSYCHOLOGY[index%len(PSYCHOLOGY)]+
+            " The mystery is an ordinary gesture that someone misreads. Show the inner conflict "
+            "through ONE recurring physical prop. By shot 10 a vulnerable admission changes its meaning. "
+            "Keep the stakes intimate. No crime, betrayal twist, diagnoses, gender generalizations, "
+            "clinical advice or pop psychology claims. Let both people have a point of view. "
+            "End on a small achievable act of connection, without pretending it fixes everything.")
+
 def write(state):
     from anthropic import Anthropic
     def field(options=None):
@@ -41,12 +70,13 @@ def write(state):
              room=field(ROOMS),move=field(MOVES),prop=field(PROPS))
     schema=obj(title=field(),logline=field(),shots=dict(type='array',items=shot))
     recent=[s['title'] if 'title' in s else s['metadata']['title'] for s in (state['published']+state['ready'])[-12:]]
-    prompt="""Write one original standalone US mystery short in exactly 12 spoken shots, 100-116 words total, 5-13 words each. Two adult actors only: mustached man and woman. Alternate natural direct dialogue with first person recollection; no labels or stage directions. Hook immediately with a strange concrete detail. Build a fair puzzle around ONE recurring physical prop, plant a clue, change what it means, reveal the truth by shot 10. Show a small kind choice in shot 11. Last line is a memorable personal, uplifting human insight tied to that specific prop and event. No generic lesson or call to action. Use both voices and at least three moods including a real whispered secret and a sad beat, ending gentle or relieved. Block gestures to match the lines. Stay in one or two rooms. Include a walking entrance (enter) in shot 1 and at least three distinct moves. The active actor holds the prop. Title under 75 characters. Avoid copying these previous hooks: """
+    prompt=f"""Write one original standalone US animated short in exactly 12 spoken shots, 100-116 words total, 5-13 words each. Two adult actors only: mustached man and woman. Alternate natural direct dialogue with first person recollection; no labels or stage directions. Hook immediately with a strange concrete detail. {story_brief(state['next'])} Show a small kind choice in shot 11. Last line is a memorable personal, uplifting human insight tied to that specific prop and event. No generic lesson or call to action. Use both voices and at least three moods including a real whispered secret and a sad beat, ending gentle or relieved. Block gestures to match the lines. Stay in one or two rooms. Include a walking entrance (enter) in shot 1 and at least three distinct moves. The active actor holds the prop. Title under 75 characters. """
+    prompt+="\nGenre: "+q.topic(state["next"])+"\n"
     client=Anthropic(max_retries=0,timeout=100)
     r=client.messages.create(model='claude-haiku-4-5',max_tokens=1650,
         tools=[dict(name='film',description='Submit the final short',input_schema=schema)],
         tool_choice={'type':'tool','name':'film','disable_parallel_tool_use':True},
-        messages=[dict(role='user',content=prompt+json.dumps(recent,ensure_ascii=False)[:900]+'\nGenre: '+q.topic(state['next']))])
+        messages=[dict(role='user',content=prompt+"Avoid these earlier hooks: "+json.dumps(recent,ensure_ascii=False)[:900])])
     story=next(b.input for b in r.content if b.type=='tool_use')
     # Full editing pass before any speech calls. No uncontrolled retry loop.
     revision=client.messages.create(model='claude-haiku-4-5',max_tokens=1650,

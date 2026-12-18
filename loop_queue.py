@@ -12,10 +12,10 @@ from zoneinfo import ZoneInfo
 STATE = Path("loop_queue.json")
 NY = ZoneInfo("America/New_York")
 LOW, TARGET = 3, 5
-ORDER = "JBFSEJBFJSFBEJSJBFJB"
-TOPICS = dict(J="Revenge and justice", B="Betrayal and infidelity",
+ORDER = "JBFSEPBFJSFPEJSJBFPB"
+TOPICS = dict(P="Everyday psychology", J="Revenge and justice", B="Betrayal and infidelity",
               F="Family secrets", S="Secret lives", E="Emotional reversal")
-assert Counter(ORDER) == dict(J=6, B=5, F=4, S=3, E=2)
+assert Counter(ORDER) == dict(J=4, B=4, F=4, S=3, E=2, P=3)
 
 def topic(n):
     return TOPICS[ORDER[(n - 1) % len(ORDER)]]
