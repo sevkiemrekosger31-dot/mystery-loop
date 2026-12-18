@@ -88,7 +88,8 @@ def main(action):
         key = due(utc(),created,event,env.get("CONFIRM","false"),env.get("CRON",""),
                   {x["slot"] for x in state["published"]})
         # One authorized premiere. Only the named push may publish episode 6.
-        if event == "push" and queue and queue[0]["n"] == 6 and env.get("GITHUB_EVENT_PATH"):
+        if (event == "push" and queue and queue[0]["n"] == 6 and env.get("GITHUB_EVENT_PATH")
+                and queue[0]["sha256"] == "c2ce8df0947e03d05d91af4a40c549885026a5527fe6d7e9977c6d48aa84e4bf"):
             push=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
             if (push.get("head_commit",{}).get("message","").strip()=="Publish animated Mystery Loop premiere 6 now"
                     and push.get("after")==env.get("GITHUB_SHA") and env.get("GITHUB_RUN_ATTEMPT")=="1"):
