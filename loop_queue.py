@@ -36,7 +36,8 @@ def load():
     state = json.loads(STATE.read_text()) if STATE.exists() else {
         "next": 1, "ready": [], "published": [], "pending": None}
     ids = [x["n"] for x in state["published"] + state["ready"]]
-    if ids != list(range(1,state["next"])) or len(state["ready"]) > TARGET:
+    archived = [item["n"] for item in state.get("archived", [])]
+    if ids != sorted(ids) or sorted(ids + archived) != list(range(1,state["next"])) or len(state["ready"]) > TARGET:
         raise RuntimeError("Unexpected queue order. Inspect loop_queue.json")
     return state
 
@@ -140,7 +141,7 @@ def main(action):
 
 def deficit(state):
     n=len(state["ready"])
-    return TARGET-n if n<=LOW or state.get("restocking") else 0
+    return int(n < TARGET and (n<=LOW or state.get("restocking",False)))
 
 if __name__ == "__main__":
     main(sys.argv[1])

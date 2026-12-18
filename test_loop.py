@@ -38,7 +38,7 @@ class LoopTest(unittest.TestCase):
             self.assertFalse(q.due(t+q.timedelta(days=1),t,"schedule","",cron,set()))
 
     def test_restock(self):
-        self.assertEqual([q.deficit({"ready":[None]*n}) for n in range(6)],[5,4,3,2,0,0])
+        self.assertEqual([q.deficit({"ready":[None]*n}) for n in range(6)],[1,1,1,1,0,0])
         self.assertEqual(q.deficit({"ready":[None]*4,"restocking":True}),1)
 
     def test_fifo_and_crash(self):
@@ -69,7 +69,7 @@ class LoopTest(unittest.TestCase):
                     Path("youtube_upload_result.json").write_text(json.dumps(receipt))
                     q.main("confirm")
                     with self.assertRaises(RuntimeError):q.main("reserve")
-                self.assertEqual(q.deficit(q.load()),2)
+                self.assertEqual(q.deficit(q.load()),1)
                 self.assertEqual([x["n"] for x in q.load()["ready"]],[3,4,5])
                 Path("delivery/short.mp4").write_bytes(b"corrupt")
                 os.environ["SLOT"]="another"

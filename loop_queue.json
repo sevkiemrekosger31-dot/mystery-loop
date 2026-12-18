@@ -1,6 +1,19 @@
 {
   "next": 6,
-  "ready": [
+  "ready": [],
+  "published": [
+    {
+      "n": 1,
+      "slot": "2026-12-17-19",
+      "topic": "Revenge and justice",
+      "title": "I Thanked My Boss for Stealing Our $1,000 Tip",
+      "logline": "A caterer gets her boss to acknowledge a cash tip on a live wedding mic. The bride plays it back, and eight servers collect their shares.",
+      "video_id": "LOERScBXqCE"
+    }
+  ],
+  "pending": null,
+  "restocking": false,
+  "archived": [
     {
       "n": 2,
       "topic": "Betrayal and infidelity",
@@ -57,17 +70,5 @@
       "run": "50165570693",
       "created": "2026-12-17T21:48:16Z"
     }
-  ],
-  "published": [
-    {
-      "n": 1,
-      "slot": "2026-12-17-19",
-      "topic": "Revenge and justice",
-      "title": "I Thanked My Boss for Stealing Our $1,000 Tip",
-      "logline": "A caterer gets her boss to acknowledge a cash tip on a live wedding mic. The bride plays it back, and eight servers collect their shares.",
-      "video_id": "LOERScBXqCE"
-    }
-  ],
-  "pending": null,
-  "restocking": false
+  ]
 }
