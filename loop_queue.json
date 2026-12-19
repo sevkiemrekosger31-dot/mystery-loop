@@ -56,7 +56,11 @@
       "video_id": "nlL5oiEC-FQ"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 9,
+    "slot": "premiere-9",
+    "run": "50455542353"
+  },
   "restocking": true,
   "archived": [
     {
