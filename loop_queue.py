@@ -134,7 +134,7 @@ def main(action):
             need=0
             if env.get("GITHUB_EVENT_PATH") and state["next"]==9 and not state["pending"]:
                 push=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
-                if (push.get("head_commit",{}).get("message","").strip()=="Prepare Mystery Loop episode 9 for manual premiere"
+                if (push.get("head_commit",{}).get("message","").strip()=="Render the timed Mystery Loop episode 9"
                         and push.get("after")==env.get("GITHUB_SHA") and env.get("GITHUB_RUN_ATTEMPT")=="1"):
                     need=1
         if need:
