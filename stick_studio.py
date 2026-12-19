@@ -76,6 +76,29 @@ def story_brief(n):
             "End on a small achievable act of connection, without pretending it fixes everything.")
 
 def write(state):
+    if state['next']!=9:return generated_story(state)
+    rows=[
+        ("June, why is Mom's eviction notice in your handwriting?",'tense','enter'),
+        ("Turn it over, Noah. Look at the date.",'whisper','point'),
+        ("Tuesday. The day they changed my mother's locks.",'sad','read'),
+        ("I was working the night shift at the copy shop.",'tense','nod'),
+        ("Get on the train. Tell me what happened.",'curious','offer'),
+        ("Your landlord brought in thirty blank eviction forms.",'whisper','read'),
+        ("But he swore Mom was the only one behind.",'tense','point'),
+        ("Nobody was behind. He wanted the whole building empty.",'sad','nod'),
+        ("So you copied his orders onto the back?",'curious','read'),
+        ("On every notice. Thirty tenants had the same evidence.",'gentle','offer'),
+        ("Mom won her case. She saved you a seat.",'relief','point'),
+        ("All those months, I thought she'd never want me there.",'relief','nod')]
+    shots=[dict(line=line,actor='woman' if i%2 else 'man',mood=mood,move=move,
+                room=stage(9,i),prop='letter') for i,(line,mood,move) in enumerate(rows)]
+    story=dict(title="The Handwriting on the Eviction Notice",
+               teaser="On a train platform, Noah recognizes a friend's handwriting on the notice that cost his mother her home.",
+               question="Would you have trusted June enough to hear her out?",
+               logline="Two former neighbors uncover why thirty eviction notices carried a handwritten message.",shots=shots)
+    return finish_story(story,9,[])
+
+def generated_story(state):
     from anthropic import Anthropic
     def field(options=None):
         return dict(type='string',**({'enum':options} if options else {}))
@@ -109,6 +132,9 @@ def write(state):
         tool_choice={'type':'tool','name':'film','disable_parallel_tool_use':True},
         messages=[dict(role='user',content=prompt+'\nEdit this draft. Preserve its best lines. Fix continuity, prop, blocking, emotion, and earned payoff. Return all 12 shots.\n'+json.dumps(story,ensure_ascii=False)[:4200])])
     story=next(b.input for b in revision.content if b.type=='tool_use')
+    return finish_story(story,n,recent)
+
+def finish_story(story,n,recent):
     shots=story['shots']
     if len(shots)!=12 or not 1<=len(story['title'])<=95 or story['title'] in recent or not story['logline']:
         raise ValueError('Invalid script')
