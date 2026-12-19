@@ -90,24 +90,24 @@ def main(action):
             created = datetime.fromisoformat(raw.strip().replace("Z","+00:00"))
         key = due(utc(),created,event,env.get("CONFIRM","false"),env.get("CRON",""),
                   {x["slot"] for x in state["published"]})
-        # One authorized premiere. Only the named push may publish episode 6.
-        if (event == "push" and queue and queue[0]["n"] == 6 and env.get("GITHUB_EVENT_PATH")
-                and queue[0]["sha256"] == "c2ce8df0947e03d05d91af4a40c549885026a5527fe6d7e9977c6d48aa84e4bf"):
+        # Only the named push can premiere this exact master ahead of the buffer.
+        if (event=="push" and env.get("GITHUB_EVENT_PATH") and env.get("GITHUB_RUN_ATTEMPT")=="1"
+                and queue and queue[-1]["n"]==9 and queue[-1]["sha256"]=="4368fd1b426c45e2adf3d98e98dfe002896236b58947aeecb7a328a9d0e29e61"):
             push=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
-            if (push.get("head_commit",{}).get("message","").strip()=="Publish animated Mystery Loop premiere 6 now"
-                    and push.get("after")==env.get("GITHUB_SHA") and env.get("GITHUB_RUN_ATTEMPT")=="1"):
-                key="premiere-6"
+            if (push.get("head_commit",{}).get("message","").strip()=="Publish Mystery Loop premiere 9 now"
+                    and push.get("after")==env.get("GITHUB_SHA")):
+                key="premiere-9"
         if not queue:
             key = ""
         note(f"Ready before run: {len(queue)}. " + (f"Publish {key}." if key else "Queue maintenance only."))
         if key:
-            item = queue[0]
+            item = queue[-1 if key=="premiere-9" else 0]
             write(slot=key, artifact=int(item["artifact"]), run=int(item["run"]))
     elif action == "reserve":
         key = env["SLOT"]
         if not key or state["pending"] or any(x["slot"]==key for x in state["published"]):
             raise RuntimeError("Duplicate reservation")
-        item = queue[0]
+        item = queue[-1 if key=="premiere-9" else 0]
         if checksum("delivery/short.mp4") != item["sha256"]:
             raise RuntimeError("Downloaded MP4 checksum mismatch")
         Path("upload.json").write_text(json.dumps(item["metadata"]))
@@ -116,11 +116,12 @@ def main(action):
     elif action == "confirm":
         receipt = json.loads(Path("youtube_upload_result.json").read_text())
         pending = state["pending"]
-        if (not pending or pending["run"] != env["GITHUB_RUN_ID"] or pending["n"]!=queue[0]["n"]
+        index = -1 if pending and pending["slot"]=="premiere-9" else 0
+        if (not pending or pending["run"] != env["GITHUB_RUN_ID"] or pending["n"]!=queue[index]["n"]
             or receipt.get("privacy")!="public" or not receipt.get("video_id")
             or receipt.get("channel_id")!=env["YOUTUBE_CHANNEL_ID"]):
             raise RuntimeError("Upload verification failed")
-        item = queue.pop(0)
+        item = queue.pop(index)
         state["published"].append(dict(n=item["n"],slot=pending["slot"],topic=item["topic"],
             title=item["metadata"]["title"],logline=item["logline"],video_id=receipt["video_id"]))
         state["pending"] = None
@@ -132,11 +133,6 @@ def main(action):
         if env.get("GITHUB_EVENT_NAME")=="push" and any(
                 x["slot"]=="premiere-6" for x in state["published"]):
             need=0
-            if env.get("GITHUB_EVENT_PATH") and state["next"]==9 and not state["pending"]:
-                push=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
-                if (push.get("head_commit",{}).get("message","").strip()=="Render the timed Mystery Loop episode 9"
-                        and push.get("after")==env.get("GITHUB_SHA") and env.get("GITHUB_RUN_ATTEMPT")=="1"):
-                    need=1
         if need:
             state["restocking"] = True
             save(state)
