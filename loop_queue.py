@@ -76,6 +76,13 @@ def due(now, created, event, confirmed, cron, done):
         return ""
     return key
 
+def premiere(env):
+    if env.get("GITHUB_EVENT_NAME")!="push" or not env.get("GITHUB_EVENT_PATH") or env.get("GITHUB_RUN_ATTEMPT")!="1":
+        return False
+    push=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
+    return (push.get("after")==env.get("GITHUB_SHA")
+            and push.get("head_commit",{}).get("message","").strip()=="Publish the verified lighthouse episode once")
+
 def main(action):
     state = load()
     queue = state["ready"]
@@ -90,6 +97,10 @@ def main(action):
             created = datetime.fromisoformat(raw.strip().replace("Z","+00:00"))
         key = due(utc(),created,event,env.get("CONFIRM","false"),env.get("CRON",""),
                   {x["slot"] for x in state["published"]})
+        if (premiere(env) and queue and queue[0]["n"]==10
+                and queue[0]["sha256"]=="e7f42d676e8a39bc8c6c0853cbf3ab2f3cd0ed2035cb43fcef76dd6e7743bcd8"
+                and not any(v["n"]==10 for v in state["published"])):
+            key="premiere-10"
         if not queue:
             key = ""
         note(f"Ready before run: {len(queue)}. " + (f"Publish {key}." if key else "Queue maintenance only."))
@@ -124,11 +135,8 @@ def main(action):
         # Resume an interrupted refill even if the first new MP4 already landed.
         need = deficit(state)
         if env.get("GITHUB_EVENT_NAME")=="push":
-            need=0
-            if state['next']==10 and not state['pending'] and env.get("GITHUB_EVENT_PATH") and env.get("GITHUB_RUN_ATTEMPT")=="1":
-                push=json.loads(Path(env['GITHUB_EVENT_PATH']).read_text())
-                if push.get("after")==env.get("GITHUB_SHA") and push.get("head_commit",{}).get("message","").strip()=="Render the lighthouse story with twelve painted sets":
-                    need=1
+            need=int(premiere(env) and not queue and state["next"]==11
+                     and any(x["slot"]=="premiere-10" for x in state["published"]))
         if need:
             state["restocking"] = True
             save(state)
