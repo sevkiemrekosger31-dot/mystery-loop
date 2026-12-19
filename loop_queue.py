@@ -125,12 +125,6 @@ def main(action):
         need = deficit(state)
         if env.get("GITHUB_EVENT_NAME")=="push":
             need=0
-            if (not queue and state["next"]==11 and env.get("GITHUB_EVENT_PATH") and
-                    env.get("GITHUB_RUN_ATTEMPT")=="1" and any(v["slot"]=="premiere-10" for v in state["published"])):
-                push=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
-                if (push.get("after")==env.get("GITHUB_SHA") and
-                        push.get("head_commit",{}).get("message","").strip()=="Check dialogue length before editing and restore the scheduled buffer"):
-                    need=1
         if need:
             state["restocking"] = True
             save(state)
