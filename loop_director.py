@@ -170,7 +170,9 @@ def synth(story,fixture,n=None):
         tracks.append(a)
         gaps.append(.72 if i==len(story['shots'])-1 else .39 if story['shots'][i+1]['fx'] in ['cut','replay','bright'] else .13)
     total=sum(map(len,tracks))/RATE
-    speed=total/min(49.7,max(38.5,total))
+    if story['shots'][0].get('stick'):
+        gaps=[.76 if i==len(gaps)-1 else .34 if s['mood']=='sad' else .26 if s['mood']=='whisper' else .21 if s['line'].endswith('?') else .10 for i,s in enumerate(story['shots'])]
+    speed=total/min(52,max(38.2,total))
     if not .76<=speed<=1.36:raise ValueError(f"Abnormal reading length {total:.1f}")
     result=[]
     for a,gap in zip(tracks,gaps):

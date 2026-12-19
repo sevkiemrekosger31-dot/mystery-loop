@@ -90,24 +90,17 @@ def main(action):
             created = datetime.fromisoformat(raw.strip().replace("Z","+00:00"))
         key = due(utc(),created,event,env.get("CONFIRM","false"),env.get("CRON",""),
                   {x["slot"] for x in state["published"]})
-        # Only the named push can premiere this exact master ahead of the buffer.
-        if (event=="push" and env.get("GITHUB_EVENT_PATH") and env.get("GITHUB_RUN_ATTEMPT")=="1"
-                and queue and queue[-1]["n"]==9 and queue[-1]["sha256"]=="4368fd1b426c45e2adf3d98e98dfe002896236b58947aeecb7a328a9d0e29e61"):
-            push=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
-            if (push.get("head_commit",{}).get("message","").strip()=="Publish Mystery Loop premiere 9 now"
-                    and push.get("after")==env.get("GITHUB_SHA")):
-                key="premiere-9"
         if not queue:
             key = ""
         note(f"Ready before run: {len(queue)}. " + (f"Publish {key}." if key else "Queue maintenance only."))
         if key:
-            item = queue[-1 if key=="premiere-9" else 0]
+            item = queue[0]
             write(slot=key, artifact=int(item["artifact"]), run=int(item["run"]))
     elif action == "reserve":
         key = env["SLOT"]
         if not key or state["pending"] or any(x["slot"]==key for x in state["published"]):
             raise RuntimeError("Duplicate reservation")
-        item = queue[-1 if key=="premiere-9" else 0]
+        item = queue[0]
         if checksum("delivery/short.mp4") != item["sha256"]:
             raise RuntimeError("Downloaded MP4 checksum mismatch")
         Path("upload.json").write_text(json.dumps(item["metadata"]))
@@ -116,7 +109,7 @@ def main(action):
     elif action == "confirm":
         receipt = json.loads(Path("youtube_upload_result.json").read_text())
         pending = state["pending"]
-        index = -1 if pending and pending["slot"]=="premiere-9" else 0
+        index = 0
         if (not pending or pending["run"] != env["GITHUB_RUN_ID"] or pending["n"]!=queue[index]["n"]
             or receipt.get("privacy")!="public" or not receipt.get("video_id")
             or receipt.get("channel_id")!=env["YOUTUBE_CHANNEL_ID"]):
@@ -130,9 +123,12 @@ def main(action):
     elif action=="refill":
         # Resume an interrupted refill even if the first new MP4 already landed.
         need = deficit(state)
-        if env.get("GITHUB_EVENT_NAME")=="push" and any(
-                x["slot"]=="premiere-6" for x in state["published"]):
+        if env.get("GITHUB_EVENT_NAME")=="push":
             need=0
+            if state['next']==10 and not state['pending'] and env.get("GITHUB_EVENT_PATH") and env.get("GITHUB_RUN_ATTEMPT")=="1":
+                push=json.loads(Path(env['GITHUB_EVENT_PATH']).read_text())
+                if push.get("after")==env.get("GITHUB_SHA") and push.get("head_commit",{}).get("message","").strip()=="Render the lighthouse story with twelve painted sets":
+                    need=1
         if need:
             state["restocking"] = True
             save(state)

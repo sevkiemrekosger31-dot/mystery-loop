@@ -114,6 +114,8 @@ def main():
     print("Channel ID:", actual_channel, flush=True)
 
     if preflight:
+        from pulse import snapshot
+        snapshot(youtube,json.loads(Path('loop_queue.json').read_text())['published'])
         print("Channel preflight passed. No upload requested.")
         return
 
