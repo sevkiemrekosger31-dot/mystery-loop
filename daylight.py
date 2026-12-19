@@ -85,6 +85,17 @@ def insert(im,s,i,n,t,p):
     elif s['prop']=='phone':
         d.rounded_rectangle((226,y-224,490,y+224),34,INK)
         d.rounded_rectangle((239,y-210,477,y+210),21,'#548aaa')
+        if n==11:
+            label(358,y-161,'BOOKSHOP',31,MILK)
+            if i==7:
+                d.rectangle((255,y-110,459,y+145),MILK)
+                label(357,y-81,'DEED',28)
+                for j,text in enumerate(("E. Ross","L. Cook","R. Hill","G. Kim","T. Hall")):
+                    label(357,y-38+j*34,text,25)
+            else:
+                for j,text in enumerate(("Leon, bring","the blue","notebook.")):
+                    label(357,y-49+j*39,text,26,MILK)
+            return im
         for j in range(3):
             if p>.23*j:d.rounded_rectangle((257+20*(j%2),y-127+75*j,437+20*(j%2),y-77+75*j),18,MILK if j%2 else GOLD)
     else:

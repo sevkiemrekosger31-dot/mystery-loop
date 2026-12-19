@@ -37,3 +37,23 @@ def lighthouse(stage,finish):
         if i in (0,1,4):shot['fx']='key' if i<2 else 'wood'
         if i==7:shot['fx']='paper'
     return s
+
+def bookstore(stage,finish):
+    rows=[
+        ("Our bookstore closed. Why's it texting me?",'curious','read'),
+        ("That's the shop number. Who's still paying for it?",'tense','point'),
+        ("Look. Another one. 'Leon, bring the blue notebook.'",'whisper','offer'),
+        ("Wait. Your grandma used to write in blue notebooks.",'curious','read'),
+        ("Ivy, Dad's truck is in the alley. Come on.",'tense','enter'),
+        ("Listen. They're moving books back in through the delivery door.",'whisper','listen'),
+        ("Dad said we couldn't afford to keep this place.",'sad','point'),
+        ("It's your dad using the shop phone. Open his photo.",'gentle','offer'),
+        ("Grandma's list. Why's it on a deed?",'sad','read'),
+        ("Those are the readers she let pay her back later.",'gentle','nod'),
+        ("They bought the shop together? All of them?",'curious','read'),
+        ("Better find that notebook. You've got some thank-yous to write.",'relief','nod')]
+    shots=[dict(line=line,actor='woman' if i%2 else 'man',mood=mood,move=move,room=stage(11,i),prop='phone') for i,(line,mood,move) in enumerate(rows)]
+    return finish(dict(title="Grandma Let Them Pay Later. Today They Came Back.",
+            logline="An old bookshop ledger leads two classmates to the readers who bought the store to keep it open.",
+            teaser="A message from a shuttered bookshop sends Leon and Ivy to the delivery door with an unusual request.",
+            question="Which bookstore do you wish you could bring back?",shots=shots),11,[])

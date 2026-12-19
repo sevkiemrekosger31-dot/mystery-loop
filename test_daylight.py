@@ -13,3 +13,13 @@ for i,s in enumerate(story['shots']):
         assert im.size==(720,1280) and np.mean(im)>80
 
 print('12 sets and 48 frames OK')
+
+from stick_studio import choose_edit
+from copy import deepcopy
+bad=deepcopy(story)
+bad['shots'][0]['line']='long '*25
+assert choose_edit(bad,deepcopy(story),10,[])['title']==story['title']
+try:
+    choose_edit(bad,bad,10,[])
+except ValueError:pass
+else:raise AssertionError('Both invalid versions must be rejected')

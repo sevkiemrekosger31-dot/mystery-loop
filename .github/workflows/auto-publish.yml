@@ -124,6 +124,7 @@ jobs:
           python -m pip install -q 'anthropic>=0.49' 'Pillow>=10' 'numpy>=1.26' requests 'websockets>=15,<17'
           python -c 'import loop_film, anthropic, websockets.sync.client'
           python test_director.py
+          python test_daylight.py
 
       - name: Restore unfinished media after a previous interruption
         if: fromJSON(steps.stock.outputs.count) > 0

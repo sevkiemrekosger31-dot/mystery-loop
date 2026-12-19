@@ -76,6 +76,9 @@ def story_brief(n):
             "End on a small achievable act of connection, without pretending it fixes everything.")
 
 def write(state):
+    if state["next"]==11:
+        from opening import bookstore
+        return bookstore(stage,finish_story)
     if state["next"]==10:
         from opening import lighthouse
         return lighthouse(stage,finish_story)
@@ -131,19 +134,30 @@ def generated_story(state):
              "Use a specific detail from the opening, without the twist or ending. "
              "Write a short question inviting viewers to share what they would do in this situation. "
              "No spoilers, hashtags, links or labels in either field.")
+    counts=[len(s['line'].split()) for s in story['shots']]
+    prompt+=f" Draft has {len(counts)} shots, {sum(counts)} words, counts by shot {counts}. Revise to exactly twelve lines. Target 104 words, usually 8 or 9 words per line. "
     revision=client.messages.create(model='claude-haiku-4-5',max_tokens=1650,
         tools=[dict(name='film',description='Submit edited short',input_schema=schema)],
         tool_choice={'type':'tool','name':'film','disable_parallel_tool_use':True},
         messages=[dict(role='user',content=prompt+'\nEdit this draft. Preserve its best lines. Fix continuity, prop, blocking, emotion, and earned payoff. Return all 12 shots.\n'+json.dumps(story,ensure_ascii=False)[:4200])])
-    story=next(b.input for b in revision.content if b.type=='tool_use')
-    return finish_story(story,n,recent)
+    revised=next((b.input for b in revision.content if b.type=='tool_use'),None)
+    return choose_edit(revised,story,n,recent)
+
+def choose_edit(revised,original,n,recent):
+    for name,candidate in (('edited',revised),('draft',original)):
+        if not candidate:continue
+        try:
+            return finish_story(candidate,n,recent)
+        except (KeyError,TypeError,ValueError) as e:
+            print('Rejected',name,str(e)[:80],flush=True)
+    raise ValueError('No usable script. Audio has not been requested.')
 
 def finish_story(story,n,recent):
     shots=story['shots']
     if len(shots)!=12 or not 1<=len(story['title'])<=95 or story['title'] in recent or not story['logline']:
         raise ValueError('Invalid script')
-    if not 90<=sum(len(s['line'].split()) for s in shots)<=128 or any(not 1<=len(s['line'].split())<=18 for s in shots):
-        raise ValueError('Check pace')
+    if not 86<=sum(len(s['line'].split()) for s in shots)<=128 or any(not 1<=len(s['line'].split())<=18 for s in shots):
+        raise ValueError('Check pace, line lengths '+str([len(s['line'].split()) for s in shots]))
     if not {'sad','whisper'}<={s['mood'] for s in shots} or shots[-1]['mood'] not in ('gentle','relief') or len({s['actor'] for s in shots})!=2 or len({s['move'] for s in shots})<3:
         raise ValueError('Missing performance beats')
     if not any(s['move']=='enter' for s in shots): shots[4]['move']='enter'

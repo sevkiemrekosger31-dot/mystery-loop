@@ -116,6 +116,9 @@ def main():
     if preflight:
         from pulse import snapshot
         snapshot(youtube,json.loads(Path('loop_queue.json').read_text())['published'])
+        if os.environ.get('GITHUB_EVENT_NAME')=='push':
+            print('Public documentary comparison')
+            snapshot(youtube,[{'video_id':i} for i in ['yQIqXwquKo4', 'R6OJcQMvGqA', '8x9tgCPzGxU', 'sfXEQUcXSes', 'MsM304G5HJY', '_C1vTh9kUQQ', 'VWzNZyC3_bw']])
         print("Channel preflight passed. No upload requested.")
         return
 
