@@ -17,9 +17,24 @@ MOODS={
  'gentle':'Soft, thoughtful, compassionate. Let the last words settle.',
  'relief':'Exhale in relief, then a small audible smile. Underplay it.',
  'curious':'Quiet disbelief. Lift the key word as if putting clues together.'}
-ROOMS='lounge cafe office'.split()
+SETS = [('platform','train'), ('pier','lighthouse'), ('bookshop','alley'),
+        ('greenhouse','garden'), ('cinema','projection booth'), ('laundromat','bus stop')]
+ROOMS = [place for pair in SETS for place in pair]
+ROLES = [('Noah','June','former neighbors'), ('Ellis','Mae','siblings'),
+         ('Leon','Ivy','old classmates'), ('Sam','Rosa','colleagues'),
+         ('Max','Zoe','lifelong friends'), ('Joel','Nina','cousins')]
+def locations(n):
+    pair=SETS[(n-9)%len(SETS)]
+    return pair[::-1] if ((n-9)//len(SETS))%2 else pair
+
+def casting(n):
+    return ROLES[(n-9+(n-9)//len(SETS)*2)%len(ROLES)]
+
+def stage(n,i):
+    return locations(n)[int(i>=5)]
+
 PROPS='letter key phone cup photo'.split()
-MOVES='enter offer read point listen sit nod'.split()
+MOVES='enter offer read point listen nod'.split()
 def reserve(state):
     # Under the workflow concurrency lock. Push BEFORE incurring any charges.
     month=q.utc().strftime('%Y-%m')
@@ -32,13 +47,13 @@ def reserve(state):
     q.note(f"Studio {month}: {ledger[month]}/80 attempts including failures")
 
 PSYCHOLOGY = (
-    "A man gets home after a long shift. His partner thinks he wants to be alone. He misses their evenings and has only ten minutes before bed. Set in the lounge.",
+    "A man gets home after a long shift. His partner thinks he wants to be alone. He misses their evenings and has only ten minutes before bed.",
     "He keeps answering work messages during their time together because he fears letting coworkers down.",
     "She quietly plans every family detail and wishes someone would notice before she has to ask.",
     "A man jokes whenever his friend asks how he is. Today he tries an honest answer.",
     "Two partners mistake a need to be heard for a request to solve the problem.",
     "A man feels guilty resting while a list of unfinished chores grows.",
-    "Someone in a busy cafe feels lonely and hesitates to reach out to an old friend.",
+    "Someone in a crowd feels lonely and hesitates to reach out to an old friend.",
     "A father is afraid that admitting uncertainty will disappoint his grown daughter.",
     "Two people living together miss each other because their shifts barely overlap.",
     "A man keeps saying yes at work because saying no feels like letting someone down.",
@@ -66,11 +81,15 @@ def write(state):
         return dict(type='string',**({'enum':options} if options else {}))
     def obj(**kw):
         return dict(type='object',properties=kw,required=list(kw),additionalProperties=False)
+    n=state['next']
+    first,second=locations(n)
+    male,female,bond=casting(n)
+    prop=PROPS[(n-9)%len(PROPS)]
     shot=obj(line=field(),actor=field(['man','woman']),mood=field(list(MOODS)),
-             room=field(ROOMS),move=field(MOVES),prop=field(PROPS))
+             room=field([first,second]),move=field(MOVES),prop=field([prop]))
     schema=obj(title=field(),logline=field(),shots=dict(type='array',items=shot))
     recent=[s['title'] if 'title' in s else s['metadata']['title'] for s in (state['published']+state['ready'])[-12:]]
-    prompt=f"""Write one original standalone US animated short in exactly 12 spoken shots, 100-116 words total, 5-13 words each. Two adult actors only: mustached man and woman. Alternate natural direct dialogue with first person recollection; no labels or stage directions. Hook immediately with a strange concrete detail. {story_brief(state['next'])} Show a small kind choice in shot 11. Last line is a memorable personal, uplifting human insight tied to that specific prop and event. No generic lesson or call to action. Use both voices and at least three moods including a real whispered secret and a sad beat, ending gentle or relieved. Block gestures to match the lines. Stay in one or two rooms. Include a walking entrance (enter) in shot 1 and at least three distinct moves. The active actor holds the prop. Title under 75 characters. """
+    prompt=f"""Write one original standalone US animated short in exactly 12 spoken shots, 100-116 words total, 5-13 words each. Two adult actors only: {male} (man) and {female} (woman), {bond} unless premise or genre needs another relationship. Alternate natural direct dialogue with first person recollection; no labels or stage directions. Hook immediately with a strange concrete detail. {story_brief(state['next'])} Show a small kind choice in shot 11. Last line is a memorable personal, uplifting human insight tied to that specific prop and event. No generic lesson or call to action. Use both voices and at least three moods including a real whispered secret and a sad beat, ending gentle or relieved. Block gestures to match the lines. Shots 1-5 at the {first}, 6-12 at the {second}. Motivate the move in line 5. The {prop} links both places. Use a specific sound or feature of each setting as a clue. Include a walking entrance (enter) in shot 1 and at least three distinct moves. The active actor holds the prop. Title under 75 characters. """
     prompt+="\nGenre: "+q.topic(state["next"])+"\n"
     client=Anthropic(max_retries=0,timeout=100)
     r=client.messages.create(model='claude-haiku-4-5',max_tokens=1650,
@@ -98,11 +117,13 @@ def write(state):
     if not {'sad','whisper'}<={s['mood'] for s in shots} or shots[-1]['mood'] not in ('gentle','relief') or len({s['actor'] for s in shots})!=2 or len({s['move'] for s in shots})<3:
         raise ValueError('Missing performance beats')
     if not any(s['move']=='enter' for s in shots): shots[0]['move']='enter'
-    for s in shots:
+    for i,s in enumerate(shots):
+        s['room']=stage(n,i)
         if s['room'] not in ROOMS or s['prop'] not in PROPS or s['move'] not in MOVES or s['actor'] not in ('man','woman'):
             raise ValueError('Invalid blocking')
-        s.update(stick=True,voice='ash' if s['actor']=='man' else 'coral',delivery=MOODS[s['mood']],
+        s.update(stick=True,voice='ash' if s['actor']=='man' else 'coral',delivery=MOODS[s['mood']]+' '+['Quiet, measured cadence.','Bright, quick delivery.','Warm and gravelly.','Soft and deliberate.','Crisp and direct.','Relaxed, conversational.'][(n+3*(s['actor']=='woman'))%6],
                  fx={'read':'paper','enter':'wood','offer':'slide'}.get(s['move'],'none'))
+    shots[5]['fx']='cut'
     shots[-1]['fx']='bright'
     return dict(story,theme='warm')
 
@@ -115,70 +136,154 @@ def font(size):
 
 @lru_cache(6)
 def room(kind,n):
-    wall,wood,cloth=[('#374460','#995644','#438583'),('#734554','#a86444','#335971'),('#295062','#996246','#ad5352')][ROOMS.index(kind)]
-    im=Image.new('RGB',(720,1280),wall)
+    im=Image.new('RGB',(720,1280),INK)
     d=ImageDraw.Draw(im)
-    def box(x,y,w,h,c,r=6):d.rounded_rectangle((x,y,x+w,y+h),r,c)
-    for x in range(0,720,60):box(x,0,2,925,'#42455e')
-    box(0,900,720,380,'#372d42',0)
-    for y in range(920,1280,45):box(0,y,720,3,INK)
-    box(155,133,410,440,INK,18)
-    box(169,148,382,410,'#526792')
-    for y in range(380):
-        box(169,148+y,382,1,(82+y//3,103+y//6,146+y//18),0)
-    d.ellipse((393,195,467,269),CREAM)
-    for j in range(10):
-        x=170+38*j
-        y=328+(j*71+n*41)%135
-        box(x,y,38,555-y,'#303651',0)
-        for k in range(3):
-            for l in range(2):box(x+6+15*l,y+10+k*24,7,10,GOLD if (l+j*k+n)%3==0 else wall,1)
-    for x in (275,438):box(x,145,10,414,INK)
-    box(166,303,388,9,INK)
-    box(142,552,436,16,wood)
-    d.ellipse((48,872,675,1030),'#785053',outline='#c88768',width=6)
-    if kind=='lounge':
-        box(88,658,544,225,INK,45)
-        for x in (98,363):box(x,668,259,150,cloth,32)
-        box(95,805,530,65,'#68a19a',19)
-        for x in (54,580):box(x,742,86,153,cloth,25)
-    else:
-        for x in (104,452):
-            box(x,658,160,155,cloth,22)
-            box(x-8,798,176,23,wood)
-            for a in (x,x+138):box(a,818,16,107,INK)
-        if kind=='office':
-            for i in range(4):
-                box(10,290+i*77,128,10,wood)
-                for j in range(6):box(15+j*20,235+i*77,16,55,[cloth,CREAM,INK][(i+j)%3])
-    for x in (75,645):
-        box(x,0,4,176,INK)
-        d.ellipse((x-22,180,x+22,228),CREAM)
-        d.polygon([(x-25,155),(x+25,155),(x+57,205),(x-57,205)],GOLD)
-    for j in range(-3,4):
-        x=646+j*19
-        y=546+abs(j)*32
-        d.line((646,790,x,y),'#79ad85',5)
-        d.ellipse((x-17,y-42,x+17,y+12),'#70aa88' if j%2 else '#3b826e')
-    box(596,776,100,124,wood,18)
+    def box(x,y,w,h,c,r=0):d.rounded_rectangle((x,y,x+w,y+h),r,c)
+    def disc(x,y,r,c):d.ellipse((x-r,y-r,x+r,y+r),c)
+    def stroke(a,b,c,w=5):d.line((a,b),c,w)
+    def sky(a,b):
+        for y in range(930):
+            u=min(1,y/730)
+            d.line((0,y,720,y),tuple(round(x+(z-x)*u) for x,z in zip(a,b)))
+    def lettering(x,y,label,size):
+        d.text((x,y),label,font=font(size),fill=CREAM,anchor='mm')
+    teal='#32656c'; red='#ae4743'; wood='#975641'; mint='#8dcaba'
+    sky((45,64,103),(253,161,110))
+    disc(536,350,78,'#ffdd98')
+    for j in range(16):
+        x=j*48;y=518-(j*37+n*13)%142
+        box(x,y,47,710-y,'#464361')
+        for k in range(4):box(x+9,y+14+26*k,10,12,GOLD if (k+j)%3 else teal)
+    box(0,870,720,410,'#574353')
+    for x in range(-700,1500,130):stroke((360+(x-360)*.28,871),(x,1280),INK,3)
+    if kind in ('train','platform'):
+        train=kind=='train'
+        box(0,110 if train else 388,720,737 if train else 450,teal)
+        for x in range(-103,720,240):
+            y=202 if train else 433
+            box(x,y,212,385 if train else 202,INK,23)
+            box(x+9,y+10,194,362 if train else 180,'#809bb0' if train else '#ffd699',17)
+            for j in range(3):stroke((x+25+j*30,y+135),(x+95+j*30,y+32),CREAM,5)
+        box(0,659,720,32,GOLD)
+        if train:
+            for x in (48,406):
+                box(x,650,274,201,red,38)
+                for j in range(4):box(x+22+j*60,669,49,141,'#c26452',15)
+            for x in range(63,720,149):
+                stroke((x,0),(x,225),INK,9)
+                d.ellipse((x-27,208,x+27,264),outline=GOLD,width=10)
+        else:
+            box(0,0,720,147,INK)
+            for x in (55,665):
+                box(x-12,120,24,753,INK)
+                stroke((x,302),(x+(150 if x<360 else -150),132),INK,17)
+            box(246,188,228,87,INK,15);lettering(360,232,'TRACK  4',33)
+            box(0,861,720,13,GOLD)
+    elif kind in ('pier','lighthouse'):
+        box(0,518,720,351,teal)
+        for j in range(70):box((j*131)%720,530+j*4,18+j%39,3,mint)
+        if kind=='pier':
+            d.polygon([(322,552),(343,301),(382,301),(405,552)],CREAM)
+            box(321,393,78,49,red);box(326,254,71,59,INK);box(335,261,52,43,GOLD)
+            d.polygon([(306,254),(360,212),(417,254)],red)
+            for x in range(15,720,170):
+                box(x,684,27,186,wood)
+                d.arc((x,605,x+170,795),0,180,fill=CREAM,width=7)
+        else:
+            box(0,0,720,866,'#90483e')
+            for y in range(0,860,50):box(0,y,720,4,wood)
+            for r,color in [(231,INK),(218,GOLD),(197,INK),(185,'#86bbcf')]:disc(360,385,r,color)
+            for j in range(12):disc(360+208*cos(j*pi/6),385+208*sin(j*pi/6),6,INK)
+            box(181,378,358,15,INK);box(352,206,16,356,INK)
+            for x in (69,650):box(x,0,14,870,CREAM)
+    elif kind=='bookshop':
+        box(0,0,720,870,'#452d39')
+        for y in range(124,865,122):
+            box(0,y,720,14,wood)
+            for j in range(24):
+                h=50+(n+47*j+y)%56
+                x=j*30;box(x,y-h,27,h,[teal,red,'#cb8855',mint,wood][(j+y)%5],3)
+                box(x+4,y-h+11,19,4,CREAM)
+        box(221,171,278,81,INK,14);lettering(360,212,'USED BOOKS',30)
+    elif kind in ('greenhouse','garden'):
+        sky((55,135,152),(255,229,149))
+        if kind=='greenhouse':
+            for x in range(0,721,120):
+                stroke((x,874),(x,287),INK,8);stroke((x,287),(360,22),INK,9)
+            box(0,284,720,9,INK)
+        else:
+            for x in (29,675):
+                box(x,0,38,870,wood)
+                for j in range(20):disc(x+164*cos(j*7),113+114*sin(j*4),87,teal)
+            for x in range(0,721,43):box(x,614,38,256,'#ffdea4',19)
+        for j in range(42):
+            x=j*18;y=648+(j*71)%189
+            stroke((x,870),(x,y),teal,8)
+            for k in range(5):disc(x+14*cos(k*1.257),y+14*sin(k*1.257),11,[red,CREAM,GOLD][j%3])
+            disc(x,y,7,wood)
+    elif kind in ('cinema','projection booth'):
+        box(0,0,720,870,'#372038')
+        if kind=='cinema':
+            box(70,171,580,436,CREAM,17)
+            for j in range(5):
+                for x in (j*26,697-j*26):box(x,0,28,710,red if j%2 else '#712537',14)
+            for y in (623,747):
+                for x in range(0,720,120):box(x,y,116,117,red,31)
+            for x in range(138,612,38):disc(x,152,8,GOLD)
+        else:
+            d.polygon([(493,493),(720,345),(720,700)],'#d99a6b')
+            for x in (223,477):
+                disc(x,301,122,'#87949f');disc(x,301,21,GOLD)
+                for j in range(6):disc(x+74*cos(j*pi/3),301+74*sin(j*pi/3),29,INK)
+            box(203,427,310,208,teal,23);box(85,650,550,220,wood)
+    elif kind=='laundromat':
+        box(0,0,720,870,mint)
+        box(0,168,720,105,teal);lettering(360,219,'WASH   •   DRY',38)
+        for y in (317,593):
+            for x in (120,360,600):
+                box(x-116,y,232,270,CREAM,19);box(x-92,y+16,105,24,teal,4)
+                disc(x+77,y+27,13,red)
+                for r,color in [(96,INK),(83,'#8bbbbe'),(69,'#435675')]:disc(x,y+152,r,color)
+                d.arc((x-54,y+98,x+54,y+206),190,277,fill=CREAM,width=9)
+    elif kind=='bus stop':
+        box(0,768,720,100,INK)
+        for x in range(0,720,160):box(x,811,87,8,GOLD)
+        for x in (66,630):box(x,182,20,688,teal)
+        box(31,157,658,51,teal,17);box(237,208,246,72,INK,10);lettering(360,244,'BUS  •  17',33)
+        box(109,732,492,35,wood)
+        for x in (141,550):box(x,760,16,110,INK)
+    elif kind=='alley':
+        for x in (0,505):
+            box(x,0,215,870,wood)
+            for y in range(0,870,32):box(x,y,215,3,'#723e39')
+            for y in (114,404):box(x+42,y,132,185,INK);box(x+54,y+12,108,161,GOLD)
+        for x in range(0,720,6):
+            y=166+118*sin(pi*x/720)
+            disc(x,y,4,INK)
+            if x%60==0:disc(x,y+15,11,CREAM)
+    else:raise ValueError(kind)
     return im
 
 def actor(d,x,side,active,s,t,p,talking,n):
     man=side==1
     mood=s['mood'] if active else ('gentle' if s['mood']=='relief' else 'curious')
     move=s['move'] if active else 'listen'
+    style=(n-9+(0 if man else 3)+(n-9)//6)%6
     hair=['#422536','#332339','#633636','#453a48'][(n+man)%4]
     coat=['#e16e49','#419c9e','#db9c36','#a46dba'][(n+2*man)%4]
     skin=['#ffe4bf','#f4bf97','#ffe9cc'][(n+man)%3]
+    if style==2: hair='#aaa8ac'
+    if style==4: hair='#9e422a'
+    if style in (1,5): skin='#c7825d'
     walk=min(1,t/1.44) if move=='enter' else 1
     x-=side*315*(1-walk)
     phase=walk*5
     bob=7*sin(pi*phase)**2
-    seated=move=='sit'
+    seated=False
     hip=800 if seated else 751-bob
     breath=3*sin(t*3+side)
     lean=(12 if mood in ['sad','whisper'] else 3)+4*sin(t*2)
-    neck=hip-154+breath
+    neck=hip-[156,130,167,146,179,142][style]+breath
     cx=x+side*lean
     cy=neck-85+(11 if mood=='sad' else 0)+(13*sin(4*pi*p) if move=='nod' else 0)
     def line(points,c=INK,w=13):
@@ -204,9 +309,9 @@ def actor(d,x,side,active,s,t,p,talking,n):
         line([(x,hip),knee,(foot,fy)],INK if j else '#34354a',16)
         line([(foot,fy),(foot+side*20,fy+2)],INK,21)
         line([(foot-side*6,fy+10),(foot+side*28,fy+10)],CREAM,4)
-    if not man:
+    if not man and style in (0,2,4):
         oval(cx,cy+21,94,111,hair,INK)
-        if n%2:oval(cx+49,cy-75,44,41,hair,INK)
+        if style==2:oval(cx+49,cy-75,44,41,hair,INK)
     line([(cx,neck-12),(x,hip)],INK,20)
     shoulder=neck+23
     for arm in (-1,1):
@@ -228,7 +333,11 @@ def actor(d,x,side,active,s,t,p,talking,n):
         line([(ax,shoulder),elbow],coat,23)
         oval(hx,hy,12,12,skin,INK)
     d.polygon([(cx-40,neck+5),(cx+40,neck+5),(x+33,hip+3),(x-33,hip+3)],coat,outline=INK,width=5)
-    if man:
+    if style in (1,3,5):
+        line([(cx-31,neck+9),(cx,neck+32),(cx+31,neck+9)],CREAM,9)
+        if style==3:line([(cx-24,neck+22),(x-35,hip-6)],GOLD,16)
+        if style==1:line([(x-26,hip-23),(x+26,hip-23)],INK,8)
+    elif man:
         d.polygon([(cx-22,neck+7),(cx+22,neck+7),(x,hip-39)],CREAM)
         line([(cx,neck+24),(x,hip-42)],INK,8)
         for k in range(2):oval(x+18,hip-22-k*15,3,3,GOLD)
@@ -239,12 +348,27 @@ def actor(d,x,side,active,s,t,p,talking,n):
     oval(cx,cy,86,90,skin,INK)
     oval(cx-side*81,cy+12,15,19,skin,INK)
     if not man:oval(cx+83,cy+31,7,11,GOLD)
-    for j in range(7):
-        a=cx+side*(j*20-64)
-        b=cy-58-18*sin(j*pi/6)+((j+n)%3)*4
-        oval(a,b,24,26 if man else 33,hair)
-    if man and n%2:line([(cx-69,cy-58),(cx-80,cy+1)],hair,20)
-    if not man:line([(cx+63,cy-54),(cx+77,cy-10),(cx+86,cy+51)],hair,23)
+    if style==0:
+        d.pieslice((cx-89,cy-99,cx+89,cy+40),180,360,hair)
+        line([(cx-60,cy-64),(cx-88,cy+5)],hair,15)
+    elif style==1:
+        for j in range(9):
+            oval(cx+79*cos(j*pi/8),cy-33-55*sin(j*pi/8),22,24+(j%3)*4,hair)
+    elif style==2:
+        for j in (-1,1):oval(cx+72*j,cy-40,12,29,hair)
+        if not man:oval(cx,cy-72,69,30,hair)
+    elif style==3:
+        d.pieslice((cx-90,cy-113,cx+90,cy+14),180,360,coat,outline=INK,width=5)
+        line([(cx-83,cy-49),(cx+83,cy-49)],INK,21)
+        oval(cx,cy-117,19,19,GOLD,INK)
+    elif style==4:
+        oval(cx-side*79,cy-86,42,51,hair,INK)
+        oval(cx,cy-68,77,36,hair)
+        line([(cx-side*55,cy-68),(cx-side*83,cy+7)],hair,23)
+    else:
+        d.pieslice((cx-89,cy-107,cx+89,cy+2),180,360,'#287982',outline=INK,width=5)
+        line([(cx-81*side,cy-53),(cx+113*side,cy-53)],INK,14)
+    if style in (0,2):line([(cx+side*13-7,cy+2),(cx+side*13+7,cy+2)],INK,4)
     for j in (-1,1):
         a=cx+side*13+29*j
         b=cy+2
@@ -254,10 +378,10 @@ def actor(d,x,side,active,s,t,p,talking,n):
             oval(a+side*5,b-4,2,3,'white')
         angle=j*({'sad':8,'tense':-7}.get(mood,2))
         line([(a-11,b-22-angle),(a+11,b-22+angle)],hair,6)
-        if man and n%3==0:oval(a,b,23,21,None,INK)
+        if style in (0,2):oval(a,b,23,21,None,INK)
     if mood=='sad':oval(cx-side*24,cy+18+39*((t*.55)%1),4,8,'#64b3d1')
     mx=cx+side*16
-    if man:
+    if man and style in (2,3):
         for j in (-1,1):oval(mx+12*j,cy+28,16,8,hair)
     if talking:oval(mx,cy+47,9,4+9*abs(sin(t*18)),INK)
     elif mood=='sad':d.arc((mx-15,cy+43,mx+15,cy+61),190,350,INK,5)
@@ -289,20 +413,12 @@ def frame(s,i,n,t,p,talking,caption):
     side=1 if s['actor']=='man' else -1
     for who in (-side,side):
         actor(d,360-166*who,who,who==side,s,t,p,talking and who==side,n)
-    if s['room']!='lounge':
-        for x in (277,432):d.rectangle((x,809,x+14,956),INK)
-        d.rounded_rectangle((239,778,480,815),12,'#be7757',INK,6)
-        if s['room']=='office':
-            d.polygon([(295,771),(282,704),(389,704),(405,771)],'#616882',outline=INK,width=5)
-            d.ellipse((329,730,348,749),CREAM)
-        else:
-            d.rounded_rectangle((337,716,381,776),10,'#fff2c9')
-            for j in range(-1,2):
-                d.line((360,721,360+j*21,679+8*j),'#69aa69',5)
-                d.ellipse((350+j*21,669+j*8,370+j*21,689+j*8),GOLD)
-    zoom=1+.05*p if i%3==0 or i==11 or s['move']=='enter' else (1.24+.1*p if i%3==1 else 1.57-.12*p)
+    if s['move']=='enter' or i in (0,5,11):zoom=1+.06*p
+    elif i in (3,8,9) or s['move']=='read':zoom=1.88+.16*p
+    elif s['mood'] in ('sad','whisper'):zoom=1.68+.16*p
+    else:zoom=1.32+.1*(1-p)
     w,h=720/zoom,1280/zoom
-    left=(720-w)*(.5-side*.44)
+    left=(720-w)*(.5-side*(.24 if zoom>=1.88 else .44))
     top=(1280-h)*(.55 if s['move']=='read' else .33)
     im=im.resize((720,1280),Image.Resampling.BILINEAR,box=(left,top,min(720,left+w),min(1280,top+h)))
     d=ImageDraw.Draw(im)
@@ -372,5 +488,6 @@ def produce():
     if state['pending'] or len(state['ready'])>=q.TARGET:raise RuntimeError('Queue unavailable')
     reserve(state)
     # Separate signature so a cached photographic screenplay cannot be used.
-    story=draft(dict(state,next='stick-'+str(state['next'])),lambda _:write(state))
+    story=draft(dict(state,next='cast2-'+str(state['next'])),lambda _:write(state))
     render(story,state['next'])
+
