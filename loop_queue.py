@@ -37,7 +37,10 @@ def load():
         "next": 1, "ready": [], "published": [], "pending": None}
     ids = [x["n"] for x in state["published"] + state["ready"]]
     archived = [item["n"] for item in state.get("archived", [])]
-    if ids != sorted(ids) or sorted(ids + archived) != list(range(1,state["next"])) or len(state["ready"]) > TARGET:
+    # A one-off premiere can precede the older buffered episode.
+    order = [n for n in ids if n != 9] if any(
+        x["n"] == 9 and x["slot"] == "premiere-9" for x in state["published"]) else ids
+    if order != sorted(order) or sorted(ids + archived) != list(range(1,state["next"])) or len(state["ready"]) > TARGET:
         raise RuntimeError("Unexpected queue order. Inspect loop_queue.json")
     return state
 
@@ -129,6 +132,11 @@ def main(action):
         if env.get("GITHUB_EVENT_NAME")=="push" and any(
                 x["slot"]=="premiere-6" for x in state["published"]):
             need=0
+            if env.get("GITHUB_EVENT_PATH") and state["next"]==9 and not state["pending"]:
+                push=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
+                if (push.get("head_commit",{}).get("message","").strip()=="Prepare Mystery Loop episode 9 for manual premiere"
+                        and push.get("after")==env.get("GITHUB_SHA") and env.get("GITHUB_RUN_ATTEMPT")=="1"):
+                    need=1
         if need:
             state["restocking"] = True
             save(state)
