@@ -2,7 +2,6 @@
 import copy
 import json
 import os
-from pathlib import Path
 import unittest
 from unittest.mock import patch, Mock
 
@@ -76,19 +75,14 @@ class StudioTests(unittest.TestCase):
             studio.write(dict(next=17,published=[],ready=[]))
         post.assert_called_once()
 
-    @patch.dict(os.environ,{"GITHUB_EVENT_NAME":"push","GITHUB_RUN_ATTEMPT":"1",
-                            "GITHUB_SHA":"test","GITHUB_EVENT_PATH":"event.json"})
-    def test_push_refill(self):
+    @patch.dict(os.environ,{"GITHUB_EVENT_NAME":"push"})
+    def test_push_never_produces_or_uploads(self):
         state=dict(next=13,ready=[],pending=None)
         with patch.object(q,'load',return_value=state),patch.object(q,'write') as output, \
-             patch.object(q,'save'),patch.object(q,'note'),patch.object(Path,'read_text') as read:
-            for message,expected in [('test',0),('Restore Mystery Loop with one cinema short in the queue',1)]:
-                read.return_value=json.dumps(dict(after="test",head_commit=dict(message=message)))
-                q.main('refill')
-                output.assert_called_with(count=expected)
-            state['next']=14
+             patch.object(q,'save') as save,patch.object(q,'note'):
             q.main('refill')
-            output.assert_called_with(count=0)
+            output.assert_called_once_with(count=0)
+            save.assert_not_called()
             self.assertFalse(q.due(q.utc(),q.utc(),"push","true","",set()))
 
 if __name__=='__main__':

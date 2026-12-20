@@ -124,14 +124,7 @@ def main(action):
         # Resume an interrupted refill even if the first new MP4 already landed.
         need = deficit(state)
         if env.get("GITHUB_EVENT_NAME")=="push":
-            # One approved recovery, only for an empty, unreserved queue.
-            # Later pushes, reruns and the normal schedule cannot match it.
             need=0
-            if (state["next"]==13 and not queue and not state["pending"] and
-                    env.get("GITHUB_RUN_ATTEMPT")=="1" and env.get("GITHUB_EVENT_PATH")):
-                event=json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
-                if (event.get('after')==env.get('GITHUB_SHA') and event.get('head_commit',{}).get('message','').strip()=='Restore Mystery Loop with one cinema short in the queue'):
-                    need=1
         if need:
             state["restocking"] = True
             save(state)
