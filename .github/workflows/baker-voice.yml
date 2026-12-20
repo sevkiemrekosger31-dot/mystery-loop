@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   record:
-    if: github.event.head_commit.message == 'Record the baker fable with local Kokoro voices'
+    if: github.event.head_commit.message == 'Use consistent floating-point speech rates in the narration preview'
     runs-on: ubuntu-latest
     timeout-minutes: 9
     steps:
@@ -32,7 +32,7 @@ jobs:
           for label, mix in [('a',dict(am_michael=.44,am_fenrir=.39,am_puck=.17)), ('b',dict(am_fenrir=.24,am_puck=.58,am_michael=.18))]:
               style=sum(model.get_voice_style(v)*w for v,w in mix.items())
               for i,(line,speed,pause) in enumerate(lines):
-                  samples,sr=model.create(line,voice=style,speed=speed,lang='en-us')
+                  samples,sr=model.create(line,voice=style,speed=float(speed),lang='en-us')
                   sf.write(f'takes/{label}{i:02}.wav',samples,sr)
               print('Read',label,flush=True)
           with open('takes/script.json','w') as f: json.dump(lines,f)
