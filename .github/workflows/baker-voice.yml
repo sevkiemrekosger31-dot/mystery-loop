@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   record:
-    if: github.event.head_commit.message == 'Match the source model input types for both narrator takes'
+    if: github.event.head_commit.message == 'Pass the original tempo before rounding for slower dramatic lines'
     runs-on: ubuntu-latest
     timeout-minutes: 9
     steps:
@@ -37,6 +37,7 @@ jobs:
           print(types,flush=True)
           original=session.run
           def run(outputs,inputs,*args,**kwargs):
+              inputs['speed']=np.asarray([speed],dtype=np.float32)
               return original(outputs,{k:np.asarray(v,dtype=types[k]) for k,v in inputs.items()},*args,**kwargs)
           session.run=run
           for label, mix in [('a',dict(am_michael=.44,am_fenrir=.39,am_puck=.17)), ('b',dict(am_fenrir=.24,am_puck=.58,am_michael=.18))]:
