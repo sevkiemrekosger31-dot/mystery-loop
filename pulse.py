@@ -19,9 +19,13 @@ def snapshot(client, history):
             age=(now-datetime.fromisoformat(v['snippet']['publishedAt'].replace('Z','+00:00'))).total_seconds()/3600
             rows.append([v['id'],round(age,2),*[int(s[k]) if k in s else None for k in ('viewCount','likeCount','commentCount')]])
         print("PUBLIC_TOTALS",json.dumps(rows))
+        info={x['video_id']:x for x in history if x.get('video_id')}
         with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as f:
-            print("\n### Recent public uploads\n\nVideo | Age (h) | Starts | Likes | Comments\n---|---:|---:|---:|---:",file=f)
+            print("\n### Recent public uploads\n\nEpisode | Topic | Video | Age (h) | Views | Likes | Comments | Likes / views \n---|---|---|---:|---:|---:|---:|---:",file=f)
             for row in sorted(rows,key=lambda r:r[1]):
-                print(' | '.join(str(a) if a is not None else '–' for a in row),file=f)
+                x=info[row[0]]
+                rate=f"{row[3]/row[2]:.2%}" if row[2] and row[3] is not None else '–'
+                values=[x.get("n"),x.get("topic"),*row,rate]
+                print(' | '.join(str(a) if a is not None else '–' for a in values),file=f)
     except Exception as exc:
         print("Public metrics unavailable",type(exc).__name__)

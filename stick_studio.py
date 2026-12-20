@@ -105,43 +105,30 @@ def write(state):
     return finish_story(story,9,[])
 
 def generated_story(state):
-    from anthropic import Anthropic
-    def field(options=None):
-        return dict(type='string',**({'enum':options} if options else {}))
-    def obj(**kw):
-        return dict(type='object',properties=kw,required=list(kw),additionalProperties=False)
+    from cases import CASES,build
+    from storyteller import generate
     n=state['next']
-    first,second=locations(n)
-    male,female,bond=casting(n)
-    prop=PROPS[(n-9)%len(PROPS)]
-    shot=obj(line=field(),actor=field(['man','woman']),mood=field(list(MOODS)),
-             room=field([first,second]),move=field(MOVES),prop=field([prop]))
-    schema=obj(title=field(),logline=field(),shots=dict(type='array',items=shot))
-    recent=[s['title'] if 'title' in s else s['metadata']['title'] for s in (state['published']+state['ready'])[-12:]]
-    prompt=f"""Write one original standalone US animated short in exactly 12 spoken shots, 100-116 words total, 5-13 words each. Two adult actors only: {male} (man) and {female} (woman), {bond} unless premise or genre needs another relationship. Alternate natural direct dialogue with first person recollection; no labels or stage directions. Hook immediately with a strange concrete detail. {story_brief(state['next'])} Show a small kind choice in shot 11. Let the last exchange change the meaning of the first. No generic lesson or call to action. Use both voices and at least three moods including a real whispered secret and a sad beat, ending gentle or relieved. Block gestures to match the lines. Shots 1-5 at the {first}, 6-12 at the {second}. Motivate the move in line 5. The {prop} links both places. Use a specific sound or feature of each setting as a clue. Include a walking entrance (enter) in shot 1 and at least three distinct moves. The active actor holds the prop. Title under 75 characters. """
-    prompt+=" Start line one with the actual prop and an impossible detail visible on it. Make the title a concrete contradiction, not a noun. No greetings. Use ordinary contractions and uneven sentence lengths. Use the close-up in shot 8 to overturn an early assumption. End with a line of dialogue paying off the opening, never summarize the lesson. "
-    prompt+="\nGenre: "+q.topic(state["next"])+"\n"
-    client=Anthropic(max_retries=0,timeout=100)
-    r=client.messages.create(model='claude-haiku-4-5',max_tokens=1650,
-        tools=[dict(name='film',description='Submit the final short',input_schema=schema)],
-        tool_choice={'type':'tool','name':'film','disable_parallel_tool_use':True},
-        messages=[dict(role='user',content=prompt+"Avoid these earlier hooks: "+json.dumps(recent,ensure_ascii=False)[:900])])
-    story=next(b.input for b in r.content if b.type=='tool_use')
-    # Full editing pass before any speech calls. No uncontrolled retry loop.
-    schema=obj(title=field(),logline=field(),shots=dict(type='array',items=shot),
-               teaser=field(),question=field())
-    prompt+=("For the YouTube description, write a teaser in natural US English, 12-25 words. "
-             "Use a specific detail from the opening, without the twist or ending. "
-             "Write a short question inviting viewers to share what they would do in this situation. "
-             "No spoilers, hashtags, links or labels in either field.")
-    counts=[len(s['line'].split()) for s in story['shots']]
-    prompt+=f" Draft has {len(counts)} shots, {sum(counts)} words, counts by shot {counts}. Revise to exactly twelve lines. Target 104 words, usually 8 or 9 words per line. "
-    revision=client.messages.create(model='claude-haiku-4-5',max_tokens=1650,
-        tools=[dict(name='film',description='Submit edited short',input_schema=schema)],
-        tool_choice={'type':'tool','name':'film','disable_parallel_tool_use':True},
-        messages=[dict(role='user',content=prompt+'\nEdit this draft. Preserve its best lines. Fix continuity, prop, blocking, emotion, and earned payoff. Return all 12 shots.\n'+json.dumps(story,ensure_ascii=False)[:4200])])
-    revised=next((b.input for b in revision.content if b.type=='tool_use'),None)
-    return choose_edit(revised,story,n,recent)
+    if n in CASES:
+        history=state.get('published',[])+state.get('ready',[])
+        story=build(n,finish_story,[x.get('title') or x['metadata']['title'] for x in history])
+    else:
+        story=generate(state,casting(n),locations(n),story_brief(n),MOODS,MOVES,finish_story)
+    for i,shot in enumerate(story['shots']):
+        shot.update(beat=i,premiere=n==13)
+        if n==13:
+            index={0:0,3:1}.get(i)
+        else:
+            index={0:0,6:1,10:2}.get(i)
+        if index is not None:
+            shot['card']=story['clues'][index]
+            shot['fx']='ping' if shot['prop']=='phone' else 'paper'
+        elif shot['fx'] in ('paper','slide'):
+            shot['fx']='none'
+    if n==13:
+        story['shots'][8]['fx']='cut'
+        story['shots'][9]['fx']='shutter'
+    story['theme']='tension' if n==13 or q.topic(n) in (q.TOPICS['B'],q.TOPICS['J'],q.TOPICS['S']) else 'warm'
+    return story
 
 def choose_edit(revised,original,n,recent):
     for name,candidate in (('edited',revised),('draft',original)):
@@ -158,9 +145,13 @@ def finish_story(story,n,recent):
         raise ValueError('Invalid script')
     if not 86<=sum(len(s['line'].split()) for s in shots)<=128 or any(not 1<=len(s['line'].split())<=18 for s in shots):
         raise ValueError('Check pace, line lengths '+str([len(s['line'].split()) for s in shots]))
-    if not {'sad','whisper'}<={s['mood'] for s in shots} or shots[-1]['mood'] not in ('gentle','relief') or len({s['actor'] for s in shots})!=2 or len({s['move'] for s in shots})<3:
+    if any(s['mood'] not in MOODS for s in shots) or len({s['mood'] for s in shots})<3 or shots[-1]['mood'] not in ('gentle','relief') or len({s['actor'] for s in shots})!=2 or len({s['move'] for s in shots})<3:
         raise ValueError('Missing performance beats')
-    if not any(s['move']=='enter' for s in shots): shots[4]['move']='enter'
+    if n>=13:
+        for i,s in enumerate(shots):
+            if s['move']=='enter' and i!=5:s['move']='listen'
+        shots[5]['move']='enter'
+    elif not any(s['move']=='enter' for s in shots): shots[4]['move']='enter'
     for i,s in enumerate(shots):
         s['room']=stage(n,i)
         if s['room'] not in ROOMS or s['prop'] not in PROPS or s['move'] not in MOVES or s['actor'] not in ('man','woman'):
@@ -168,7 +159,9 @@ def finish_story(story,n,recent):
         s.update(stick=True,voice='ash' if s['actor']=='man' else 'coral',delivery=MOODS[s['mood']]+' '+['Quiet, measured cadence.','Bright, quick delivery.','Warm and gravelly.','Soft and deliberate.','Crisp and direct.','Relaxed, conversational.'][(n+3*(s['actor']=='woman'))%6],
                  fx={'read':'paper','enter':'wood','offer':'slide'}.get(s['move'],'none'))
     for i,s in enumerate(shots):
-        if i: s['delivery']+=' You are replying to a person right beside you. No narrator voice. Let the stressed word carry the feeling.'
+        if n>=13:
+            s['delivery']='Same adult speaking to a close friend beside you. Keep your usual accent and register. '+MOODS[s['mood']]
+        elif i: s['delivery']+=' You are replying to a person right beside you. No narrator voice. Let the stressed word carry the feeling.'
         if s['prop']=='key' and s['move'] in ('read','offer'):s['fx']='key'
     shots[5]['fx']='cut'
     shots[-1]['fx']='bright'
@@ -184,11 +177,15 @@ def font(size):
 def actor(d,x,side,active,s,t,p,talking,n):
     man=side==1
     mood=s['mood'] if active else ('gentle' if s['mood']=='relief' else 'concerned' if s['mood'] in ('sad','tense','whisper') else 'curious')
+    holding=(s['holder']==('man' if man else 'woman')) if 'holder' in s else active
     move=s['move'] if active else 'listen'
     style=(n-9+(0 if man else 3)+(n-9)//6)%6
     hair=['#422536','#332339','#633636','#453a48'][(n+man)%4]
     coat=['#e16e49','#419c9e','#db9c36','#a46dba'][(n+2*man)%4]
     skin=['#ffe4bf','#f4bf97','#ffe9cc'][(n+man)%3]
+    if n>=13 and man and style==4:
+        style=0
+        hair='#453047'
     if style==2: hair='#aaa8ac'
     if style==4: hair='#9e422a'
     if style in (1,5): skin='#c7825d'
@@ -239,10 +236,10 @@ def actor(d,x,side,active,s,t,p,talking,n):
         if walk<1:
             hx+=side*arm*47*cos(phase*pi)*min(1,(1-walk)*5)
             hy-=17*abs(sin(phase*pi))
-        elif arm==1 and active:
+        elif arm==1 and (active or holding):
             hx=cx+side*(91+(50 if move in ('offer','point') else 12)*reach)
             hy=shoulder+49-35*reach+6*sin(5*t)
-            if move=='read':hy-=50
+            if move=='read' or (holding and not active):hy-=38
             if move=='point':line([(hx,hy),(hx+side*27,hy-9)],INK,8)
         elif seated: hx+=side*47;hy-=24
         elbow=((ax+hx)/2-arm*side*15,(shoulder+hy)/2+33)
@@ -285,6 +282,8 @@ def actor(d,x,side,active,s,t,p,talking,n):
     else:
         d.pieslice((cx-89,cy-107,cx+89,cy+2),180,360,'#287982',outline=INK,width=5)
         line([(cx-81*side,cy-53),(cx+113*side,cy-53)],INK,14)
+    if n>=13 and man and style==0:
+        for j in range(6):oval(cx-56+21*j,cy-76+3*sin(j),20,17,hair)
     if style in (0,2):line([(cx+side*13-7,cy+2),(cx+side*13+7,cy+2)],INK,4)
     for j in (-1,1):
         a=cx+side*13+29*j
@@ -296,14 +295,14 @@ def actor(d,x,side,active,s,t,p,talking,n):
         angle=j*({'sad':8,'tense':-7}.get(mood,2))
         line([(a-11,b-22-angle),(a+11,b-22+angle)],hair,6)
         if style in (0,2):oval(a,b,23,21,None,INK)
-    if mood=='sad' and p>.35:oval(cx-side*24,cy+18+39*min(1,(p-.35)*2),4,8,'#64b3d1')
+    if n<13 and mood=='sad' and p>.35:oval(cx-side*24,cy+18+39*min(1,(p-.35)*2),4,8,'#64b3d1')
     mx=cx+side*16
     if man and style in (2,3):
         for j in (-1,1):oval(mx+12*j,cy+28,16,8,hair)
     if talking:oval(mx,cy+47,9,4+9*abs(sin(t*18)),INK)
     elif mood in ('sad','tense','whisper','concerned'):d.arc((mx-15,cy+43,mx+15,cy+61),190,350,INK,5)
     else:d.arc((mx-15,cy+32,mx+15,cy+51),5,175,INK,5)
-    if active and walk==1 and not (n==10 and s['room']=='lighthouse'):
+    if holding and walk==1 and not (n==10 and s['room']=='lighthouse'):
         if s['prop']=='key':
             oval(hx,hy-21,14,14,GOLD,INK)
             if n==10:
@@ -322,6 +321,11 @@ def actor(d,x,side,active,s,t,p,talking,n):
             photo=s['prop']=='photo'
             d.rounded_rectangle((hx-24,hy-54,hx+24,hy+20),6,CREAM if photo else INK)
             d.rectangle((hx-19,hy-47,hx+19,hy+6),'#84cddd')
+            if not photo and n>=13:
+                for j in range(3):
+                    y=hy-41+j*14
+                    left=hx-16+(j%2)*5
+                    d.rounded_rectangle((left,y,left+27,y+9),3,CREAM if j%2 else INK)
             if photo:
                 oval(hx,hy-29,10,11,skin,INK)
                 line([(hx,hy-17),(hx,hy)],coat,13)
@@ -390,6 +394,6 @@ def produce():
     if state['pending'] or len(state['ready'])>=q.TARGET:raise RuntimeError('Queue unavailable')
     reserve(state)
     # Separate signature so a cached photographic screenplay cannot be used.
-    story=draft(dict(state,next='daylight3-'+str(state['next'])),lambda _:write(state))
+    story=draft(dict(state,next='clue1-'+str(state['next'])),lambda _:write(state))
     render(story,state['next'])
 

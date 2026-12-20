@@ -125,9 +125,17 @@ def shot(actor,s,i,n,t,p,talking,phrase,progress,elapsed):
     room=s['room']
     # Start on the evidence, revisit it as the line changes its meaning.
     macro=(i==0 and t<1.18) or (i==1 and p>.48) or (i==7 and .18<p<.81) or (i==11 and p>.73 and n==10) or (n==10 and i==5 and p<.45)
+    if 'beat' in s:
+        from evidence import insert_for
+        scene=insert_for(s,p,elapsed)
+        if scene is not None:return caption(scene,phrase,progress)
+        macro='card' in s and (i==0 and p<.74 or i>0 and p<.82)
     side=1 if s['actor']=='man' else -1
     close=i in (2,3,6,9,10) or (i==0 and not macro)
     reaction=i in (3,6,9) and p>.73
+    if 'beat' in s:
+        close=i not in (4,5,8) and not macro
+        reaction=(i in (1,4,7,10) and p>.75) or ('card' in s and i!=0 and not macro)
     u=elapsed
     angle=side*(-1 if reaction else 1)
     z=(1.78+.14*p if close else 1.03+.05*p if i in (4,5,11) else 1.19+.07*sin(p*pi))
@@ -136,10 +144,20 @@ def shot(actor,s,i,n,t,p,talking,phrase,progress,elapsed):
     l=(720-w)*(.5-angle*(.38 if close else .19))
     top=(1280-h)*(.364 if close else .40)
     bg=setpiece(room,10 if macro else 2 if close else 0)
+    if 'beat' in s and close:
+        l=0 if angle==1 else 720-w
+        top=(1280-h)*.34
     x=36+l*.68+17*sin(.55*u)
     y=56+top*.74+6*sin(.33*u)
     im=bg.resize((720,1280),Image.Resampling.BILINEAR,box=(x,y,x+w,y+h))
+    if macro and 'card' in s:
+        from evidence import show
+        return caption(show(im,s,t,p),phrase,progress)
     if macro:return caption(insert(im,s,i,n,t,p),phrase,progress)
+    if s.get("premiere") and i>=5:
+        im=Image.blend(im,Image.new("RGB",im.size,"#271b53"),.32)
+    if s.get("premiere") and i==4 and p>.50:
+        return caption(im,phrase,progress)
     layer=Image.new('RGBA',(720,1280))
     d=ImageDraw.Draw(layer)
     if room=='pier':

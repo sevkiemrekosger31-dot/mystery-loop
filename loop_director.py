@@ -140,6 +140,25 @@ def sound(story,times,n,voice):
         if kind in ['pen','paper','sweep','slide']:
             for dt in ([0,.12,.29] if kind in ['pen','paper'] else [0]):
                 f(0,.021,.42 if kind in ['paper','pen'] else .88,dt,noise=True,attack=.04 if kind in ['paper','pen'] else .17)
+    if 'beat' in story['shots'][0]:
+        # Give the discovery room before the answer. Resolve the minor
+        # ostinato into a different motif once we see the consequence.
+        pivot=times[9] if n==13 else times[10]
+        quiet=times[3] if n==13 else times[6]
+        at=np.arange(len(score))/RATE
+        score*=np.interp(at,[0,quiet-.28,quiet,quiet+.63,quiet+1.25,pivot-.28,pivot],
+                        [.68,.68,.04,.04,.67,.67,0])
+        for j,start in enumerate(np.arange(pivot,times[-1],.43)):
+            degree=[0,7,12,16,14,7,12,19][j%8]
+            note(score,start,root*2**(degree/12),.028,2.1,.025)
+            if j%4==0:note(score,start,root*.5,.028,2.4,.06)
+        if n==13:
+            # Projector motor and a brief scatter of handclaps at the reveal.
+            for tick in np.arange(pivot+.32,times[10],1/18):
+                note(fx,tick,119,.014,.049,.002,-300)
+                note(fx,tick,0,.004,.028,.001,noise=True)
+            for dt in rng.uniform(0,1.15,55):
+                note(fx,times[10]-.6+dt,0,.011,.078,.002,noise=True)
     score[-RATE:]*=np.linspace(1,0,RATE)
     return np.clip(score+fx+voice,-.98,.98)
 
@@ -172,6 +191,12 @@ def synth(story,fixture,n=None):
     total=sum(map(len,tracks))/RATE
     if story['shots'][0].get('stick'):
         gaps=[.76 if i==len(gaps)-1 else .34 if s['mood']=='sad' else .26 if s['mood']=='whisper' else .21 if s['line'].endswith('?') else .10 for i,s in enumerate(story['shots'])]
+    if 'beat' in story['shots'][0]:
+        gaps=[.11 if s['mood'] in ('tense','curious') else .17 for s in story['shots']]
+        gaps[2 if n==13 else 5]=.34
+        gaps[3 if n==13 else 6]=.36
+        gaps[10]=.28
+        gaps[-1]=.48
     speed=total/min(52,max(38.2,total))
     if not .76<=speed<=1.36:raise ValueError(f"Abnormal reading length {total:.1f}")
     result=[]
