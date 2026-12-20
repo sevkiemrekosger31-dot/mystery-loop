@@ -1,0 +1,125 @@
+"""Use the existing genre wheel, characters and rotating pairs of locations."""
+import difflib
+import json
+import os
+import re
+from pathlib import Path
+import requests
+import loop_queue as queue
+from cases import CASES
+from stick_studio import casting, locations, story_brief
+
+VERSION = 'illustrated-1'
+SCRIPTS = json.loads(Path(__file__).with_name('scripts.json').read_text())
+MOODS = 'shock worry doubt mad still fear smile grin'.split()
+ITEMS = 'phone letter key ring photo cup book ticket flower clock suitcase cassette shirt box'.split()
+ACTIONS = 'inspect hand point walk hide reveal open read react'.split()
+# Storyboard for the three already-written stories. Each frame has its own camera cue.
+BOARDS = {
+ 14: ('phone','worry shock doubt mad still mad curious doubt smug doubt still worry shock still still worry mad doubt worry smile shock still doubt grin',
+      'hero poster stub loss work stain mate both wall scanmark code scan film shift shift shift type send typing credit beg both mate finale',8),
+ 15: ('suitcase','worry shock doubt still sad sad doubt still smile smile worry doubt still smile still worry smile grin sad smile still smile smile grin',
+      'hero poster rack wall case case hero portrait mate both walk mate tape proof2 case play portrait laugh hero play both pen hero finale',10),
+ 16: ('photo','smile shock still worry mad doubt still worry doubt shock worry still still shock doubt still shock doubt still smile smile grin still grin',
+      'hero proof1 portrait boat crop crop edge edge hero wave walk both zoom boat boat wave wave hero mate proof3 both mate crop finale',10)
+}
+
+def line_text(s,limit):
+    if not isinstance(s,str) or not s.strip() or len(s)>limit or re.search(r'[\x00-\x1f<>]',s):
+        raise ValueError("Invalid text")
+    return s.strip()
+
+def prepare(d,n,titles):
+    for field,limit in [('title',80),('teaser',220),('question',140),('logline',420)]:
+        d[field]=line_text(d[field],limit)
+    if not d['question'].endswith('?') or len(d['title'].split())<4 or any(
+        difflib.SequenceMatcher(None,d['title'].lower(),old.lower()).ratio()>.86 for old in titles):
+        raise ValueError('Need a new title and a viewer question')
+    clues = [[line_text(d[k][part],22) for part in ('heading','top','bottom')]
+             for k in ('opening','discovery','outcome')]
+    if len(set(map(tuple,clues)))!=3: raise ValueError('Use three different clues')
+    if d['prop'] not in ITEMS or d['lead'] not in ('man','woman') or len(d['beats'])!=12:
+        raise ValueError('Need 12 pairs of phrases and one shared object')
+    parts=[]
+    for i,b in enumerate(d['beats']):
+        if b['mood'] not in MOODS or b['action'] not in ACTIONS or b['focus'] not in ('man','woman'):
+            raise ValueError('Unknown performance direction')
+        for j,field in enumerate(('a','b')):
+            phrase=line_text(b[field],85)
+            if len(phrase.split())>13 or re.search(r'[\[\]*:|]',phrase):
+                raise ValueError('Short spoken English only')
+            parts.append(dict(line=phrase,mood=b['mood'],focus=b['focus'],action=b['action'],
+                              show='action' if j==0 else 'reaction'))
+    if not 101<=sum(len(p['line'].split()) for p in parts)<=132:
+        raise ValueError('Write 110 spoken words total')
+    if len({p['mood'] for p in parts})<3 or len({p['action'] for p in parts})<3 or len({p['focus'] for p in parts})<2:
+        raise ValueError('Vary the action, emotions and focus')
+    for i,mode in [(1,'proof1'),(12,'proof2'),(20,'proof3'),(10,'walk'),(23,'finale')]:
+        parts[i]['show']=mode
+    return assemble(n,d,clues,parts,10)
+
+def assemble(n,d,clues,parts,change):
+    rooms=locations(n)
+    for k,s in enumerate(parts):
+        s['room']=rooms[int(k>=change)]
+        s['prop']=d['prop']
+        s.setdefault('speed',{'fear':.96,'doubt':.983,'worry':1,'shock':.975,'grin':1.025}.get(s['mood'],1.04))
+        s.setdefault('pause',.49 if k==23 else .24 if k in (1,9,11,17,19,22) else .06 if k%2==0 else .14)
+    story={k:d[k] for k in ('title','teaser','question','logline','prop','lead')}
+    story.update(n=n,format=VERSION,topic=queue.topic(n),shots=parts,clues=clues,rooms=rooms,
+                 cast=casting(n)[:2],voice='kokoro-local',theme='tension' if queue.ORDER[(n-1)%20] in 'BJS' else 'warm')
+    return story
+
+def scripted(n):
+    d=dict(CASES[n],lead='woman')
+    prop,moods,modes,change=BOARDS[n]
+    d['prop']=prop
+    shots=[]
+    for k,(text,mood,mode) in enumerate(zip(SCRIPTS[str(n)],moods.split(),modes.split(),strict=True)):
+        s=dict(mood=mood,show=mode,focus='man' if mode=='mate' else 'woman',action='inspect')
+        if isinstance(text,list):
+            s['line'],s['speed'],s['pause']=text
+        else:s['line']=text
+        shots.append(s)
+    return assemble(n,d,d['clues'],shots,change)
+
+def schema():
+    def obj(**fields):
+        return dict(type="object",properties=fields,required=list(fields),additionalProperties=False)
+    def pick(items):return dict(type="string",enum=items)
+    text=dict(type='string')
+    people=pick(['man','woman'])
+    card=obj(heading=text,top=text,bottom=text)
+    pair=obj(a=text,b=text,mood=pick(MOODS),action=pick(ACTIONS),focus=people)
+    return obj(title=text,logline=text,teaser=text,question=text,lead=people,prop=pick(ITEMS),
+               opening=card,discovery=card,outcome=card,beats=dict(type="array",items=pair))
+
+def write(state):
+    n=state['next']
+    if n in BOARDS:return scripted(n)
+    seen=(state['published']+state['ready'])[-12:]
+    titles=[x.get('title') or x['metadata']['title'] for x in seen]
+    man,woman,bond=casting(n)
+    room,other=locations(n)
+    brief=story_brief(n).replace('shot 10','beat 10')
+    prompt=f"""Create one original Mystery Loop {queue.topic(n)} short, a believable present-day American story for adults.
+{brief}
+One warm male storyteller in conversational US English, past tense, close third person. Tell this as a little mystery, never a lecture. The two adults on screen are {woman} (woman) and {man} (man), {bond} or another adult relationship that fits the genre. Focus means the person the camera follows. No other visible people or voices. Use names early. No real people, brands, children, violence, professional advice or fantasy.
+Write EXACTLY 12 beats, EACH in two consecutive spoken phrases a and b. About nine words per pair, 108 to 118 words overall. Vary the rhythm, use short complete sentences or natural pauses. Spell numbers aloud. No stage directions or speaker labels. No markdown. Hook in five words, personal stakes and contradiction by beat 2. In beats 1-5 at the {room}, show one recurring handheld prop. Make a fair misleading assumption. Move for a reason in beat 6 to the {other}. Show an overlooked detail in beat 7. Let viewers solve it a moment early. Show a decision, the tangible result in beat 11, and one short final line that calls back to the first image. No cliffhanger or CTA.
+Show the prop differently each time with one of the allowed actions. Vary focus across both people, at least 4 different emotions and 4 actions with the prop. Pick a visually suitable prop. Three legible inserts zoom into phone screens, photographed notes or documents in beats 1, 7, 11. Each needs three real short strings (16 characters or less), using names, digits, dates or quotes. Don't reveal future evidence early. Keep all three consistent with the spoken story. End in an earned emotional reaction.
+Title 5-12 words, under 80 characters. Teaser only sets up the dilemma. One specific viewer question ending with ?. Logline includes resolution. Avoid these: {json.dumps([a+' '+b['logline'][:85] for a,b in zip(titles,seen)])[:1520]}"""
+    payload=dict(model="gpt-5.4-mini",reasoning_effort="none",max_completion_tokens=1650,
+                 response_format=dict(type="json_schema",json_schema=dict(name="narrated",strict=True,schema=schema())),
+                 messages=[dict(role='user',content=prompt)])
+    # Same single text request and cap as the prior writer. Only repair invalid scripts.
+    for attempt in range(2):
+        r=requests.post("https://api.openai.com/v1/chat/completions",json=payload,
+            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]},timeout=(15,100))
+        r.raise_for_status()
+        answer=r.json()['choices'][0]
+        if answer['message'].get('refusal'):raise ValueError("Script request declined")
+        try:return prepare(json.loads(answer['message']['content']),n,titles)
+        except (TypeError,ValueError,KeyError) as e:
+            if attempt:raise
+            payload['messages'].append(dict(role='user',content='Correct this validation issue: '+str(e)[:95]))
+

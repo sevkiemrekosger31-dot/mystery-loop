@@ -93,7 +93,7 @@ def main(action):
         if not queue:
             key = ""
         note(f"Ready before run: {len(queue)}. " + (f"Publish {key}." if key else "Queue maintenance only."))
-        if key:
+        if key or (event=="push" and queue):
             item = queue[0]
             write(slot=key, artifact=int(item["artifact"]), run=int(item["run"]))
     elif action == "reserve":
@@ -101,6 +101,9 @@ def main(action):
         if not key or state["pending"] or any(x["slot"]==key for x in state["published"]):
             raise RuntimeError("Duplicate reservation")
         item = queue[0]
+        if item["n"]>=14:
+            from cinema.check import check
+            check(item,"delivery")
         if checksum("delivery/short.mp4") != item["sha256"]:
             raise RuntimeError("Downloaded MP4 checksum mismatch")
         Path("upload.json").write_text(json.dumps(item["metadata"]))
@@ -136,6 +139,9 @@ def main(action):
             raise RuntimeError("Unexpected enqueue request")
         if item["topic"]!=topic(item["n"]) or item["sha256"]!=checksum("render/short.mp4"):
             raise RuntimeError("Wrong episode or changed MP4")
+        if item["n"]>=14:
+            from cinema.check import check
+            check(item,"render")
         item.update(artifact=int(env["ARTIFACT"]), run=int(env["GITHUB_RUN_ID"]), created=utc().isoformat())
         queue.append(item)
         state["next"] += 1
