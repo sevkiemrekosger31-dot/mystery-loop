@@ -1,0 +1,62 @@
+name: Mystery Loop - Narration calibration
+on:
+  push:
+    branches: ['studio/narrated-cinema-14']
+    paths: ['.github/workflows/cinema-calibrate.yml']
+permissions:
+  contents: read
+jobs:
+  record:
+    if: github.event.head_commit.message == 'Calibrate the narrator against episode fourteen with no publishing permissions'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: git rev-parse HEAD~1^{tree}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local synthesizer (no API keys)
+        run: |
+          python -m pip install -q kokoro-onnx==0.5.0 soundfile
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1
+          curl --fail -sSL --retry 2 "$base/kokoro-v1.0.onnx" -o model.onnx
+          curl --fail -sSL --retry 2 "$base/voices-v1.0.bin" -o voices.bin
+      - name: Read the script in one take
+        run: |
+          mkdir takes
+          python - <<'PY'
+          from kokoro_onnx import Kokoro
+          import soundfile as sf
+          import json
+          lines = [["Nina's boss stole a day's pay.",1.02,0.1],["Then he advertised the proof.",0.96,0.23],["Her pay stub said she'd missed Friday.",1.055,0.06],["A hundred and twenty dollars. Gone.",0.97,0.24],["She'd spent that entire shift",1.07,0.025],["scrubbing lipstick off his shirts.",1.03,0.16],["Her coworker Joel remembered something.",1.035,0.08],["Didn't the boss film a laundry challenge that day?",1.04,0.15],["Outside, his face was plastered all over the bus stop.",1.07,0.12],["And down in the corner?",0.96,0.17],["A tiny square.",0.94,0.21],["Nina scanned it.",1.01,0.11],["It opened Friday's livestream.",1.04,0.18],["There she was, folding shirts at eight.",1.04,0.09],["At noon.",0.96,0.14],["Still there at four.",0.97,0.19],["She sent her boss one thing.",1.01,0.18],["His own link.",0.93,0.25],["Three dots appeared.",0.985,0.19],["Then the money came back.",1,0.12],["He begged her to delete the video.",1.04,0.15],["Joel leaned in.",0.98,0.13],["Save a copy.",0.945,0.24],["He owes me for Friday, too.",0.945,0.52]]
+          model=Kokoro('model.onnx','voices.bin')
+          # Respect the dtype declared by the release model, including the speed tensor.
+          import numpy as np
+          session=model.sess
+          dtype={'tensor(float)':np.float32,'tensor(int64)':np.int64,'tensor(int32)':np.int32}
+          types={i.name:dtype[i.type] for i in session.get_inputs()}
+          print(types,flush=True)
+          original=session.run
+          def run(outputs,inputs,*args,**kwargs):
+              inputs['speed']=np.asarray([speed],dtype=np.float32)
+              return original(outputs,{k:np.asarray(v,dtype=types[k]) for k,v in inputs.items()},*args,**kwargs)
+          session.run=run
+          for label, mix in [('a',dict(am_michael=.44,am_fenrir=.39,am_puck=.17))]:
+              style=sum(model.get_voice_style(v)*w for v,w in mix.items())
+              for i,(line,speed,pause) in enumerate(lines):
+                  print(label,i,line,flush=True)
+                  samples,sr=model.create(line,voice=style,speed=float(speed),lang='en-us')
+                  sf.write(f'takes/{label}{i:02}.wav',samples,sr)
+              print('Read',label,flush=True)
+          with open('takes/script.json','w') as f: json.dump(lines,f)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narration
+          path: takes
+          retention-days: 3
+          if-no-files-found: error
