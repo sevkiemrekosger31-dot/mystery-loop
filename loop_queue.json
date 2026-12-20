@@ -74,7 +74,11 @@
       "video_id": "PPuPzsb-bmc"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 13,
+    "slot": "2026-12-20-12",
+    "run": "50676035674"
+  },
   "restocking": true,
   "archived": [
     {
