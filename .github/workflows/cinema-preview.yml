@@ -1,0 +1,40 @@
+name: Mystery Loop - Review narrated recut
+on:
+  push:
+    branches: ['studio/narrated-cinema-14']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install open-source renderer
+        run: bash cinema/setup.sh
+      - name: Render Nina's existing story, no publishing keys
+        run: python -u -c 'from cinema.pipeline import render; from cinema.story import scripted; render(scripted(14))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinema-14
+          path: |
+            render/short.mp4
+            render/item.json
+            render/story.json
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+      - name: Validate production contracts
+        run: |
+          python test_loop.py
+          python test_director.py
+          python test_daylight.py
+          python test_cases.py

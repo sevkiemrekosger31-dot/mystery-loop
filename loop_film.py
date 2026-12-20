@@ -190,5 +190,5 @@ def screenplay(state,client=None):
     raise ValueError("No valid storyboard after three attempts")
 
 if __name__=='__main__':
-    from stick_studio import produce
+    from cinema.pipeline import produce
     produce()
