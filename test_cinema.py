@@ -47,8 +47,18 @@ class Cinema(unittest.TestCase):
         with self.assertRaises(ValueError):story.prepare(bad,21,[])
         with self.assertRaises(ValueError):story.prepare(example(),21,[example()['title']])
 
+    def test_long_clue_and_no_truncation(self):
+        d=example()
+        text="Clocked in at eight on Friday"
+        d["opening"]["bottom"]=text
+        self.assertEqual(story.prepare(d,17,[])["clues"][0][-1],text)
+        for bad in ("x"*23, "one\ntwo", "<tag>", "", None):
+            d["opening"]["bottom"]=bad
+            with self.assertRaisesRegex(ValueError,"opening.bottom"):
+                story.prepare(d,17,[])
+
     def test_camera(self):
-        movie='\n'.join(Path('cinema/'+s+'.js').read_text() for s in ['art','props','scene'])
+        movie='\n'.join(Path('cinema/'+s+'.js').read_text() for s in ['art','lens','props','scene'])
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)
             (path/'movie.js').write_text(movie)
@@ -68,7 +78,12 @@ class Cinema(unittest.TestCase):
                 for line in frames:
                     self.assertNotIn('NaN',line)
                     self.assertNotIn('undefined',line)
-                    ElementTree.fromstring(line.split(' ',5)[-1])
+                    key,base,z,x,y,soft,blur,svg=line.split(' ',7)
+                    self.assertEqual(int(soft),int(base)+2)
+                    self.assertGreaterEqual(float(z)*270-abs(float(x)),270)
+                    self.assertGreaterEqual(float(z)*480-abs(float(y)),480)
+                    self.assertTrue(0<=float(blur)<=1)
+                    ElementTree.fromstring(svg)
     def test_guard(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)

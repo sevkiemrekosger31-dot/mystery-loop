@@ -1,5 +1,5 @@
 
-let board,zoom,pan,up;
+let board;
 function particles(){for(let i=0;i<31;i++){let seed=i*178222,x=(seed*1.737+540+14*sin(t*.75+i)+6*t)%540,y=(seed*2.115+960-t*(4+i%7))%960;G(x,y,1,0,1,.23+.18*sin(2*t+i*5));o(0,0,1+i%4*.48,1+i%4*.48,'#fffdda');end()}}
 function laundry(x,y,z,live=false){
  G(x,y,z);
@@ -46,9 +46,7 @@ function direct(s){
  const v=E(.01,.97,u),a=pop(u*1.46),reveal=['shock','fear'].includes(m);
  let hand=s.action;
  board=story.rooms.indexOf(s.room);
- zoom=1.13+.075*(k%3===2?1-v:v);
- pan=19*sin(.72*t);up=-15*cos(.6*t);
- const detail=()=>{board=2+board%2;zoom=1.27+.06*v};
+ const detail=()=>{board=2+board%2};
  const close=(role,emotion,move='',object='',delta=0,sp=0)=>{
    let facing=role==='woman'?1:-1;
    actor(role,265-facing*(object?47:8)+delta,309+7*sin(t*2),2.32+.15*v,facing,emotion,move,object,sp)
@@ -59,7 +57,7 @@ function direct(s){
    actor('man',385-6*v,335,1.36,-1,left?reveal?'shock':'doubt':m,left?'react':pose,left?'':held)
  };
  if(mode.startsWith('proof')){detail();let i=+mode.at(-1)-1;
-   if(prop!=='phone')item(prop,412,209,.95,-7);
+
    notice(story.clues[i],254,356,1.19+.16*a,i===2);return}
  switch(mode){
  case 'hero':close('woman',m,'read',n===14?'phone':n===15?'':'photo');if(k===0&&n===14){G(312,165-12*a,.84+.16*a,-5);r(-111,-44,222,83,20,'#b9243a',ink,4);label('−$120',0,18,56,white,205);end()}break;
@@ -85,41 +83,181 @@ function direct(s){
  case 'tape':case 'play':detail();item('cassette',258,371,2.75+.29*v,-6+4*v);if(mode==='play')for(let j=0;j<20;j++)line(84+18*j,560,84+18*j,552-29*(1+sin(t*12+j)),iv,7);break;
  case 'laugh':close('woman','smile','read','cassette');for(let j=0;j<3;j++)label('♪',355+j*42,190+27*sin(t*4+j),55,iv);break;
  case 'pen':two('woman','hand','letter');G(252,452,1,26);r(-6,-53,12,97,3,gold,ink,2);p('M-6 43L0 54L6 43Z',ink);end();break;
- case 'boat':case 'edge':case 'wave':case 'zoom':case 'crop':
-   detail();G(261,357,2.81+.24*v,-3+5*v);r(-84,-60,168,132,2,white,ink,1.5);
-   boat(['wave','zoom'].includes(mode)||(k>=13&&k<=16)||k===23);
-   if(k>=7&&k<=16){
-     r(-76,-53,152,107,6,'','#47505d',5);
-     p('M-72 24L-10 -50L9 -50L-61 39Z M-46 48L26 -50L33 -50L-39 48Z','#ffffff59','');
-     line(-71,-48,69,-48,white,1.4)
-   }if(mode==='crop'||mode==='edge'){let f=mode==='crop'?(k===22?1-v:v):1-v;for(let j of [-1,1]){r(j===1?74-33*f:-74,-51,33*f,102,0,'#19112ed0');line(j*(74-33*f),-51,j*(74-33*f),51,iv,1.5)}}
-   if(mode==='zoom'||mode==='wave')o(21,-23,19+5*(1-v),19+5*(1-v),'','#f23939',2);
-   if(k===4||k===22){G(0,0,1,0,1,k===4?1-v:v);label('R. DIAZ',-49,64,9,ink,58);end()}end();break;
  case 'finale':
    if(n===14){actor('woman',139,344,1.34,1,u<.36?'smile':'shock','read','phone');actor('man',393-19*v,337,1.40,-1,u<.65?'doubt':'grin','point','',talk)}
    else two(focus,'reveal',prop);break;
- case 'action':
-   if(['hand','walk','point'].includes(hand)||((k+n)%6===0&&k>0))two(focus,hand,hand==='point'?'':prop);
-   else close(focus,m,hand,prop);break;
- case 'reaction':
-   if(['open','read','inspect','reveal'].includes(hand)&&k%4!==3){detail();item(prop,258,362,2.35+.37*a,-7+11*v,true);spark(398,236,abs(sin(t*3))*1.5,19)}
-   else if((k+n)%3===1)two(focus,hand,prop);
-   else close(partner,reveal?'worry':m,reveal?'gasp':'react');break;
  default:throw Error('Unsupported storyboard shot '+mode);
  }
 }
+// Stage dialogue on a fixed axis. Actor, lens and far wall move independently.
+function performance(s){
+ const m=s.mood,mode=s.show,a=s.action;
+ const isRosa=n===16,hero=s.focus,who=hero==='woman'?1:-1;
+ const turn=mode==='reaction',move=mode==='walk'?'walk':a;
+ const isPair=mode==='both'||mode==='finale'||mode==='walk'||!turn&&['point','hand','walk'].includes(move)&&!isRosa;
+ const walk=move==='walk'&&isPair, transfer=move==='hand'&&isPair;
+ const insert=turn&&['inspect','read','reveal','open'].includes(move)&&k%4!==3;
+ const lead=turn&&!insert&&!isPair?-who:who;
+ const v=ramp((u-.045)/.87),f=E(0,1,u);
+ const travel=walk?154*(.06*u+.94*f):0;
+ const x=side=>264-side*118+(walk?travel-77:0);
+ const y=side=>side===1?332:325;
+ let pose=isRosa?(mode==='mate'?'react':mode==='portrait'?'point':mode==='finale'?'reveal':'read'):turn&&!isPair?'react':move;
+ const carries=(!turn||insert||isPair)&&!['portrait','mate'].includes(mode)&&!['point','walk'].includes(pose);
+ const prop=carries?story.prop:'';
+ const shocking=['shock','fear','mad'].includes(m);
+ const pivot=x(lead)+lead*(prop?25:0);
+ const tight=focusOn(pivot,y(lead),shocking?2.10:1.86,255-lead*14,313,lead*76,shocking?62:-31);
+ const waist=focusOn(x(lead)+lead*24,y(lead),1.32,247,311,-lead*28,27);
+ const wide=focusOn(264,385,.98,257,389,0,-40);
+ let path;
+ if(walk){
+   path=focusOn(262+travel-77,390,1.01+.055*f,251+16*f,385,72-143*f,28);
+ }else if(mode==='finale'){
+   path=between(focusOn(264,385,1.32,257,372,40,35),wide,v);
+ }else if(isPair){
+   path=between(wide,focusOn(264+lead*22,360,1.14,258,367,lead*57,34),f);
+ }else if(k===0){
+   // Hook: start with the face and follow the lifted object.
+   path=between(tight,waist,E(.04,.78,u));
+ }else if(insert){
+   path=between(focusOn(265,361,1,260,365,-52,-20),focusOn(265,361,1.38,254,357,63,46),v);
+ }else if(turn||shocking){
+   path=between(waist,tight,E(.03,shocking?.54:.86,u));
+ }else{
+   path=between(waist,tight,.12+.72*((k+n)%3===1?1-v:v));
+ }
+ const cam=camera(path);
+ setView(cam);
+ if(insert){
+   const h=cam.project(265,361);
+   cam.blur=1;
+   glow(h.x,h.y,271,.35);
+   item(prop,h.x,h.y,2.26*h.z,-8+11*v,move==='open'||move==='reveal');
+   if(move==='reveal')spark(h.x+98,h.y-107,1.6*sin(PI*f),31+50*f);
+   return cam
+ }
+ for(const side of (isPair?[-lead,lead]:[lead])){
+   const on=side===lead, role=side===1?'woman':'man';
+   let act=walk?'walk':on?pose:'react';
+   let emotion=on?m:shocking?'worry':mode==='finale'?'smile':'doubt';
+   if(isRosa&&mode==='finale'&&side===-1)act='react';
+   if(isRosa&&k===20&&side===-1)act='react';
+   const pos=cam.project(x(side),y(side),on?0:.052);
+   const sc=pos.z*(side>0?1.29:1.33);
+   if(isRosa&&k===0&&u>.1&&u<.98){
+     G(365,158-12*v,.87+.13*pop((u-.1)*3),-5,1,E(.1,.23,u)*(1-E(.75,.98,u)));
+     r(-80,-35,160,70,18,'#126653',ink,3);label('$500',0,15,46,white,135);end()
+   }
+   const held=on&&!transfer&&mode!=='walk'?prop:'';
+   if(transfer&&!on)act='hand';
+   actor(role,pos.x,pos.y,sc,walk?1:side,emotion,act,held,
+     isRosa&&k===17?talk:0,travel/(side>0?1.29:1.33));
+ }
+ if(transfer){
+    const hand=cam.project(264-19*lead*(1-2*E(.25,.88,u)),413+63*(1-E(.04,.62,u)));
+    item(prop,hand.x,hand.y,hand.z*.73,who*(8-14*v))
+ }
+ if(!isPair&&turn&&['react','point','hide','hand','walk'].includes(move)){
+    let listening=lead===1?'man':'woman';
+    shoulder(listening,lead,haircolor(listening),costume(listening),.77+.23*v,-lead*14*f)
+ }
+ return cam
+}
+
+// A real push through the edge of Rosa's print into the reflection in the glass.
+function reflection(s){
+ const v=ramp(u),q=s.show;
+ const view=(x,y,z)=>focusOn(x,y,z,258,354,0,0);
+ let a=view(0,0,2.74),b=view(0,0,3.04);
+ if(k===4||k===5){a=view(0,0,2.83);b=view(k===4?-25:25,0,3.65)}
+ if(k===6||k===7){a=view(23,0,3.6);b=view(49,-5,5.2)}
+ if(k===9){a=view(31,-4,3.7);b=view(48,-11,5.28)}
+ if(k>=12&&k<=16){
+   const marks=[[0,0,2.8],[39,-1,4.55],[44,-6,5.65],[47,-8,7.4],[48,-13,9.1],[48,-13,11.7]];
+   a=view(...marks[k-12]);b=view(...marks[k-11])
+ }
+ if(k===22){a=view(31,0,4);b=view(0,0,2.72)}
+ const path=between(a,b,k>=12&&k<=16?u:v),cam=camera(focusOn(253+(path.x-20)*2,368,1.4+path.size*.15,255,365,48-86*(k>=12&&k<=16?(k-12+u)/5:v)));
+ cam.blur=1;
+ setView(cam);
+ const z=path.size;
+ G(258,354,z,k>=12&&k<=16?0:-3+4*v);
+ G(-path.x,-path.y);
+ r(-85,-59,170,129,2,white,ink,1.35);
+ r(-79,-53,158,107,1,'#85d9ed');
+ o(-53,-26,14,14,'#fff2b4');
+ p('M-79 2L-60 -9L-42 -2L-26 -13L6 0L78 -16V45H-79Z','#5a98a1','');
+ r(-79,1,158,53,0,'#128598');
+ for(let j=0;j<13;j++){
+  let xx=-74+(j*31)%127;
+  line(xx,6+j*3.6,xx+10+j%9,6+j*3.6,'#aceddf',.96)
+ }
+ G(-29,4,.64);boat(false);end();
+ // The reflection lives in the rightmost strip of the print.
+ r(18,-53,60,105,2,'#21384d',ink,1.2);
+ r(21,-49,54,95,3,'#609cb4');
+ r(23,-47,50,91,2,'#b9e1e9');
+ r(23,3,50,40,0,'#4d97ae');
+ p('M23 0H73L65 14H30Z','#d9443a',ink,.72);
+ line(30,6,66,6,iv,2);
+ for(let j=0;j<4;j++)line(25+j*6,19+j*6,43+j*6,19+j*6,'#f2fcff',.8);
+ G(48,-16,.126);
+ r(-38,48,76,78,12,'@royal',ink,6);
+ p('M-31 62L-4 104L28 60L8 51Z','#f7bd45',ink,3);
+ G(32,66,1,k>=9?sin(t*9)*18:-7);
+ line(0,0,40,-32,ink,9);line(40,-32,44,-88,ink,9);o(44,-92,8,8,iv,ink,4);
+ end();face('boss','smile',0,1,0,0,false,0);end();
+ p('M23 12L50 -47H59L23 29Z M26 43L69 -47H73V-34L36 43Z',k>=9?'#ffffff42':'#fff8eab0','');
+ if(k<=9){
+   G(0,0,1,0,1,k===9?1-E(.05,.45,u):.94);
+   r(23,-47,50,90,1,'#dceff8b0');
+   p('M23 5L48 -47H73V-41L31 43H23Z','#f5fffddd','');
+   end()
+ }
+ if(k>=9){
+  const e=k===9?E(.32,.93,u):k===16?1-E(.55,.98,u):k===14?E(0,.55,u):k===15?1:0;
+  if(e>0){
+   G(48,-14,1,0,1,e);
+   o(0,0,13,13,'','#fffaeb',1.4);o(0,0,13,13,'','#dc3034',.78);end()
+  }
+ }
+ label('R. DIAZ',-54,64,8,ink,46);
+ const mask=k===4?v:k===5?1:k===6?1-v:k===22?1-v:0;
+ if(mask>0)for(let side of [-1,1]){
+   let w=60*mask,xx=side>0?79-w:-79;
+   r(xx,-53,w,120,0,'#13162ee8');line(79*side-side*w,-53,79*side-side*w,67,iv,1.25)
+ }
+ end();end();
+ return cam
+}
+function shoot(s){
+ board=story.rooms.indexOf(s.room);
+ const mode=s.show;
+ if(n===16&&['boat','wave','zoom','crop','edge'].includes(mode))return reflection(s);
+ if(n>=16&&!mode.startsWith('proof'))return performance(s);
+ const proof=mode.startsWith('proof');
+ const cam=camera(between(focusOn(255,362,.97,252,362,-45,0),
+   focusOn(255,355,proof?1.14:1.03,258,356,42,18),E(.02,.93,u)));
+ setView(cam);
+ const pin=cam.project(0,0);
+ G(pin.x,pin.y,pin.z);direct(s);end();
+ if(board>=2){cam.blur=1;board-=2}
+ return cam
+}
+
 function frame(num,id=num){
  t=num/30;k=Math.max(0,shots.findLastIndex(s=>s.start<=t+.02));let s=shots[k],d=t-s.start;
  u=cl((d+.02)/((shots[k+1]?.start||story.frames/30)-s.start));talk=levels[num]||0;
- out='';direct(s);particles();r(0,0,540,960,0,'@vignette');
- if([8,10,12,19].includes(k)&&d<.12){G(0,0,1,0,1,.34*(1-cl((d+.02)/.14)));r(0,0,540,960,0,'#fff9cf');end()}
+ out='';const cam=shoot(s);particles();r(0,0,540,960,0,'@vignette');
+ if(n<16&&[8,10,12,19].includes(k)&&d<.12){G(0,0,1,0,1,.34*(1-cl((d+.02)/.14)));r(0,0,540,960,0,'#fff9cf');end()}
  const [start,words,size]=s.caps.findLast(c=>c[0]<=d+.02)||s.caps[0];
  if(d<s.length+.28){
   let sc=1-.084*(1-pop((d-start+.02)*5.1));G(255,694,sc);
   txt(words,0,4,size,'#1b0f17','#1b0f17',9,font,900);txt(words,0,0,size,'#110c10','#110c10',8,font,900);
   txt(words,0,0,size,'#ffffff','',0,font,900);end()
  }
- console.log(id+' '+board+' '+zoom+' '+pan+' '+up+' <svg xmlns="http://www.w3.org/2000/svg" width="540" height="960" stroke-linecap="round" stroke-linejoin="round">'+defs+out+'</svg>')
+ emitFrame(id,board,board+2,cam)
 }
 if(process.argv[2]==='stills'){
  for(let [i,s] of shots.entries())frame(Math.floor((s.start+s.length*Number(process.argv[3]||.56))*30),'f'+String(i).padStart(2,'0'))

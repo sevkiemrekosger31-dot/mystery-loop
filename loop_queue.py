@@ -95,7 +95,8 @@ def main(action):
         note(f"Ready before run: {len(queue)}. " + (f"Publish {key}." if key else "Queue maintenance only."))
         if key or (event=="push" and queue):
             item = queue[0]
-            write(slot=key, artifact=int(item["artifact"]), run=int(item["run"]))
+            write(slot=key, artifact=int(item["artifact"]), run=int(item["run"]),
+                  refresh=str(item.get('format')=='illustrated-1').lower())
     elif action == "reserve":
         key = env["SLOT"]
         if not key or state["pending"] or any(x["slot"]==key for x in state["published"]):

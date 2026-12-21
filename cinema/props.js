@@ -61,12 +61,19 @@ function poster(x,y,z,a=0){
  }else{label('LOST & FOUND',0,-119,34,ink,221);item('suitcase',0,0,1.44,-6);label('PLATFORM 3',0,139,23,red,214)}
  end()
 }
+function cardLine(text,y,size,color){
+ if(text.length<=22){label(text,0,y,size,color,179);return}
+ const spaces=[...text].map((ch,i)=>ch===' '?i:-1).filter(i=>i>0);
+ const cut=spaces.sort((a,b)=>abs(a-text.length/2)-abs(b-text.length/2))[0];
+ label(text.slice(0,cut),0,y-15,18,color,178);
+ label(text.slice(cut+1),0,y+5,18,color,178)
+}
 function notice(clue,x,y,z,success=false){
  G(x,y,z,2-4*E(0,1,u));let good=success?'#097a60':'#ae2734';
  if(story.prop==='phone'){phone(0,0,1.03);end()}else{r(-121,-166,242,332,4,'@scroll',ink,3);r(-112,-157,224,314,3,'#fffaf0',ink,1.5)}
- r(-95,-137,190,50,6,good);label(clue[0],0,-103,25,white,182);label(clue[1],0,-35,24,ink,189);
+ r(-95,-137,190,50,6,good);cardLine(clue[0],-103,25,white);cardLine(clue[1],-37,24,ink);
  line(-89,-15,89,-15,'#c8bfae',2);r(-95,3,190,57,5,success?'#c9f3d9':'#ffe3ca');
- label(clue[2],0,42,33,good,179);
+ cardLine(clue[2],42,33,good);
  if(success){o(0,108,27,27,good);p('M-14 107L-5 116L15 95','',iv,6);spark(36,92,1+sin(t*8)*.44,t*53)}
  else{for(let j=0;j<3;j++)r(-78,87+j*16,156-j*24,6,3,'#d4cbb7')}
  end()

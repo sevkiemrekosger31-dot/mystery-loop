@@ -82,6 +82,42 @@ jobs:
           merge-multiple: true
           path: delivery
 
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.refresh == 'true'
+        with:
+          node-version: '22'
+
+      - name: Reframe a buffered episode using the verified original soundtrack
+        if: steps.gate.outputs.refresh == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core librsvg2-2 libcairo2 g++
+          python -m pip install -q 'Pillow>=10' 'numpy>=1.26' 'scipy>=1.11' requests
+          python -m cinema.reframe rebuild
+
+      - name: Keep the replacement master before changing the queue
+        if: steps.gate.outputs.refresh == 'true'
+        id: updated
+        uses: actions/upload-artifact@v4
+        with:
+          name: reframed-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            render/short.mp4
+            render/story.json
+            render/item.json
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Replace only the same unpublished episode
+        if: steps.gate.outputs.refresh == 'true'
+        env:
+          OLD_ARTIFACT: ${{ steps.gate.outputs.artifact }}
+          ARTIFACT: ${{ steps.updated.outputs.artifact-id }}
+        run: |
+          python -m cinema.reframe replace
+          bash loop_save.sh 'refresh illustration and camera'
+
       - name: Verify upcoming master on push without publishing or refilling
         if: github.event_name == 'push' && steps.gate.outputs.artifact != ''
         run: python -m cinema.check

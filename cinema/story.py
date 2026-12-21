@@ -9,7 +9,7 @@ import loop_queue as queue
 from cases import CASES
 from stick_studio import casting, locations, story_brief
 
-VERSION = 'illustrated-1'
+from .check import VERSION
 SCRIPTS = json.loads(Path(__file__).with_name('scripts.json').read_text())
 MOODS = 'shock worry doubt mad still fear smile grin'.split()
 ITEMS = 'phone letter key ring photo cup book ticket flower clock suitcase cassette shirt box'.split()
@@ -29,13 +29,26 @@ def line_text(s,limit):
         raise ValueError("Invalid text")
     return s.strip()
 
+def card_text(value,which):
+    # Allow an extra line without truncating dates, amounts or proper names.
+    try:
+        text=line_text(value,240)
+        text=" ".join(text.split())
+        if len(text)<=22:return text
+        breaks=[i for i,ch in enumerate(text) if ch==" " and max(i,len(text)-i-1)<=22]
+        if not breaks:raise ValueError()
+        return text
+    except ValueError as error:
+        raise ValueError(f"{which} needs a short, nonempty clue. Use 2-3 words under 20 characters.") from error
+
+
 def prepare(d,n,titles):
     for field,limit in [('title',80),('teaser',220),('question',140),('logline',420)]:
         d[field]=line_text(d[field],limit)
     if not d['question'].endswith('?') or len(d['title'].split())<4 or any(
         difflib.SequenceMatcher(None,d['title'].lower(),old.lower()).ratio()>.86 for old in titles):
         raise ValueError('Need a new title and a viewer question')
-    clues = [[line_text(d[k][part],22) for part in ('heading','top','bottom')]
+    clues = [[card_text(d[k][part],k+'.'+part) for part in ('heading','top','bottom')]
              for k in ('opening','discovery','outcome')]
     if len(set(map(tuple,clues)))!=3: raise ValueError('Use three different clues')
     if d['prop'] not in ITEMS or d['lead'] not in ('man','woman') or len(d['beats'])!=12:
@@ -89,7 +102,8 @@ def schema():
     def pick(items):return dict(type="string",enum=items)
     text=dict(type='string')
     people=pick(['man','woman'])
-    card=obj(heading=text,top=text,bottom=text)
+    short=dict(type='string',description="A visible clue of 2 or 3 words. Maximum 20 characters including spaces.")
+    card=obj(heading=short,top=short,bottom=short)
     pair=obj(a=text,b=text,mood=pick(MOODS),action=pick(ACTIONS),focus=people)
     return obj(title=text,logline=text,teaser=text,question=text,lead=people,prop=pick(ITEMS),
                opening=card,discovery=card,outcome=card,beats=dict(type="array",items=pair))
@@ -106,6 +120,7 @@ def write(state):
 {brief}
 One warm male storyteller in conversational US English, past tense, close third person. Tell this as a little mystery, never a lecture. The two adults on screen are {woman} (woman) and {man} (man), {bond} or another adult relationship that fits the genre. Focus means the person the camera follows. No other visible people or voices. Use names early. No real people, brands, children, violence, professional advice or fantasy.
 Write EXACTLY 12 beats, EACH in two consecutive spoken phrases a and b. About nine words per pair, 108 to 118 words overall. Vary the rhythm, use short complete sentences or natural pauses. Spell numbers aloud. No stage directions or speaker labels. No markdown. Hook in five words, personal stakes and contradiction by beat 2. In beats 1-5 at the {room}, show one recurring handheld prop. Make a fair misleading assumption. Move for a reason in beat 6 to the {other}. Show an overlooked detail in beat 7. Let viewers solve it a moment early. Show a decision, the tangible result in beat 11, and one short final line that calls back to the first image. No cliffhanger or CTA.
+Make the first image a specific action with the prop. Each pair is a visual setup and reaction. On a handoff keep the giver as focus until the other person takes it. Use walk only for actual travel. Reserve reveal or open for an important discovery. In beat 12 focus on the lead and show the changed meaning of the same prop.
 Show the prop differently each time with one of the allowed actions. Vary focus across both people, at least 4 different emotions and 4 actions with the prop. Pick a visually suitable prop. Three legible inserts zoom into phone screens, photographed notes or documents in beats 1, 7, 11. Each needs three real short strings (16 characters or less), using names, digits, dates or quotes. Don't reveal future evidence early. Keep all three consistent with the spoken story. End in an earned emotional reaction.
 Title 5-12 words, under 80 characters. Teaser only sets up the dilemma. One specific viewer question ending with ?. Logline includes resolution. Avoid these: {json.dumps([a+' '+b['logline'][:85] for a,b in zip(titles,seen)])[:1520]}"""
     payload=dict(model="gpt-5.4-mini",reasoning_effort="none",max_completion_tokens=1650,
@@ -121,5 +136,8 @@ Title 5-12 words, under 80 characters. Teaser only sets up the dilemma. One spec
         try:return prepare(json.loads(answer['message']['content']),n,titles)
         except (TypeError,ValueError,KeyError) as e:
             if attempt:raise
-            payload['messages'].append(dict(role='user',content='Correct this validation issue: '+str(e)[:95]))
+            # Return the rejected draft for targeted repair, within the existing two calls.
+            if isinstance(answer['message'].get('content'),str):
+                payload['messages'].append(dict(role='assistant',content=answer['message']['content']))
+            payload['messages'].append(dict(role='user',content='Return the entire corrected script. Fix: '+str(e)[:135]))
 
