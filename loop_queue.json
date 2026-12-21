@@ -2,22 +2,6 @@
   "next": 16,
   "ready": [
     {
-      "n": 14,
-      "topic": "Revenge and justice",
-      "metadata": {
-        "title": "My Boss Docked My Pay for a Shift I Never Missed",
-        "description": "Nina lost a day's wages. A bus stop poster might be enough to get them back.\n\nWould you confront the manager alone or bring the rest of the shift?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Justice #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "A laundry worker docked for a supposed absence finds the owner's own time-stamped ad showing her at work and gets her missing wages.",
-      "sha256": "24ea07564187b4112e4d67bbe9b198fbd01b1d5bfdbd538243d2073e1647eb4a",
-      "format": "illustrated-1",
-      "voice": "kokoro-local",
-      "artifact": 17392621124,
-      "run": 50690689604,
-      "created": "2026-12-20T22:51:52Z"
-    },
-    {
       "n": 15,
       "topic": "Secret lives",
       "metadata": {
@@ -98,13 +82,17 @@
       "title": "My Ex Bought All 80 Seats to Ruin My Premiere",
       "logline": "An ex buys out Zoe's premiere to humiliate her. She turns the projector toward the parking lot and gives the crowd a free screening.",
       "video_id": "DoV-Pbnzwt0"
+    },
+    {
+      "n": 14,
+      "slot": "2026-12-20-19",
+      "topic": "Revenge and justice",
+      "title": "My Boss Docked My Pay for a Shift I Never Missed",
+      "logline": "A laundry worker docked for a supposed absence finds the owner's own time-stamped ad showing her at work and gets her missing wages.",
+      "video_id": "XgGU8vGq8sU"
     }
   ],
-  "pending": {
-    "n": 14,
-    "slot": "2026-12-20-19",
-    "run": "50731231325"
-  },
+  "pending": null,
   "restocking": true,
   "archived": [
     {
