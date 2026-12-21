@@ -100,7 +100,11 @@
       "video_id": "DoV-Pbnzwt0"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 14,
+    "slot": "2026-12-20-19",
+    "run": "50731231325"
+  },
   "restocking": true,
   "archived": [
     {
