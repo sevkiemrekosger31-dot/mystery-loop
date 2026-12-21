@@ -1,0 +1,17 @@
+name: Mystery Loop - single manual publication request 20261221-0915
+on:
+  push:
+    branches: ['manual/short-20261221-0915']
+    paths: ['.github/workflows/request-one-short-20261221-0915.yml']
+permissions:
+  actions: write
+jobs:
+  request:
+    if: github.run_attempt == 1 && github.event.before == 'd0834c4d387909b82deee497165a964f53b6e110' && github.event.head_commit.message == 'Request one manual public Short for Mystery Loop on 2026-12-21'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request one run of the existing main workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run 'auto-publish.yml' --repo "$GITHUB_REPOSITORY" --ref main -F confirm_publish=true
