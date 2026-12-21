@@ -6,19 +6,21 @@ name: Mystery Loop - Full Automation
     paths: ['.github/workflows/auto-publish.yml', 'loop_film.py', 'loop_queue.py', 'cinema/**', 'test_cinema.py']
   workflow_dispatch:
     inputs:
+      recover_slot:
+        description: "Optional missed window YYYY-MM-DD-HH (America/New_York). Uses normal release log."
+        type: string
+        required: false
+        default: ''
       confirm_publish:
         description: "Publish ONE extra public Short now? Leave off for refill only."
         type: boolean
         required: true
         default: false
   schedule:
-    - cron: '0 12 * * *'
+    # Offset probes absorb scheduler lag. Only the matching local window may publish.
+    - cron: '23 9,12,14 * * *'
       timezone: America/New_York
-    - cron: '23 15 * * *'
-      timezone: America/New_York
-    - cron: '0 19 * * *'
-      timezone: America/New_York
-    - cron: '23 22 * * *'
+    - cron: '23 16,19,21 * * *'
       timezone: America/New_York
 
 permissions:
@@ -30,8 +32,66 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  window:
     if: github.ref == 'refs/heads/main' && vars.ML_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      proceed: ${{ steps.when.outputs.proceed }}
+      slot: ${{ steps.when.outputs.slot }}
+    steps:
+      - name: Check the original release window before any production calls
+        id: when
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULE: ${{ github.event.schedule }}
+          RECOVER: ${{ inputs.recover_slot }}
+          CONFIRMED: ${{ inputs.confirm_publish == true }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          env = os.environ
+          tz = ZoneInfo('America/New_York')
+          triggers = {'23 9,12,14 * * *': 12, '23 16,19,21 * * *': 19, '0 12 * * *': 12, '0 19 * * *': 19, '23 15 * * *': 12, '23 22 * * *': 19}
+          def current(t):
+              local = t.astimezone(tz)
+              hours = sorted(set(triggers.values()))
+              if local.hour < hours[0]:
+                  local -= timedelta(days=1)
+                  hour = hours[-1]
+              else:
+                  hour = max(h for h in hours if h <= local.hour)
+              return f"{local:%Y-%m-%d}-{hour:02d}"
+
+          def report(run, key='', reason=''):
+              with open(env['GITHUB_OUTPUT'], 'a') as f:
+                  print('proceed=' + str(run).lower(), 'slot=' + key, sep='\n', file=f)
+              msg = ('Continue' if run else 'Skip') + ' ' + key + ' ' + reason
+              print(msg)
+              with open(env['GITHUB_STEP_SUMMARY'], 'a') as f:
+                  print(msg, file=f)
+              raise SystemExit(0)
+
+          event, requested = env['GITHUB_EVENT_NAME'], env.get('RECOVER', '')
+          if event != 'schedule' and not requested:
+              report(True, reason='Existing non-scheduled mode')
+          raw = subprocess.check_output(['gh', 'api', 'repos/' + env['GITHUB_REPOSITORY']
+                  + '/actions/runs/' + env['GITHUB_RUN_ID'], '--jq', '.created_at'], text=True)
+          key = current(datetime.fromisoformat(raw.strip().replace('Z', '+00:00')))
+          if key != current(datetime.now(tz)):
+              report(False, key, 'Expired run')
+          if event == 'schedule':
+              if triggers.get(env['SCHEDULE']) != int(key[-2:]):
+                  report(False, key, 'Outside the intended window')
+          elif event != 'workflow_dispatch' or requested != key or env['CONFIRMED'] != 'true':
+              report(False, key, 'Recovery needs the current date, hour and publication confirmation')
+          report(True, key)
+          PY
+  publish:
+    needs: window
+    if: needs.window.outputs.proceed == 'true' && github.ref == 'refs/heads/main' && vars.ML_PAUSED != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -46,12 +106,33 @@ jobs:
         id: gate
         env:
           CONFIRM: ${{ inputs.confirm_publish }}
+          RELEASE_SLOT: ${{ needs.window.outputs.slot }}
           CRON: ${{ github.event.schedule }}
           GH_TOKEN: ${{ github.token }}
         run: |
           python -m py_compile loop_queue.py loop_film.py loop_director.py loop_media.py loop_resume.py upload_youtube.py cinema/*.py test_cinema.py
           python test_loop.py
-          python loop_queue.py plan
+          python - <<'PY'
+          import os
+          import loop_queue as queue
+          key = os.environ.get('RELEASE_SLOT')
+          if not key:
+              queue.main('plan')
+          else:
+              state = queue.load()
+              if state['pending']:
+                  raise RuntimeError('Check the earlier unconfirmed upload before resuming.')
+              if key != queue.slot(queue.utc()) or any(x['slot']==key for x in state['published']):
+                  queue.note('Skipped expired or already published release '+key)
+                  queue.write(skip_refill='true')
+              elif not state['ready']:
+                  queue.note('Queue empty. Prepare the next episode before retrying this window.')
+              else:
+                  item = state['ready'][0]
+                  queue.note('Ready: '+str(len(state['ready']))+'. Publish '+key)
+                  queue.write(slot=key, artifact=int(item['artifact']), run=int(item['run']),
+                              refresh=str(item.get('format')=='illustrated-1').lower())
+          PY
 
       - name: Check future story and motion paths without production keys
         if: github.event_name == 'push'
@@ -152,7 +233,16 @@ jobs:
 
       - name: Count remaining MP4s
         id: stock
-        run: python loop_queue.py refill
+        env:
+          RECOVERY: ${{ inputs.recover_slot }}
+          SKIP: ${{ steps.gate.outputs.skip_refill }}
+        run: |
+          if [[ -n "$RECOVERY" || "$SKIP" == true ]]; then
+            echo 'count=0' >> "$GITHUB_OUTPUT"
+            echo 'No paid refill on recovery or an already published window.'
+          else
+            python loop_queue.py refill
+          fi
 
       - uses: actions/setup-node@v4
         if: fromJSON(steps.stock.outputs.count) > 0
