@@ -1,5 +1,5 @@
 {
-  "next": 16,
+  "next": 17,
   "ready": [
     {
       "n": 15,
@@ -16,6 +16,22 @@
       "artifact": 17394552705,
       "run": 50696240566,
       "created": "2026-12-20T23:45:52.723630+00:00"
+    },
+    {
+      "n": 16,
+      "topic": "Revenge and justice",
+      "metadata": {
+        "title": "They Put My Boss's Name on My Rescue Photo",
+        "description": "Rosa's photo won the harbor contest under somebody else's name. A tiny reflection could change the result.\n\nWould a private apology be enough if the wrong person won in public?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Justice #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "Rosa proves her boss entered her work by showing the uncropped reflection of him posing in the rescue boat and her original file.",
+      "sha256": "edab94d3f298c82ec0f68d379c08e3cb5241203e433ce875295aeb22890b1bc5",
+      "format": "illustrated-1",
+      "voice": "kokoro-local",
+      "artifact": 17407564751,
+      "run": 50731231325,
+      "created": "2026-12-21T04:57:48.276556+00:00"
     }
   ],
   "published": [
