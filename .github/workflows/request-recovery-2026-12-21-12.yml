@@ -1,0 +1,17 @@
+name: Recover missed release 2026-12-21-12
+on:
+  push:
+    branches: ['recovery/release-2026-12-21-12']
+    paths: ['.github/workflows/request-recovery-2026-12-21-12.yml']
+permissions:
+  actions: write
+jobs:
+  request:
+    if: github.run_attempt == 1 && github.event.before == '340afe745bc1390b2c19fd26556ffc0a5dac3e42' && github.event.head_commit.message == 'Request one guarded Mystery Loop release for 2026-12-21-12'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request this dated slot through the production workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run 'auto-publish.yml' --repo "$GITHUB_REPOSITORY" --ref main -F confirm_publish=true -f recover_slot=2026-12-21-12
