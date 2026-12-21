@@ -57,6 +57,58 @@ class Cinema(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"opening.bottom"):
                 story.prepare(d,17,[])
 
+    def test_spoken_pause_keeps_words_and_evidence(self):
+        data=example()
+        data['beats'][0].update(a='The note said:',b='Keep the receipt.')
+        lines=story.prepare(data,17,[])['shots']
+        self.assertEqual([s['line'] for s in lines[:2]],['The note said,','Keep the receipt.'])
+        pair=dict(a='At the back of the shop, she found his ticket tucked inside the book.',b='It was dated Friday.')
+        split=story.spoken_pair(pair)
+        self.assertEqual(' '.join(split),pair['a']+' '+pair['b'])
+        self.assertTrue(all(len(x)<=85 and len(x.split())<=13 for x in split))
+        for bad in ('It was 8:30.', 'Max: Wait!', '[laughs]', 'bad | line', 'word '*27):
+            with self.assertRaises(ValueError):
+                story.spoken_pair(dict(a=bad,b='Keep the receipt.'))
+
+    @patch.dict(os.environ,{'OPENAI_API_KEY':'offline'})
+    @patch('requests.post')
+    def test_single_repair_lists_all_invalid_fields(self,post):
+        def response(data):
+            r=Mock()
+            r.json.return_value={'choices':[{'message':{'content':json.dumps(data)}}]}
+            return r
+        bad=example()
+        bad['opening']['top']=''
+        bad['discovery']['bottom']='x'*23
+        bad['outcome']['heading']='<tag>'
+        bad['beats'][6]['b']='The sign read 8:00.'
+        bad['beats'][11]['a']='[smile]'
+        post.side_effect=[response(bad),response(example())]
+        state=dict(next=17,published=[],ready=[])
+        result=story.write(state)
+        self.assertEqual(len(result['shots']),24)
+        self.assertEqual(post.call_count,2)
+        repair=post.call_args.kwargs['json']['messages'][-1]['content']
+        for key in ('opening.top','discovery.bottom','outcome.heading','Beat 7 ','Beat 12 '):
+            self.assertIn(key,repair)
+        post.reset_mock()
+        post.side_effect=[response(bad),response(bad)]
+        with self.assertRaisesRegex(ValueError,'outcome.heading'):
+            story.write(state)
+        self.assertEqual(post.call_count,2)
+
+    def test_wrapped_card_matches_renderer(self):
+        # One non-BMP character counts as two JS code units but one Python character.
+        script=Path('cinema/props.js').read_text()
+        fn=script[script.index('function cardLine('):script.index('function notice(')]
+        js='const abs=Math.abs, label=s=>console.log(s);\n'+fn+'\ncardLine(process.argv[1],0,20,"black");'
+        for text in ('Zoe paid $120 on Friday morning','📖 Bookstore order #1739 on Friday',
+                     'a'*22+' '+'b'*22, 'Order 12'):
+            value=story.card_text(text,'opening.top')
+            lines=subprocess.check_output(['node','-e',js,value],text=True).splitlines()
+            self.assertEqual(' '.join(lines),text)
+            self.assertTrue(len(lines)<=2 and all(0<len(line)<=22 for line in lines))
+
     def test_camera(self):
         movie='\n'.join(Path('cinema/'+s+'.js').read_text() for s in ['art','lens','props','scene'])
         with tempfile.TemporaryDirectory() as folder:

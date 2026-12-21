@@ -62,11 +62,14 @@ function poster(x,y,z,a=0){
  end()
 }
 function cardLine(text,y,size,color){
- if(text.length<=22){label(text,0,y,size,color,179);return}
- const spaces=[...text].map((ch,i)=>ch===' '?i:-1).filter(i=>i>0);
- const cut=spaces.sort((a,b)=>abs(a-text.length/2)-abs(b-text.length/2))[0];
- label(text.slice(0,cut),0,y-15,18,color,178);
- label(text.slice(cut+1),0,y+5,18,color,178)
+ // Match Python's Unicode character count and its two-line fit test.
+ const chars=[...text], last=chars.length-1;
+ if(chars.length<=22){label(text,0,y,size,color,179);return}
+ const spaces=chars.map((ch,i)=>ch===' '?i:-1).filter(i=>i>0&&i<=22&&last-i<=22);
+ if(!spaces.length)throw Error('Clue cannot fit two lines');
+ const cut=spaces.sort((a,b)=>abs(a-last/2)-abs(b-last/2))[0];
+ label(chars.slice(0,cut).join(''),0,y-15,18,color,178);
+ label(chars.slice(cut+1).join(''),0,y+5,18,color,178)
 }
 function notice(clue,x,y,z,success=false){
  G(x,y,z,2-4*E(0,1,u));let good=success?'#097a60':'#ae2734';

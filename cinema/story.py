@@ -39,34 +39,84 @@ def card_text(value,which):
         if not breaks:raise ValueError()
         return text
     except ValueError as error:
-        raise ValueError(f"{which} needs a short, nonempty clue. Use 2-3 words under 20 characters.") from error
+        raise ValueError(f"{which} needs a nonempty clue of at most 16 characters.") from error
+
+
+def spoken_pair(beat):
+    """Keep every spoken word in this beat, even if the pause needs moving."""
+    phrases = []
+    for field in ('a', 'b'):
+        text = ' '.join(line_text(beat[field], 240).split())
+        # A prose colon introduces a pause. Never change times or actor labels into speech.
+        if re.match(r'^(man|woman|narrator|speaker\s*\d*|voice|[A-Z][a-z]+)\s*:', text, re.I):
+            raise ValueError('remove speaker labels and write plain narration')
+        text = re.sub(r'(?<=[A-Za-z"\u201d])\s*:(?=\s|$)', ',', text)
+        if re.search(r'[\[\]*:|]', text):
+            raise ValueError('use plain speech without brackets, stars, colons or bars. Spell out times')
+        phrases.append(text)
+
+    def fits(line):
+        return len(line) <= 85 and len(line.split()) <= 13
+
+    if all(map(fits, phrases)):
+        return phrases
+    words = ' '.join(phrases).split()
+    choices = []
+    for cut in range(2, len(words)-1):
+        left, right = ' '.join(words[:cut]), ' '.join(words[cut:])
+        if fits(left) and fits(right):
+            punctuation = left.rstrip('"”’').endswith(('.', ',', '!', '?', '—'))
+            choices.append((not punctuation, abs(2*cut-len(words)), left, right))
+    if not choices:
+        raise ValueError('shorten both phrases to 4-6 words each')
+    return min(choices)[2:]
 
 
 def prepare(d,n,titles):
+    # Report all text errors together. There is only one correction request.
+    problems=[]
     for field,limit in [('title',80),('teaser',220),('question',140),('logline',420)]:
-        d[field]=line_text(d[field],limit)
-    if not d['question'].endswith('?') or len(d['title'].split())<4 or any(
-        difflib.SequenceMatcher(None,d['title'].lower(),old.lower()).ratio()>.86 for old in titles):
-        raise ValueError('Need a new title and a viewer question')
-    clues = [[card_text(d[k][part],k+'.'+part) for part in ('heading','top','bottom')]
-             for k in ('opening','discovery','outcome')]
-    if len(set(map(tuple,clues)))!=3: raise ValueError('Use three different clues')
+        try:
+            d[field]=line_text(d.get(field),limit)
+        except ValueError:
+            problems.append(f'{field} needs plain text up to {limit} characters')
+    if not problems and (not d['question'].endswith('?') or len(d['title'].split())<4 or any(
+        difflib.SequenceMatcher(None,d['title'].lower(),old.lower()).ratio()>.86 for old in titles)):
+        problems.append('Need a new title and a viewer question')
+    clues=[]
+    for key in ('opening','discovery','outcome'):
+        card=[]
+        values=d.get(key)
+        for part in ('heading','top','bottom'):
+            try:
+                value=values.get(part) if isinstance(values,dict) else None
+                card.append(card_text(value,key+'.'+part))
+            except ValueError as error:
+                problems.append(str(error))
+        clues.append(card)
+    if all(len(c)==3 for c in clues) and len(set(map(tuple,clues)))!=3:
+        problems.append('Use three different clues')
     if d['prop'] not in ITEMS or d['lead'] not in ('man','woman') or len(d['beats'])!=12:
         raise ValueError('Need 12 pairs of phrases and one shared object')
     parts=[]
     for i,b in enumerate(d['beats']):
         if b['mood'] not in MOODS or b['action'] not in ACTIONS or b['focus'] not in ('man','woman'):
             raise ValueError('Unknown performance direction')
-        for j,field in enumerate(('a','b')):
-            phrase=line_text(b[field],85)
-            if len(phrase.split())>13 or re.search(r'[\[\]*:|]',phrase):
-                raise ValueError('Short spoken English only')
+        try:
+            pair=spoken_pair(b)
+        except (ValueError,KeyError) as error:
+            problems.append(f'Beat {i+1} (a and b): {error}')
+            continue
+        for j,phrase in enumerate(pair):
             parts.append(dict(line=phrase,mood=b['mood'],focus=b['focus'],action=b['action'],
                               show='action' if j==0 else 'reaction'))
-    if not 101<=sum(len(p['line'].split()) for p in parts)<=132:
-        raise ValueError('Write 110 spoken words total')
+    count=sum(len(p['line'].split()) for p in parts)
+    if len(parts)==24 and not 101<=count<=132:
+        problems.append(f'Currently {count} words. Write 110 spoken words total')
     if len({p['mood'] for p in parts})<3 or len({p['action'] for p in parts})<3 or len({p['focus'] for p in parts})<2:
-        raise ValueError('Vary the action, emotions and focus')
+        problems.append('Vary the action, emotions and focus')
+    if problems:
+        raise ValueError('\n'.join(problems))
     for i,mode in [(1,'proof1'),(12,'proof2'),(20,'proof3'),(10,'walk'),(23,'finale')]:
         parts[i]['show']=mode
     return assemble(n,d,clues,parts,10)
@@ -102,9 +152,10 @@ def schema():
     def pick(items):return dict(type="string",enum=items)
     text=dict(type='string')
     people=pick(['man','woman'])
-    short=dict(type='string',description="A visible clue of 2 or 3 words. Maximum 20 characters including spaces.")
+    short=dict(type='string',description="A nonempty one-line clue, 16 characters or fewer including spaces.")
     card=obj(heading=short,top=short,bottom=short)
-    pair=obj(a=text,b=text,mood=pick(MOODS),action=pick(ACTIONS),focus=people)
+    speech=dict(type='string',description="4-6 spoken words. No colons, speaker labels, brackets, stars or vertical bars. Spell out times.")
+    pair=obj(a=speech,b=speech,mood=pick(MOODS),action=pick(ACTIONS),focus=people)
     return obj(title=text,logline=text,teaser=text,question=text,lead=people,prop=pick(ITEMS),
                opening=card,discovery=card,outcome=card,beats=dict(type="array",items=pair))
 
@@ -139,5 +190,7 @@ Title 5-12 words, under 80 characters. Teaser only sets up the dilemma. One spec
             # Return the rejected draft for targeted repair, within the existing two calls.
             if isinstance(answer['message'].get('content'),str):
                 payload['messages'].append(dict(role='assistant',content=answer['message']['content']))
-            payload['messages'].append(dict(role='user',content='Return the entire corrected script. Fix: '+str(e)[:135]))
+            payload['messages'].append(dict(role='user',content=(
+                'Return the complete script, preserving valid fields and correcting all of these issues. '
+                'Use 12 pairs with about 9 words per pair, 110 words overall.\n'+str(e)[:2000])))
 
