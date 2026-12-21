@@ -1,7 +1,7 @@
 """Check the published style on both hand-edited and future scripts, offline."""
 from pathlib import Path
 from unittest.mock import patch, Mock
-import tempfile,unittest,subprocess,json,os,copy
+import tempfile,unittest,subprocess,json,os,copy,re
 from xml.etree import ElementTree
 import numpy as np
 from cinema import pipeline,story,audio,check
@@ -56,6 +56,27 @@ class Cinema(unittest.TestCase):
             d["opening"]["bottom"]=bad
             with self.assertRaisesRegex(ValueError,"opening.bottom"):
                 story.prepare(d,17,[])
+
+    def test_schema_budgets_before_generation(self):
+        fields=story.schema()['properties']
+        beats=fields['beats']
+        self.assertEqual((beats['minItems'],beats['maxItems']),(12,12))
+        pair=beats['items']['properties']
+        clue=fields['discovery']['properties']['bottom']['pattern']
+        self.assertRegex('PAID 8:30',clue)
+        for bad in ('', ' ', '<tag>', 'a'*17):
+            self.assertNotRegex(bad,clue)
+        for key,counts in [('a',[4,5]),('b',[5,6])]:
+            rule=pair[key]['pattern']
+            self.assertEqual([n for n in range(15) if re.fullmatch(rule,' '.join(['word']*n))],counts)
+            for bad in ('He arrived at 8:30 today.', 'She [gasps] ran down Main.', 'The  key was still here.'):
+                self.assertNotRegex(bad,rule)
+        for a,b in [('She kept the key.', 'He had changed the locks.'),
+                    ('He opened the envelope first.', 'Her letter was still inside it.')]:
+            data=example()
+            for beat in data['beats']:
+                beat.update(a=a,b=b)
+            self.assertEqual(len(story.prepare(data,17,[])['shots']),24)
 
     def test_spoken_pause_keeps_words_and_evidence(self):
         data=example()

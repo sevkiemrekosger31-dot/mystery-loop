@@ -152,12 +152,19 @@ def schema():
     def pick(items):return dict(type="string",enum=items)
     text=dict(type='string')
     people=pick(['man','woman'])
-    short=dict(type='string',description="A nonempty one-line clue, 16 characters or fewer including spaces.")
+    short=dict(type='string', pattern=r'^[^\s<>][^<>\n\r\t]{0,15}$',
+               description="A nonempty one-line clue, 16 characters or fewer including spaces.")
     card=obj(heading=short,top=short,bottom=short)
-    speech=dict(type='string',description="4-6 spoken words. No colons, speaker labels, brackets, stars or vertical bars. Spell out times.")
-    pair=obj(a=speech,b=speech,mood=pick(MOODS),action=pick(ACTIONS),focus=people)
+    def speech(low, high):
+        # Enforce the running time budget before spending the one repair attempt.
+        # 12 beats x (4-5 + 5-6 words) gives 108-132 words with 24 camera cues.
+        word=r'[^\s<>*:\[\]|]+'
+        return dict(type='string', pattern=rf'^{word}( {word}){{{low-1},{high-1}}}$',
+                    description=f'{low}-{high} spoken words. Use plain narration and spell out times.')
+    pair=obj(a=speech(4,5),b=speech(5,6),mood=pick(MOODS),action=pick(ACTIONS),focus=people)
     return obj(title=text,logline=text,teaser=text,question=text,lead=people,prop=pick(ITEMS),
-               opening=card,discovery=card,outcome=card,beats=dict(type="array",items=pair))
+               opening=card,discovery=card,outcome=card,
+               beats=dict(type="array",minItems=12,maxItems=12,items=pair))
 
 def write(state):
     n=state['next']
@@ -170,7 +177,7 @@ def write(state):
     prompt=f"""Create one original Mystery Loop {queue.topic(n)} short, a believable present-day American story for adults.
 {brief}
 One warm male storyteller in conversational US English, past tense, close third person. Tell this as a little mystery, never a lecture. The two adults on screen are {woman} (woman) and {man} (man), {bond} or another adult relationship that fits the genre. Focus means the person the camera follows. No other visible people or voices. Use names early. No real people, brands, children, violence, professional advice or fantasy.
-Write EXACTLY 12 beats, EACH in two consecutive spoken phrases a and b. About nine words per pair, 108 to 118 words overall. Vary the rhythm, use short complete sentences or natural pauses. Spell numbers aloud. No stage directions or speaker labels. No markdown. Hook in five words, personal stakes and contradiction by beat 2. In beats 1-5 at the {room}, show one recurring handheld prop. Make a fair misleading assumption. Move for a reason in beat 6 to the {other}. Show an overlooked detail in beat 7. Let viewers solve it a moment early. Show a decision, the tangible result in beat 11, and one short final line that calls back to the first image. No cliffhanger or CTA.
+Write EXACTLY 12 beats, EACH in two consecutive spoken phrases a (4-5 words) and b (5-6 words). Aim for 108 to 118 words overall. Vary the rhythm. Let sentences flow from a to b with the break at a natural pause. Spell numbers aloud. No colons, stage directions, speaker labels or markdown. Hook in five words, personal stakes and contradiction by beat 2. In beats 1-5 at the {room}, show one recurring handheld prop. Make a fair misleading assumption. Move for a reason in beat 6 to the {other}. Show an overlooked detail in beat 7. Let viewers solve it a moment early. Show a decision, the tangible result in beat 11, and one short final line that calls back to the first image. No cliffhanger or CTA.
 Make the first image a specific action with the prop. Each pair is a visual setup and reaction. On a handoff keep the giver as focus until the other person takes it. Use walk only for actual travel. Reserve reveal or open for an important discovery. In beat 12 focus on the lead and show the changed meaning of the same prop.
 Show the prop differently each time with one of the allowed actions. Vary focus across both people, at least 4 different emotions and 4 actions with the prop. Pick a visually suitable prop. Three legible inserts zoom into phone screens, photographed notes or documents in beats 1, 7, 11. Each needs three real short strings (16 characters or less), using names, digits, dates or quotes. Don't reveal future evidence early. Keep all three consistent with the spoken story. End in an earned emotional reaction.
 Title 5-12 words, under 80 characters. Teaser only sets up the dilemma. One specific viewer question ending with ?. Logline includes resolution. Avoid these: {json.dumps([a+' '+b['logline'][:85] for a,b in zip(titles,seen)])[:1520]}"""
