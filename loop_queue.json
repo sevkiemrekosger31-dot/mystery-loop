@@ -108,7 +108,11 @@
       "video_id": "XgGU8vGq8sU"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 15,
+    "slot": "manual-50768008314",
+    "run": "50768008314"
+  },
   "restocking": true,
   "archived": [
     {
