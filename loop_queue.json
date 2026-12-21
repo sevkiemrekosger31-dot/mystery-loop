@@ -2,22 +2,6 @@
   "next": 17,
   "ready": [
     {
-      "n": 15,
-      "topic": "Secret lives",
-      "metadata": {
-        "title": "Why Was My Lost Suitcase on a Train Poster?",
-        "description": "Ivy spots a drawing of her old suitcase on the train. Even the broken wheel is right.\n\nWhat would you want back from a bag you lost years ago?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #SecretLives #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "A volunteer who draws lost luggage reunites an old classmate with the only recording of her mother's laugh.",
-      "sha256": "46352b7a638f22763944a4be8ea8e5f3334bd6045f88d0f77c64b376b3de1cdf",
-      "format": "illustrated-1",
-      "voice": "kokoro-local",
-      "artifact": 17394552705,
-      "run": 50696240566,
-      "created": "2026-12-20T23:45:52.723630+00:00"
-    },
-    {
       "n": 16,
       "topic": "Revenge and justice",
       "metadata": {
@@ -106,13 +90,17 @@
       "title": "My Boss Docked My Pay for a Shift I Never Missed",
       "logline": "A laundry worker docked for a supposed absence finds the owner's own time-stamped ad showing her at work and gets her missing wages.",
       "video_id": "XgGU8vGq8sU"
+    },
+    {
+      "n": 15,
+      "slot": "manual-50768008314",
+      "topic": "Secret lives",
+      "title": "Why Was My Lost Suitcase on a Train Poster?",
+      "logline": "A volunteer who draws lost luggage reunites an old classmate with the only recording of her mother's laugh.",
+      "video_id": "7_jQiMJFI-E"
     }
   ],
-  "pending": {
-    "n": 15,
-    "slot": "manual-50768008314",
-    "run": "50768008314"
-  },
+  "pending": null,
   "restocking": true,
   "archived": [
     {
