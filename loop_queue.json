@@ -116,7 +116,11 @@
       "video_id": "9ua9ciSb_W8"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 18,
+    "slot": "2026-12-22-12",
+    "run": "51161908201"
+  },
   "restocking": true,
   "archived": [
     {
