@@ -1,23 +1,6 @@
 {
   "next": 18,
-  "ready": [
-    {
-      "n": 17,
-      "topic": "Betrayal and infidelity",
-      "metadata": {
-        "title": "The Bookshop Note in the Alley",
-        "description": "Zoe thought Max was lying about one phone in the alley.\n\nWhy did Max keep passing her the same phone??\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Betrayal #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "When Zoe keeps finding the same phone in Max’s hand, he seems to be hiding a betrayal, but the final note in the bookshop shows he was protecting her instead.",
-      "sha256": "9d8c90d6385256abcad512ad84494d496081489aa513eb82b9cef1ba194c2851",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "artifact": 17460529282,
-      "run": 50784329983,
-      "created": "2026-12-21T17:09:26.773063+00:00"
-    }
-  ],
+  "ready": [],
   "published": [
     {
       "n": 1,
@@ -106,13 +89,17 @@
       "title": "They Put My Boss's Name on My Rescue Photo",
       "logline": "Rosa proves her boss entered her work by showing the uncropped reflection of him posing in the rescue boat and her original file.",
       "video_id": "nxBwKhOr8j8"
+    },
+    {
+      "n": 17,
+      "slot": "2026-12-21-19",
+      "topic": "Betrayal and infidelity",
+      "title": "The Bookshop Note in the Alley",
+      "logline": "When Zoe keeps finding the same phone in Max’s hand, he seems to be hiding a betrayal, but the final note in the bookshop shows he was protecting her instead.",
+      "video_id": "9ua9ciSb_W8"
     }
   ],
-  "pending": {
-    "n": 17,
-    "slot": "2026-12-21-19",
-    "run": "50956617400"
-  },
+  "pending": null,
   "restocking": true,
   "archived": [
     {
