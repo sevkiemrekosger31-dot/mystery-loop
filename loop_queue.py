@@ -11,7 +11,8 @@ from zoneinfo import ZoneInfo
 
 STATE = Path("loop_queue.json")
 NY = ZoneInfo("America/New_York")
-LOW, TARGET = 3, 5
+TARGET = 5
+MONTHLY_ATTEMPTS = 80
 ORDER = "JBFSEPBFJSFPEJSJBFPB"
 TOPICS = dict(P="Everyday psychology", J="Revenge and justice", B="Betrayal and infidelity",
               F="Family secrets", S="Secret lives", E="Emotional reversal")
@@ -153,8 +154,10 @@ def main(action):
         raise ValueError(action)
 
 def deficit(state):
-    n=len(state["ready"])
-    return int(n < TARGET and (n<=LOW or state.get("restocking",False)))
+    if state.get("pending"):
+        return 0
+    used = state.get("stick_attempts", {}).get(utc().strftime("%Y-%m"), 0)
+    return max(0, min(2, TARGET - len(state["ready"]), MONTHLY_ATTEMPTS - used))
 
 if __name__ == "__main__":
     main(sys.argv[1])

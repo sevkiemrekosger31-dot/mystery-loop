@@ -39,12 +39,12 @@ def reserve(state):
     # Under the workflow concurrency lock. Push BEFORE incurring any charges.
     month=q.utc().strftime('%Y-%m')
     ledger=state.setdefault('stick_attempts',{})
-    if ledger.get(month,0)>=80:
+    if ledger.get(month,0)>=q.MONTHLY_ATTEMPTS:
         raise RuntimeError('Monthly studio allocation exhausted. No API call made.')
     ledger[month]=ledger.get(month,0)+1
     q.save(state)
     subprocess.run(['bash','loop_save.sh','reserve studio attempt'],check=True)
-    q.note(f"Studio {month}: {ledger[month]}/80 attempts including failures")
+    q.note(f"Studio {month}: {ledger[month]}/{q.MONTHLY_ATTEMPTS} attempts including failures")
 
 PSYCHOLOGY = (
     "A man gets home after a long shift. His partner thinks he wants to be alone. He misses their evenings and has only ten minutes before bed.",
