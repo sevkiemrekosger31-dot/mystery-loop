@@ -1,10 +1,9 @@
 """Use the existing genre wheel, characters and rotating pairs of locations."""
 import difflib
 import json
-import os
 import re
 from pathlib import Path
-import requests
+from loop_media import call
 import loop_queue as queue
 from cases import CASES
 from stick_studio import casting, locations, story_brief
@@ -185,9 +184,10 @@ Title 5-12 words, under 80 characters. Teaser only sets up the dilemma. One spec
                  response_format=dict(type="json_schema",json_schema=dict(name="narrated",strict=True,schema=schema())),
                  messages=[dict(role='user',content=prompt)])
     # Same single text request and cap as the prior writer. Only repair invalid scripts.
+    # A transport retry and a script repair share the original two-call budget.
+    remaining = iter((20, 0))
     for attempt in range(2):
-        r=requests.post("https://api.openai.com/v1/chat/completions",json=payload,
-            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]},timeout=(15,100))
+        r=call("chat/completions", json=payload, delays=remaining, timeout=(15,100))
         r.raise_for_status()
         answer=r.json()['choices'][0]
         if answer['message'].get('refusal'):raise ValueError("Script request declined")

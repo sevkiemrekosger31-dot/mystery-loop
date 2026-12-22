@@ -17,11 +17,11 @@ OUT = Path("render")
 RATE = 24000
 FPS = 25
 
-def call(route,**kwargs):
+def call(route, *, delays=(20,45,80,125,0), timeout=(15,240), **kwargs):
     # Throttle sequentially on rate limits. Stop immediately on a billing error.
-    for attempt, delay in enumerate((20,45,80,125,0)):
+    for attempt, delay in enumerate(delays):
         res=requests.post("https://api.openai.com/v1/"+route,
-            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]},timeout=(15,240),**kwargs)
+            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]},timeout=timeout,**kwargs)
         if res.ok or res.status_code not in (429,500,502,503,504):
             return res
         try:
@@ -39,6 +39,7 @@ def call(route,**kwargs):
         seconds=max(delay,min(300,int(retry))) if retry.isdigit() else delay
         print(f"Cooling down for {seconds}s before retry {attempt+1}",flush=True)
         time.sleep(seconds)
+    raise RuntimeError("Request budget exhausted")
 
 def photo(story,shot,ref):
     prompt=("Photoreal vertical 9:16 American independent film still, natural skin, motivated light, subtle grain. "

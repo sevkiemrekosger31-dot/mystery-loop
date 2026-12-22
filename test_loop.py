@@ -38,8 +38,24 @@ class LoopTest(unittest.TestCase):
             self.assertFalse(q.due(t+q.timedelta(days=1),t,"schedule","",cron,set()))
 
     def test_restock(self):
-        self.assertEqual([q.deficit({"ready":[None]*n}) for n in range(6)],[1,1,1,1,0,0])
+        self.assertEqual([q.deficit({"ready":[None]*n}) for n in range(6)],[2,2,2,2,1,0])
         self.assertEqual(q.deficit({"ready":[None]*4,"restocking":True}),1)
+
+    def test_limits_during_refill(self):
+        month = q.utc().strftime("%Y-%m")
+        self.assertEqual(q.MONTHLY_ATTEMPTS, 80)
+        for used in (0, 78, 79, 80, 81):
+            for n in range(6):
+                state = dict(ready=[None] * n, stick_attempts={month: used})
+                self.assertEqual(q.deficit(state), max(0, min(2, 5-n, 80-used)))
+                self.assertEqual(q.deficit(dict(state, pending={"n": 1})), 0)
+
+    def test_buffer_reaches_five_without_extra_publications(self):
+        n = 1
+        for expected in (2, 3, 4, 5, 5):
+            n -= 1
+            n += q.deficit(dict(ready=[None]*n))
+            self.assertEqual(n, expected)
 
     def test_fifo_and_crash(self):
         cwd=os.getcwd()
@@ -69,7 +85,7 @@ class LoopTest(unittest.TestCase):
                     Path("youtube_upload_result.json").write_text(json.dumps(receipt))
                     q.main("confirm")
                     with self.assertRaises(RuntimeError):q.main("reserve")
-                self.assertEqual(q.deficit(q.load()),1)
+                self.assertEqual(q.deficit(q.load()),2)
                 self.assertEqual([x["n"] for x in q.load()["ready"]],[3,4,5])
                 Path("delivery/short.mp4").write_bytes(b"corrupt")
                 os.environ["SLOT"]="another"

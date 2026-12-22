@@ -118,6 +118,27 @@ class Cinema(unittest.TestCase):
             story.write(state)
         self.assertEqual(post.call_count,2)
 
+    @patch('loop_media.time.sleep')
+    @patch('requests.post')
+    def test_transient_http_and_script_repair_share_two_calls(self, post, sleep):
+        busy = Mock(ok=False, status_code=503, headers={})
+        busy.json.return_value = {}
+        def response(data):
+            r = Mock(ok=True)
+            r.json.return_value = {'choices':[{'message':{'content':json.dumps(data)}}]}
+            return r
+        state = dict(next=17, published=[], ready=[])
+        with patch.dict(os.environ, OPENAI_API_KEY=''):
+            post.side_effect = [busy, response(example())]
+            self.assertEqual(story.write(state)['n'], 17)
+            self.assertEqual(post.call_count, 2)
+            sleep.assert_called_once()
+            post.reset_mock()
+            post.side_effect = [busy, response({})]
+            with self.assertRaisesRegex(RuntimeError, 'budget'):
+                story.write(state)
+            self.assertEqual(post.call_count, 2)
+
     def test_wrapped_card_matches_renderer(self):
         # One non-BMP character counts as two JS code units but one Python character.
         script=Path('cinema/props.js').read_text()
