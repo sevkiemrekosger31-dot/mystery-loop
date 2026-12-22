@@ -111,7 +111,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python -m py_compile loop_queue.py loop_film.py loop_director.py loop_media.py loop_resume.py upload_youtube.py cinema/*.py test_cinema.py
-          python test_loop.py
+          python -m unittest test_loop test_upload
           python - <<'PY'
           import os
           import loop_queue as queue
@@ -214,6 +214,7 @@ jobs:
       - name: Publish to MysteryLoop and verify public status
         if: steps.gate.outputs.slot != ''
         env:
+          YOUTUBE_PRIVACY: public
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}

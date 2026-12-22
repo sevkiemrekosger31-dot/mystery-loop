@@ -4,11 +4,7 @@ import sys
 import json
 from pathlib import Path
 
-from google.oauth2.credentials import Credentials
-from google.auth.transport.requests import Request
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaFileUpload
-from googleapiclient.errors import HttpError
+import time
 
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
@@ -16,7 +12,45 @@ SCOPES = [
 ]
 
 
+def upload_privacy():
+    requested = os.getenv("YOUTUBE_PRIVACY", "private").strip().lower()
+    if requested not in ("public", "private"):
+        raise ValueError("Unsupported visibility")
+    return requested
+
+
+def verify_receipt(video_id, channel, requested, read_status):
+    """Persist the ID immediately. Poll only the read endpoint, never insert again."""
+    receipt = dict(video_id=video_id, video_url=f"https://youtu.be/{video_id}",
+                   channel_id=channel, requested_privacy=requested, privacy="unknown")
+    path = Path("youtube_upload_result.json")
+
+    def save():
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        tmp.replace(path)
+
+    save()
+    for delay in (0, 2, 5, 10):
+        if delay:
+            time.sleep(delay)
+        status = read_status(video_id)
+        if status:
+            receipt["privacy"] = status
+            save()
+            if status == requested:
+                return
+    raise RuntimeError("Video exists but its visibility was not confirmed. "
+                       "Review the receipt in YouTube Studio. Do not upload again.")
+
+
 def main():
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import Request
+    from googleapiclient.discovery import build
+    from googleapiclient.http import MediaFileUpload
+    from googleapiclient.errors import HttpError
+
     preflight = sys.argv[1:] == ["--check-channel"]
     if not preflight and len(sys.argv) < 3:
         raise SystemExit(
@@ -135,6 +169,7 @@ def main():
     if not isinstance(description, str):
         raise ValueError("Video description must be a string.")
 
+    privacy = upload_privacy()
     body = {
         "snippet": {
             "title": title,
@@ -142,7 +177,7 @@ def main():
             "categoryId": "24",
         },
         "status": {
-            "privacyStatus": "public",
+            "privacyStatus": privacy,
             "selfDeclaredMadeForKids": False,
         },
     }
@@ -152,7 +187,7 @@ def main():
         body["snippet"]["defaultLanguage"] = "en"
         body["snippet"]["defaultAudioLanguage"] = "en"
 
-    print("Uploading PUBLIC video:", video_path, flush=True)
+    print("Uploading video:", video_path, privacy, flush=True)
 
     media = MediaFileUpload(
         str(video_path),
@@ -170,7 +205,7 @@ def main():
     response = None
 
     while response is None:
-        status, response = request.next_chunk()
+        status, response = request.next_chunk(num_retries=3)
 
         if status:
             print(
@@ -180,61 +215,19 @@ def main():
 
     video_id = response["id"]
 
-    print("UPLOAD SUCCESS!", flush=True)
-    print("Video ID:", video_id, flush=True)
-    print("YouTube URL:", f"https://youtu.be/{video_id}", flush=True)
+    def read_status(identifier):
+        try:
+            result = youtube.videos().list(part="status", id=identifier).execute()
+            items = result.get("items", [])
+            return items[0].get("status", {}).get("privacyStatus") if items else None
+        except HttpError as exc:
+            if exc.resp.status not in (404, 429, 500, 502, 503, 504):
+                raise RuntimeError(f"Visibility check failed (HTTP {exc.resp.status})") from None
+        except OSError:
+            return None
 
-    # Check the actual privacy status returned by YouTube.
-    actual_privacy = "unknown"
-
-    try:
-        check = youtube.videos().list(
-            part="status",
-            id=video_id,
-        ).execute()
-
-        items = check.get("items", [])
-
-        if items:
-            actual_privacy = items[0].get(
-                "status", {}
-            ).get("privacyStatus", "unknown")
-
-    except HttpError as exc:
-        print(
-            "Privacy verification unavailable:",
-            str(exc),
-            flush=True,
-        )
-
-    print("Requested privacy: PUBLIC", flush=True)
-    print("Actual privacy:", actual_privacy, flush=True)
-
-    output = {
-        "video_id": video_id,
-        "video_url": f"https://youtu.be/{video_id}",
-        "channel_id": actual_channel,
-        "requested_privacy": "public",
-        "privacy": actual_privacy,
-    }
-
-    Path("youtube_upload_result.json").write_text(
-        json.dumps(
-            output,
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
-
-    if actual_privacy != "public":
-        raise RuntimeError(
-            "Video uploaded but PUBLIC status was not confirmed. "
-            f"Actual privacy: {actual_privacy}. "
-            "Check YouTube Studio and API project restrictions."
-        )
-
-    print("SUCCESS: VIDEO IS PUBLIC!", flush=True)
+    verify_receipt(video_id, actual_channel, privacy, read_status)
+    print("Confirmed video visibility:", privacy, flush=True)
 
 
 if __name__ == "__main__":
