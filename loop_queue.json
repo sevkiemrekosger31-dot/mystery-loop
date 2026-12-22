@@ -1,6 +1,23 @@
 {
-  "next": 19,
-  "ready": [],
+  "next": 20,
+  "ready": [
+    {
+      "n": 19,
+      "topic": "Everyday psychology",
+      "metadata": {
+        "title": "The Note She Kept Folding",
+        "description": "She kept folding the same note. Why did Noah think it meant something else?\n\nWhat was June really asking him to notice?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Psychology #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "June kept folding one little note for every family plan, and Noah misread it until she admitted she wanted him to notice, not just approve.",
+      "sha256": "6c77fa6477be03a4817de81f331abc8607bee9c9d84907a9d2ce99562bf4c609",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 17589239451,
+      "run": 51161908201,
+      "created": "2026-12-22T20:31:34.558925+00:00"
+    }
+  ],
   "published": [
     {
       "n": 1,
