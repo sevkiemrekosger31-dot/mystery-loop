@@ -40,7 +40,7 @@ function item(what,x,y,z=1,rot=0,open=false){
  case 'shirt':shirt(!open);break;
  case 'book':r(-44,-59,88,118,4,'@navy',ink,4);r(-39,-55,79,107,2,iv);r(-44,-47,88,106,3,sea,ink,4);line(-31,-45,-31,56,ink,3);gem(4,4,1.8,gold);break;
  case 'photo':r(-65,-59,130,119,2,white,ink,3);if(n===16){G(0,-8,.76);boat(open);end()}else{r(-56,-50,112,83,1,'#92d7e1');o(31,-30,13,13,'#fff4bf');for(let j of [-1,1]){G(j*24,-7,.31);r(-43,33,86,94,8,j===1?sea:red);face(j===1?'woman':'man','smile',-j,0,0,0,false,-j);end()}}break;
- case 'ticket':r(-71,-31,142,62,6,'@brass',ink,3);line(24,-30,24,30,ink,2);label('ADMIT 1',-21,6,17,ink,80);for(let i=0;i<5;i++)line(35+i*6,-18,35+i*6,16,ink,i%2?4:2);break;
+ case 'ticket':r(-71,-31,142,62,6,'@brass',ink,3);line(24,-30,24,30,ink,2);if(n<17)label('ADMIT 1',-21,6,17,ink,80);else for(let j=0;j<3;j++)r(-58,-16+12*j,66-j*8,6,2,ink);for(let i=0;i<5;i++)line(35+i*6,-18,35+i*6,16,ink,i%2?4:2);break;
  default:r(-59,-42,118,84,3,'@scroll',ink,4);p(open?'M-59 -42L0 -88L59 -42Z':'M-59 -42L0 2L59 -42Z','@blouse',ink,3);o(0,3,10,10,'#b7293e',ink,2)
  }
  end()
@@ -82,3 +82,35 @@ function notice(clue,x,y,z,success=false){
  end()
 }
 
+
+// Anchor each insert to the object in the previous angle. The three written
+// lines are the story's own clues. Never print a generic or invented verdict.
+function evidence(clue,prop,index){
+ const tone=['#9c2539','#18567a','#096e60'][index];
+ const settle=E(.02,.22,u),zoom=1.27+.05*settle;
+ G(239,344+6*(1-settle),zoom,(-3+index*2)*(1-settle));
+ if(prop==='phone'){
+   phone(0,0,.99);end()
+ }else{
+   r(-127,-152,254,309,9,'#30172e52');
+   r(-132,-160,264,310,8,'@scroll',ink,3);
+   r(-126,-154,252,298,6,'#fffaf0',ink,1.3)
+ }
+ const w=prop==='phone'?94:114;
+ r(-w,-120,2*w,51,7,tone);
+ cardLine(clue[0],-86,24,white);
+ cardLine(clue[1],-13,24,ink);
+ line(-w,6,w,6,'#c8bfae',1.5);
+ const mark=E(.21,.68,u);
+ if(mark>.01){
+   G(-w,17,mark,0,1);
+   p('M0 0L'+(2*w)+' -2L'+(2*w-3)+' 48L2 49Z',index===2?'#b4ead6':'#ffe399','');end()
+ }
+ cardLine(clue[2],51,30,tone);
+ if(prop!=='phone'){
+   item(prop,0,108,.44+.035*settle,4-8*settle,index===1)
+ }else{
+   for(let j=0;j<3;j++)r(-70,95+j*15,140-j*15,5,3,'#d4cbb7')
+ }
+ end()
+}

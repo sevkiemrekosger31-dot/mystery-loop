@@ -58,7 +58,9 @@ function direct(s){
  };
  if(mode.startsWith('proof')){detail();let i=+mode.at(-1)-1;
 
-   notice(story.clues[i],254,356,1.19+.16*a,i===2);return}
+   if(n>=17)evidence(story.clues[i],prop,i);
+   else notice(story.clues[i],254,356,1.19+.16*a,i===2);
+   return}
  switch(mode){
  case 'hero':close('woman',m,'read',n===14?'phone':n===15?'':'photo');if(k===0&&n===14){G(312,165-12*a,.84+.16*a,-5);r(-111,-44,222,83,20,'#b9243a',ink,4);label('−$120',0,18,56,white,205);end()}break;
  case 'poster':detail();poster(268,359,1.15+.24*a,-5+5*v);break;
@@ -103,7 +105,9 @@ function performance(s){
  const x=side=>264-side*118+(walk?travel-77:0);
  const y=side=>side===1?332:325;
  let pose=isRosa?(mode==='mate'?'react':mode==='portrait'?'point':mode==='finale'?'reveal':'read'):turn&&!isPair?'react':move;
- const carries=(!turn||insert||isPair)&&!['portrait','mate'].includes(mode)&&!['point','walk'].includes(pose);
+ const received=turn&&move==='hand';
+ if(received)pose='inspect';
+ const carries=(!turn||insert||isPair||received)&&!['portrait','mate'].includes(mode)&&!['point','walk'].includes(pose);
  const prop=carries?story.prop:'';
  const shocking=['shock','fear','mad'].includes(m);
  const pivot=x(lead)+lead*(prop?25:0);
@@ -137,6 +141,7 @@ function performance(s){
    if(move==='reveal')spark(h.x+98,h.y-107,1.6*sin(PI*f),31+50*f);
    return cam
  }
+ const palms={};
  for(const side of (isPair?[-lead,lead]:[lead])){
    const on=side===lead, role=side===1?'woman':'man';
    let act=walk?'walk':on?pose:'react';
@@ -151,14 +156,15 @@ function performance(s){
    }
    const held=on&&!transfer&&mode!=='walk'?prop:'';
    if(transfer&&!on)act='hand';
-   actor(role,pos.x,pos.y,sc,walk?1:side,emotion,act,held,
+   palms[side]=actor(role,pos.x,pos.y,sc,walk?1:side,emotion,act,held,
      isRosa&&k===17?talk:0,travel/(side>0?1.29:1.33));
  }
  if(transfer){
-    const hand=cam.project(264-19*lead*(1-2*E(.25,.88,u)),413+63*(1-E(.04,.62,u)));
-    item(prop,hand.x,hand.y,hand.z*.73,who*(8-14*v))
+    // Both actors reach the meeting point before ownership changes.
+    const hand=between(palms[lead],palms[-lead],E(.52,.77,u));
+    item(prop,hand.x,hand.y-9*hand.z,hand.z*(prop==='suitcase'?.53:.45),who*(8-14*v))
  }
- if(!isPair&&turn&&['react','point','hide','hand','walk'].includes(move)){
+ if(!isPair&&turn&&!received&&['react','point','hide','walk'].includes(move)){
     let listening=lead===1?'man':'woman';
     shoulder(listening,lead,haircolor(listening),costume(listening),.77+.23*v,-lead*14*f)
  }
@@ -253,7 +259,8 @@ function frame(num,id=num){
  if(n<16&&[8,10,12,19].includes(k)&&d<.12){G(0,0,1,0,1,.34*(1-cl((d+.02)/.14)));r(0,0,540,960,0,'#fff9cf');end()}
  const [start,words,size]=s.caps.findLast(c=>c[0]<=d+.02)||s.caps[0];
  if(d<s.length+.28){
-  let sc=1-.084*(1-pop((d-start+.02)*5.1));G(255,694,sc);
+  // Keep the caption to the left of the action rail, above the Shorts title.
+  let sc=.935+.025*E(0,.1,d-start+.02);G(237,677,sc);
   txt(words,0,4,size,'#1b0f17','#1b0f17',9,font,900);txt(words,0,0,size,'#110c10','#110c10',8,font,900);
   txt(words,0,0,size,'#ffffff','',0,font,900);end()
  }

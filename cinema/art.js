@@ -155,4 +155,8 @@ function actor(role,x,y,sc,side,m,move='',prop='',f=0,travel=0){
  if(hold){let [ax,ay]=hands[hi];item(prop,ax,ay-9,prop==='suitcase'?.53:.45,side*6+2*sin(t*4),move==='open'&&u>.45);o(ax-side*11,ay,5,5,'@skin',ink,2)}
  if(move==='point'){let [xx,yy]=hands[hi];line(xx,yy,xx+side*9,yy-5,ink,5)}
  end();end();end()
+ // Project the leading palm through the very same torso pivot used above.
+ const [hx,hy]=hands[hi],theta=lean*PI/180;
+ return {x:x+sc*(hx*cos(theta)-(hy-143)*sin(theta)),
+         y:y+sc*(143+bounce+hx*sin(theta)+(hy-143)*cos(theta)),z:sc}
 }

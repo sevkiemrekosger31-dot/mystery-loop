@@ -2,6 +2,7 @@
 import wave, re, math, subprocess
 import numpy as np
 from scipy.signal import butter, sosfilt
+from scipy.ndimage import maximum_filter1d, gaussian_filter1d
 from PIL import ImageFont
 R=24000
 MIX=dict(am_michael=.44,am_fenrir=.39,am_puck=.17)
@@ -19,13 +20,53 @@ def record(story):
         inputs['speed']=np.asarray([speed],dtype=np.float32)
         return original(outputs,{k:np.asarray(v,dtype=types[k]) for k,v in inputs.items()},*args,**kwargs)
     session.run=run
-    result=[]
-    for i,s in enumerate(story['shots']):
-        speed=float(s['speed'])
-        samples,sr=model.create(s['line'],voice=style,speed=speed,lang='en-us')
+    def say(line,rate):
+        nonlocal speed
+        speed=float(rate)
+        samples,sr=model.create(line,voice=style,speed=speed,lang='en-us')
         if sr!=R: raise ValueError('Unexpected Kokoro sample rate')
-        result.append(samples)
+        return samples
+    speed=1.
+    return perform(story,say)
+
+
+def perform(story,say):
+    """One continuous take for two camera angles within the same sentence."""
+    result=[]
+    shots=story['shots']
+    for i in range(0,len(shots),2):
+        a,b=shots[i:i+2]
+        # A sentence ending or a storyboarded pause deserves a separate performance.
+        if story['n']>=17 and a['pause']<=.12 and not re.search(r'[.?!…]["”’]*$',a['line'].strip()):
+            clip=say(a['line'].strip()+' '+b['line'].strip(),(a['speed']+b['speed'])/2)
+            if 1.1*R<len(clip)<6.8*R and np.isfinite(clip).all() and np.max(abs(clip))>.004:
+                result.extend((clip,None))
+                continue
+        result.extend(say(s['line'],s['speed']) for s in (a,b))
     return result
+
+
+def camera_cut(a,first,second):
+    # The samples remain continuous. Only the visual edit moves near a breath.
+    def weight(line):
+        return sum(1.8+len(re.findall('[aeiouy]+',w.lower()))*2+len(w)*.43 for w in line.split())
+    fraction=np.clip(weight(first)/(weight(first)+weight(second)),.32,.63)
+    peak=np.sqrt(np.mean(a[:len(a)//240*240].reshape(-1,240)**2,axis=1))
+    target=round(fraction*len(peak))
+    radius=min(23,max(4,len(peak)//12))
+    idx=np.arange(max(28,target-radius),min(len(peak)-28,target+radius+1))
+    if not len(idx):return len(a)//2
+    score=gaussian_filter1d(peak,1.35)[idx]+.052*((idx-target)/radius)**2
+    return int(idx[np.argmin(score)])*240
+
+
+def music_level(voice):
+    """Leave space under speech. Ease back over short breaths, without pumping."""
+    frames=voice.reshape(-1,800)
+    activity=np.clip(np.sqrt((frames**2).mean(axis=1))/.048,0,1)
+    envelope=gaussian_filter1d(maximum_filter1d(activity,7),1.8)
+    return np.interp(np.arange(len(voice))/800,np.arange(len(envelope)),1-.39*envelope)
+
 
 def clean(a):
     a=sosfilt(butter(2,76,fs=R,btype='highpass',output='sos'),a)
@@ -68,17 +109,28 @@ def tempo(a,speed):
 def mix(story,raw,path):
     if len(raw)!=24:raise ValueError('24 narration beats required')
     lines=story['shots']
-    parts=[clean(a) for a in raw]
-    pauses=[round(s['pause']*R) for s in lines]
-    spoken=sum(map(len,parts))
+    # A None is the second angle of a single Kokoro take. Normalize and
+    # time-stretch that take exactly once to preserve the middle consonants.
+    groups=[(i,clean(a)) for i,a in enumerate(raw) if a is not None]
+    if any(a is None and i%2==0 for i,a in enumerate(raw)):
+        raise ValueError('Missing first shot of a beat')
+    pauses=[0 if i+1<len(raw) and raw[i+1] is None else round(s['pause']*R)
+            for i,s in enumerate(lines)]
+    spoken=sum(len(a) for _,a in groups)
     normal=(spoken+sum(pauses))/R
-    # Keep the narrator's pitch and reading tempo natural.
     if normal<39.2:
-        add=min(round((39.4-normal)*R/24),round(.12*R))
-        pauses=[w+add for w in pauses]
+        add=min(round((39.4-normal)*R/len(groups)),round(.16*R))
+        pauses=[w+add if w else 0 for w in pauses]
     ratio=np.clip(spoken/(np.clip((spoken+sum(pauses))/R,39,56)*R-sum(pauses)),.938,1.087)
-    if abs(ratio-1)>.001:
-        parts=[tempo(a,ratio) for a in parts]
+    parts=[]
+    for i,a in groups:
+        if abs(ratio-1)>.001:
+            a=tempo(a,ratio)
+        if i+1<len(raw) and raw[i+1] is None:
+            cut=camera_cut(a,lines[i]['line'],lines[i+1]['line'])
+            parts.extend((a[:cut],a[cut:]))
+        else:
+            parts.append(a)
     count=550
     for s,a,pause in zip(lines,parts,pauses):
         s.update(start=count/R,length=len(a)/R,caps=caption(s['line'],a))
@@ -105,16 +157,9 @@ def mix(story,raw,path):
     voice=np.zeros(N);bed=voice.copy();foley=voice.copy()
     for i,(tm,d,line) in enumerate(zip(S,D,lines)):
      a=parts[i]
-     x=clock(d+.05)[:len(a)]
-     emphasis={0:.47,1:.82,3:.83,4:.70,5:.77,6:.9,7:.44,8:.83,9:.49,10:.3,11:.73,12:.42,13:.66,14:.57,15:.36,16:.51,17:.66,18:.79,19:.6,20:.51,21:.42,23:.85}.get(i,.58)
-     accent=np.exp(-((x/d-emphasis)/.14)**2)
-     # Local phrasing and slight changes in inflection; keep the original cue lengths.
-     stretch=np.cumsum(1+.021*np.sin(2*np.pi*x/d)+.043*accent)
-     stretch=(stretch-1)*(len(a)-1)/(stretch[-1]-1)
-     a=np.interp(stretch,np.arange(len(a)),a)
-     a=a*(.95+.15*accent)
-     a=a+filt(a,4200,'highpass')*.25
-     put(voice,tm,a,.93 if i not in (7,8,17) else .84)
+     # Preserve the narrator's natural pitch and timbre across camera cuts.
+     start=round(tm*R)
+     voice[start:start+len(a)]=a*.93
     levels=[round(min(1,np.sqrt((v**2).mean())*6.15),2) for v in np.split(voice,N//800)]
     def pluck(t,m,amp,d=.54,soft=False):
      x=clock(d);freq=note(m);y=x*freq+.0019*sin(4.3*x)
@@ -180,7 +225,7 @@ def mix(story,raw,path):
     for x in (bed,foley):
         for dt,gain in ((.054,.18),(.09,.14),(.166,.078),(.228,.055)):
             off=int(dt*R);x[off:]+=x[:-off]*gain
-    fx=(bed+foley)*en(N/R-T,.27)
+    fx=(bed+foley)*music_level(voice)*en(N/R-T,.27)
     audio=np.tanh(1.22*(voice+fx*.96))*.963
     if not np.isfinite(audio).all():raise ValueError("Bad mix")
     with wave.open(str(path),'wb') as w:

@@ -178,6 +178,40 @@ class Cinema(unittest.TestCase):
                     self.assertGreaterEqual(float(z)*480-abs(float(y)),480)
                     self.assertTrue(0<=float(blur)<=1)
                     ElementTree.fromstring(svg)
+    def test_continuous_phrasing_and_ducking(self):
+        data=example()
+        for beat in data['beats']:
+            beat.update(a='Zoe folded the ticket',b='and gave it back to Max.')
+        cut=story.prepare(data,23,[])
+        for shot in cut['shots'][::2]:shot['pause']=.06
+        r=audio.R
+        def fake_say(line,speed):
+            t=np.arange(round(3.6*r))/r
+            return .2*np.sin(2*np.pi*195*t)*((t<1.5)|(t>1.62))
+        say=Mock(side_effect=fake_say)
+        takes=audio.perform(cut,say)
+        self.assertEqual(say.call_count,12)
+        self.assertEqual(say.call_args.args[0],'Zoe folded the ticket and gave it back to Max.')
+        self.assertEqual(sum(a is None for a in takes),12)
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'mix.wav'
+            levels=audio.mix(cut,takes,path)
+            self.assertEqual(len(levels),cut['frames'])
+            self.assertTrue(path.stat().st_size>r*2*38)
+        for first,second in zip(cut['shots'][::2],cut['shots'][1::2]):
+            self.assertAlmostEqual(first['start']+first['length'],second['start'],places=6)
+            self.assertTrue(1.49<=first['length']<=1.64)
+            for shot in (first,second):
+                self.assertEqual(' '.join(c[1] for c in shot['caps']),shot['line'])
+        cut['shots'][0]['line']='Zoe tore the ticket.'
+        self.assertIsNotNone(audio.perform(cut,say)[1])
+        voice=np.r_[np.zeros(r),np.full(r,.1),np.zeros(r)]
+        gain=audio.music_level(voice)
+        self.assertGreater(gain[0],.98)
+        self.assertLess(gain[r+r//2],.65)
+        self.assertGreater(gain[-1],.98)
+        self.assertLess(max(abs(np.diff(gain))),.001)
+
     def test_guard(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)
