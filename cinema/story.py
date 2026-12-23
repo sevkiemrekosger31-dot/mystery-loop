@@ -2,6 +2,7 @@
 import difflib
 import json
 import re
+import unicodedata
 from pathlib import Path
 from loop_media import call
 import loop_queue as queue
@@ -32,13 +33,35 @@ def card_text(value,which):
     # Allow an extra line without truncating dates, amounts or proper names.
     try:
         text=line_text(value,240)
-        text=" ".join(text.split())
+        text=unicodedata.normalize('NFC'," ".join(text.split()))
+        # Retain accented names, curly quotes, prices, codes and punctuation.
+        # Fail visibly on stray letters from another script or a dangling cut.
+        if not any(ch.isalnum() for ch in text) or any(
+            unicodedata.category(ch).startswith('C') or
+            (ch.isalpha() and not unicodedata.name(ch,'').startswith('LATIN '))
+            for ch in text
+        ):
+            raise ValueError()
+        if re.search(r'(?:[,;…-]|\.{2,}|\s(?:the|an|a|and|with|of)|,\s*[a-z])$',text.rstrip('"”')):
+            raise ValueError()
         if len(text)<=22:return text
         breaks=[i for i,ch in enumerate(text) if ch==" " and max(i,len(text)-i-1)<=22]
         if not breaks:raise ValueError()
         return text
     except ValueError as error:
-        raise ValueError(f"{which} needs a nonempty clue of at most 16 characters.") from error
+        raise ValueError(f"{which} needs a complete English label or value. Rewrite this card using whole words, up to 16 characters per field.") from error
+
+
+def split_clue(card,spoken_words):
+    # Catch a word cut exactly at the schema boundary even without a hyphen.
+    # Use the story itself as evidence, never a dictionary of approved names.
+    for left,right in zip(card,card[1:]):
+        a=re.search(r'[^\W\d_]+$',left)
+        b=re.match(r'[^\W\d_]+',right)
+        if a and b and b[0].islower():
+            prefix,suffix=a[0].casefold(),b[0].casefold()
+            if prefix+suffix in spoken_words and not {prefix,suffix} & spoken_words:
+                return prefix+suffix
 
 
 def spoken_pair(beat):
@@ -110,6 +133,10 @@ def prepare(d,n,titles):
             parts.append(dict(line=phrase,mood=b['mood'],focus=b['focus'],action=b['action'],
                               show='action' if j==0 else 'reaction'))
     count=sum(len(p['line'].split()) for p in parts)
+    spoken_words=set(re.findall(r'[^\W\d_]+',' '.join(p['line'] for p in parts).casefold()))
+    for key,card in zip(('opening','discovery','outcome'),clues):
+        if len(card)==3 and (word:=split_clue(card,spoken_words)):
+            problems.append(f'{key} splits "{word}" across fields. Give each field a short, complete label or value.')
     if len(parts)==24 and not 101<=count<=132:
         problems.append(f'Currently {count} words. Write 110 spoken words total')
     if len({p['mood'] for p in parts})<3 or len({p['action'] for p in parts})<3 or len({p['focus'] for p in parts})<2:
@@ -151,8 +178,8 @@ def schema():
     def pick(items):return dict(type="string",enum=items)
     text=dict(type='string')
     people=pick(['man','woman'])
-    short=dict(type='string', pattern=r'^[^\s<>][^<>\n\r\t]{0,15}$',
-               description="A nonempty one-line clue, 16 characters or fewer including spaces.")
+    short=dict(type='string', pattern=r'^[^\s<>]([^<>\n\r\t]{0,14}[^\s<>,;…-])?$',
+               description="A standalone English label or value in whole words, 1-16 characters including spaces.")
     card=obj(heading=short,top=short,bottom=short)
     def speech(low, high):
         # Enforce the running time budget before spending the one repair attempt.
@@ -178,7 +205,8 @@ def write(state):
 Warm male storyteller, natural US English, close third person in past tense. Name {woman} (woman) and {man} (man) early. They are {bond} or another plausible adult pair. Only these two adults appear. No other voices, real people, brands, children, violence, advice or fantasy.
 EXACTLY 12 beats. Each has two linked spoken phrases a (4-5 words) then b (5-6 words), 108-118 words total. Pause naturally. Spell numbers aloud. No stage directions, labels, colons or markdown.
 At the {room}, start on an irreversible action in five words. By beat 2, say who risks losing what and why. Beats 3-5 give one fair reason to misread the action, then one detail that contradicts it. Each beat changes what we know. Avoid another suspected affair, mysterious receipt or vague secret. One choice forces travel in beat 6 to the {other}. Reveal the overlooked detail in beat 7. By beat 10 explain exactly who did what and why, using the earlier clue. Make the story understandable with eyes closed. Beat 11 shows a decision with a concrete result. Beat 12 returns to the opening object in a new use. No moral, cliffhanger or CTA.
-Each beat shows an action then a reaction. Focus on whoever performs the spoken action. Track one handheld object, changing owner only during a handoff focused on the giver. Use walk for travel, open or reveal for discovery. Vary focus, use at least four moods and four actions. Three closeups in beats 1, 7, 11 each show three short strings (16 characters maximum) with names, digits, dates or quotes. Speak the essential clue as it appears. Match every insert to the narration without spoiling later evidence.
+Each beat shows an action then a reaction. Focus on whoever performs the spoken action. Track one handheld object, changing owner only during a handoff focused on the giver. Use walk for travel, open or reveal for discovery. Vary focus, use at least four moods and four actions.
+Three closeups in beats 1, 7, 11 show what is printed on the object. Give each a heading, a name or label, and a concrete detail. Example fields: "BOX OFFICE", "Seat 12B", "May 9, 8 PM". Each stands alone in English. Aim for 1-3 words per field, maximum 16 characters including spaces. Never slice up narration or split a word across fields. If a fact is too long, express it more briefly. Speak the essential clue as it appears, without spoiling later evidence.
 Title 5-12 words under 80 characters. Name an action and its stakes. Teaser sets the dilemma. One specific viewer question ending with ?. Logline includes cause and resolution. Avoid these: {json.dumps([a+' '+b['logline'][:85] for a,b in zip(titles,seen)][::-1])[:1320]}"""
     payload=dict(model="gpt-5.4-mini",reasoning_effort="none",max_completion_tokens=1650,
                  response_format=dict(type="json_schema",json_schema=dict(name="narrated",strict=True,schema=schema())),

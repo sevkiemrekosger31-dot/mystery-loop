@@ -42,7 +42,7 @@ function liveVideo(){
  let bar=cl((k-13+u)/3);line(54,608,463,608,iv,6);line(54,608,54+409*bar,608,'#f04437',6);o(54+409*bar,608,9,9,white,red,2)
 }
 function direct(s){
- const mode=s.show, m=s.mood, prop=story.prop,focus=s.focus,side=focus==='woman'?1:-1,partner=side===1?'man':'woman';
+ const mode=s.show, m=s.mood, prop=s.prop??story.prop,focus=s.focus,side=focus==='woman'?1:-1,partner=side===1?'man':'woman';
  const v=E(.01,.97,u),a=pop(u*1.46),reveal=['shock','fear'].includes(m);
  let hand=s.action;
  board=story.rooms.indexOf(s.room);
@@ -96,10 +96,19 @@ function performance(s){
  const m=s.mood,mode=s.show,a=s.action;
  const isRosa=n===16,hero=s.focus,who=hero==='woman'?1:-1;
  const turn=mode==='reaction',move=mode==='walk'?'walk':a;
- const isPair=mode==='both'||mode==='finale'||mode==='walk'||!turn&&['point','hand','walk'].includes(move)&&!isRosa;
- const walk=move==='walk'&&isPair, transfer=move==='hand'&&isPair;
- const insert=turn&&['inspect','read','reveal','open'].includes(move)&&k%4!==3;
- const lead=turn&&!insert&&!isPair?-who:who;
+ // An explicit owner is independent of focus. A handoff starts with the
+ // giver, while the following reaction names the new owner. Never infer
+ // custody from the direction the camera happens to face.
+ const staged=s.owner!==undefined;
+ const owner=s.owner==='woman'?1:s.owner==='man'?-1:0;
+ const insert=mode==='insert'||(!staged&&turn&&['inspect','read','reveal','open'].includes(move)&&k%4!==3);
+ const isPair=mode==='both'||mode==='finale'||mode==='walk'||(staged&&owner!==0&&owner!==who)||
+              !turn&&['point','hand','walk'].includes(move)&&!isRosa;
+ const walk=move==='walk'&&isPair;
+ const transfer=move==='hand'&&!turn&&isPair&&(!staged||owner!==0);
+ const lead=!staged&&turn&&!insert&&!isPair?-who:who;
+ const keeper=staged?owner:lead;
+ const object=s.prop??story.prop;
  const v=ramp((u-.045)/.87),f=E(0,1,u);
  const travel=walk?154*(.06*u+.94*f):0;
  const x=side=>264-side*118+(walk?travel-77:0);
@@ -107,10 +116,11 @@ function performance(s){
  let pose=isRosa?(mode==='mate'?'react':mode==='portrait'?'point':mode==='finale'?'reveal':'read'):turn&&!isPair?'react':move;
  const received=turn&&move==='hand';
  if(received)pose='inspect';
- const carries=(!turn||insert||isPair||received)&&!['portrait','mate'].includes(mode)&&!['point','walk'].includes(pose);
- const prop=carries?story.prop:'';
+ const carries=staged?keeper!==0:
+   (!turn||insert||isPair||received)&&!['portrait','mate'].includes(mode)&&!['point','walk'].includes(pose);
+ const prop=carries?object:'';
  const shocking=['shock','fear','mad'].includes(m);
- const pivot=x(lead)+lead*(prop?25:0);
+ const pivot=x(lead)+lead*(prop&&keeper===lead?25:0);
  const tight=focusOn(pivot,y(lead),shocking?2.10:1.86,255-lead*14,313,lead*76,shocking?62:-31);
  const waist=focusOn(x(lead)+lead*24,y(lead),1.32,247,311,-lead*28,27);
  const wide=focusOn(264,385,.98,257,389,0,-40);
@@ -137,8 +147,11 @@ function performance(s){
    const h=cam.project(265,361);
    cam.blur=1;
    glow(h.x,h.y,271,.35);
-   item(prop,h.x,h.y,2.26*h.z,-8+11*v,move==='open'||move==='reveal');
-   if(move==='reveal')spark(h.x+98,h.y-107,1.6*sin(PI*f),31+50*f);
+   // Reserve the rightmost rail and the bottom caption band in portrait.
+   const ix=237+4*(1-v),iy=359-7*v;
+   if(object==='phone'||object==='ticket')propInsert(s,object,ix,iy,v);
+   else item(object,ix,iy,2.13+.37*v,-6+8*v,move==='open'||move==='reveal');
+   if(move==='reveal')spark(ix+98,iy-107,1.6*sin(PI*f),31+50*f);
    return cam
  }
  const palms={};
@@ -154,15 +167,20 @@ function performance(s){
      G(365,158-12*v,.87+.13*pop((u-.1)*3),-5,1,E(.1,.23,u)*(1-E(.75,.98,u)));
      r(-80,-35,160,70,18,'#126653',ink,3);label('$500',0,15,46,white,135);end()
    }
-   const held=on&&!transfer&&mode!=='walk'?prop:'';
-   if(transfer&&!on)act='hand';
+   const held=side===keeper&&!transfer&&(staged||mode!=='walk')?prop:'';
+   if(transfer)act='hand';
+   else if(staged&&!walk){
+     if(held){
+       if(!on||turn||act==='point'||act==='react')act='inspect';
+     }else if(['read','hide','inspect','open','reveal','hand'].includes(act))act='react';
+   }
    palms[side]=actor(role,pos.x,pos.y,sc,walk?1:side,emotion,act,held,
-     isRosa&&k===17?talk:0,travel/(side>0?1.29:1.33));
+     (isRosa&&k===17)||(on&&s.speaker)?talk:0,travel/(side>0?1.29:1.33));
  }
  if(transfer){
     // Both actors reach the meeting point before ownership changes.
-    const hand=between(palms[lead],palms[-lead],E(.52,.77,u));
-    item(prop,hand.x,hand.y-9*hand.z,hand.z*(prop==='suitcase'?.53:.45),who*(8-14*v))
+    const hand=between(palms[keeper],palms[-keeper],E(.52,.77,u));
+    item(prop,hand.x,hand.y-9*hand.z,hand.z*(prop==='suitcase'?.53:.45),keeper*(8-14*v))
  }
  if(!isPair&&turn&&!received&&['react','point','hide','walk'].includes(move)){
     let listening=lead===1?'man':'woman';
@@ -247,7 +265,9 @@ function shoot(s){
    focusOn(255,355,proof?1.14:1.03,258,356,42,18),E(.02,.93,u)));
  setView(cam);
  const pin=cam.project(0,0);
- G(pin.x,pin.y,pin.z);direct(s);end();
+ // Keep written clues steady while the camera moves behind them.
+ if(n>=17&&proof)direct(s);
+ else{G(pin.x,pin.y,pin.z);direct(s);end()}
  if(board>=2){cam.blur=1;board-=2}
  return cam
 }

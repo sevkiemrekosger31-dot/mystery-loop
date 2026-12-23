@@ -57,6 +57,33 @@ class Cinema(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"opening.bottom"):
                 story.prepare(d,17,[])
 
+    def test_clue_fragments_share_one_repair(self):
+        bad=example()
+        bad['opening']=dict(heading='Seat',top='Max held the cr,',bottom='umpled ticket, t')
+        bad['discovery']=dict(heading='Pier Call',top='Joel held Nina’s',bottom='phone over the水?')
+        bad['outcome']=dict(heading='BOX OFFICE',top='One crump',bottom='led ticket')
+        bad['beats'][0]['a']='Max held the crumpled ticket.'
+        good=example()
+        good['opening']=dict(heading='Seat A',top='Zoë O’Neill',bottom='May 9, 8:30 PM')
+        good['discovery']=dict(heading='J. García',top='Nina’s phone',bottom='12/31/2026')
+        good['outcome']=dict(heading='REFUND',top='Row B',bottom='+$1,250.00')
+        def reply(data):
+            r=Mock()
+            r.json.return_value={'choices':[{'message':{'content':json.dumps(data)}}]}
+            return r
+        with patch.dict(os.environ,OPENAI_API_KEY='offline'),patch(
+                'requests.post',side_effect=[reply(bad),reply(good)]) as post:
+            result=story.write(dict(next=17,published=[],ready=[]))
+        self.assertEqual(post.call_count,2)
+        repair=post.call_args.kwargs['json']['messages'][-1]['content']
+        for field in ('opening.top','opening.bottom','discovery.bottom','outcome splits "crumpled"'):
+            self.assertIn(field,repair)
+        pattern=story.schema()['properties']['opening']['properties']['top']['pattern']
+        for key,card in zip(('opening','discovery','outcome'),result['clues']):
+            self.assertEqual(card,list(good[key].values()))
+            for text in card:
+                self.assertRegex(text,pattern)
+
     def test_schema_budgets_before_generation(self):
         fields=story.schema()['properties']
         beats=fields['beats']
