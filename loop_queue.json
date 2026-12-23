@@ -2,22 +2,6 @@
   "next": 21,
   "ready": [
     {
-      "n": 19,
-      "topic": "Everyday psychology",
-      "metadata": {
-        "title": "The Note She Kept Folding",
-        "description": "She kept folding the same note. Why did Noah think it meant something else?\n\nWhat was June really asking him to notice?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Psychology #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "June kept folding one little note for every family plan, and Noah misread it until she admitted she wanted him to notice, not just approve.",
-      "sha256": "6c77fa6477be03a4817de81f331abc8607bee9c9d84907a9d2ce99562bf4c609",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "artifact": 17589239451,
-      "run": 51161908201,
-      "created": "2026-12-22T20:31:34.558925+00:00"
-    },
-    {
       "n": 20,
       "topic": "Betrayal and infidelity",
       "metadata": {
@@ -138,13 +122,17 @@
       "title": "The Key in Nina’s Garden Hook",
       "logline": "Joel misreads a garden key as a family secret, but Nina uses the clue to expose their aunt’s hidden greenhouse safe and a long-buried inheritance note.",
       "video_id": "ADusNhQqrgQ"
+    },
+    {
+      "n": 19,
+      "slot": "2026-12-22-19",
+      "topic": "Everyday psychology",
+      "title": "The Note She Kept Folding",
+      "logline": "June kept folding one little note for every family plan, and Noah misread it until she admitted she wanted him to notice, not just approve.",
+      "video_id": "ijDHM0iys70"
     }
   ],
-  "pending": {
-    "n": 19,
-    "slot": "2026-12-22-19",
-    "run": "51218601921"
-  },
+  "pending": null,
   "restocking": true,
   "archived": [
     {
