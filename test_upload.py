@@ -46,3 +46,20 @@ class UploadTests(unittest.TestCase):
             self.assertEqual(poll.call_count, 4)
             info = json.loads(Path("youtube_upload_result.json").read_text())
             self.assertEqual((info["video_id"], info["privacy"]), ("id", "unknown"))
+
+    @patch('upload_youtube.time.sleep')
+    def test_scheduled_verification_reads_the_exact_youtube_timestamp(self, sleep):
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp), patch.dict(os.environ,
+            PLANNED_RELEASE='2026-12-23-19',GITHUB_RUN_ID='123'):
+            plan=dict(privacyStatus='private', publishAt='2026-12-24T00:00:00Z')
+            for bad in [dict(privacyStatus='private'),dict(plan,publishAt='2026-12-24T01:00:00Z'),
+                        dict(plan,uploadStatus='rejected')]:
+                with self.assertRaises(RuntimeError):
+                    upload.verify_receipt("id", "channel", "public", Mock(return_value=bad),plan)
+                self.assertFalse(json.loads(Path('youtube_upload_result.json').read_text())['verified'])
+            upload.verify_receipt("id", "channel", "public", Mock(return_value=plan),plan)
+            receipt=json.loads(Path('youtube_upload_result.json').read_text())
+            self.assertTrue(receipt['verified'])
+            self.assertEqual(receipt['publish_at'],plan['publishAt'])
+            self.assertEqual(receipt['slot'],'2026-12-23-19')
+            self.assertEqual(receipt['run'],'123')

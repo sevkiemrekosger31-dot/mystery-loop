@@ -1,5 +1,6 @@
 
 import os
+from release_clock import delivery, verified
 import sys
 import json
 from pathlib import Path
@@ -19,10 +20,13 @@ def upload_privacy():
     return requested
 
 
-def verify_receipt(video_id, channel, requested, read_status):
+def verify_receipt(video_id, channel, requested, read_status, plan=None, slot=None):
     """Persist the ID immediately. Poll only the read endpoint, never insert again."""
     receipt = dict(video_id=video_id, video_url=f"https://youtu.be/{video_id}",
-                   channel_id=channel, requested_privacy=requested, privacy="unknown")
+                   channel_id=channel, requested_privacy=requested, privacy="unknown",
+                   run=os.getenv("GITHUB_RUN_ID"),slot=slot or os.getenv("PLANNED_RELEASE"),
+                   verified=False)
+    plan = plan or {"privacyStatus": requested}
     path = Path("youtube_upload_result.json")
 
     def save():
@@ -36,9 +40,13 @@ def verify_receipt(video_id, channel, requested, read_status):
             time.sleep(delay)
         status = read_status(video_id)
         if status:
-            receipt["privacy"] = status
+            actual = status if isinstance(status, dict) else {"privacyStatus": status}
+            receipt["privacy"] = actual.get("privacyStatus", "unknown")
+            receipt["verified"] = verified(plan, actual)
+            if plan.get("publishAt"):
+                receipt["publish_at"] = actual.get("publishAt")
             save()
-            if status == requested:
+            if receipt["verified"]:
                 return
     raise RuntimeError("Video exists but its visibility was not confirmed. "
                        "Review the receipt in YouTube Studio. Do not upload again.")
@@ -170,6 +178,10 @@ def main():
         raise ValueError("Video description must be a string.")
 
     privacy = upload_privacy()
+    slot = metadata.get("delivery_slot")
+    if os.getenv("PLANNED_RELEASE") and os.environ["PLANNED_RELEASE"] != slot:
+        raise RuntimeError("Reserved episode and upload window differ")
+    plan = delivery(privacy)
     body = {
         "snippet": {
             "title": title,
@@ -177,7 +189,7 @@ def main():
             "categoryId": "24",
         },
         "status": {
-            "privacyStatus": privacy,
+            **plan,
             "selfDeclaredMadeForKids": False,
         },
     }
@@ -219,15 +231,15 @@ def main():
         try:
             result = youtube.videos().list(part="status", id=identifier).execute()
             items = result.get("items", [])
-            return items[0].get("status", {}).get("privacyStatus") if items else None
+            return items[0].get("status") if items else None
         except HttpError as exc:
             if exc.resp.status not in (404, 429, 500, 502, 503, 504):
                 raise RuntimeError(f"Visibility check failed (HTTP {exc.resp.status})") from None
         except OSError:
             return None
 
-    verify_receipt(video_id, actual_channel, privacy, read_status)
-    print("Confirmed video visibility:", privacy, flush=True)
+    verify_receipt(video_id, actual_channel, privacy, read_status, plan, slot)
+    print("Verified YouTube delivery:", plan, flush=True)
 
 
 if __name__ == "__main__":

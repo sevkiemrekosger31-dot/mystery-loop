@@ -15,7 +15,9 @@ Günde iki yayın penceresi var. New York yaz saatine geçtiğinde Türkiye kar�
 | 12:00 yaz | 16:00 | 19:00 |
 | 19:00 yaz | 23:00 | 02:00 +1 |
 
-GitHub, New York saatiyle 09:23, 12:23, 14:23, 16:23, 19:23, 21:23 zamanlarında kontrol başlatır. Erken kontrol, zamanlayıcı gecikmesini karşılar. Her kontrol yeni video üretme veya yayımlama izni vermez.
+GitHub, New York saatiyle 06:23, 09:23, 12:23, 13:29, 16:23, 19:23 zamanlarında kontrol başlatır. Her yayın saatine iki ön kontrol ve bir gecikme kontrolü bağlıdır. Erkenden hazırlanan video gizli yüklenir ve YouTube'da hedef saate planlanır. Yalnızca doğrulanan yayın saati ve kanal bilgileri kayda geçtiğinde sıra ilerler. `published` listesinde `scheduled` planlamayı, `public` yükleme sırasında doğrulanmış herkese açık videoyu gösterir. İzlenme raporu doğrudan YouTube'da o anda herkese açık videoları sayar.
+
+Gecikmiş iş, aynı yayın aralığında doğrudan paylaşım yapabilir. Eksik bir yayın için `recover_slot` alanına New York yerel saatinde `YYYY-MM-DD-HH` girilir ve `confirm_publish` seçilir. Telafi, yalnızca geçerli aralıkta hazır videoyu kullanır. Ek üretim başlatmaz. Boş telafi alanıyla onay vermek ayrı bir paylaşım başlatır.
 
 ## Kurulum
 
@@ -34,7 +36,7 @@ Ayrı bir Python ortamında proje kökünden çalıştırın. Testler yayın yap
 
 ```sh
 python -m pip install -r requirements.txt
-python -m unittest -v test_cases test_cinema test_daylight test_director test_loop test_upload
+python -m unittest -v test_cases test_cinema test_daylight test_director test_loop test_upload test_clock
 ```
 
 ## Hata durumunda

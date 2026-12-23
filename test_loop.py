@@ -37,6 +37,14 @@ class LoopTest(unittest.TestCase):
             self.assertFalse(q.due(t,t,"workflow_dispatch","false",cron,set()))
             self.assertFalse(q.due(t+q.timedelta(days=1),t,"schedule","",cron,set()))
 
+    def test_title_only_applies_to_matching_master(self):
+        for (number, digest),title in q.DELIVERY_TITLES.items():
+            original=dict(n=number,sha256=digest,metadata=dict(title="Original"))
+            self.assertEqual(q.delivery_title(original),title)
+            self.assertLessEqual(len(title),80)
+            self.assertEqual(q.delivery_title(dict(original,sha256="recut")),"Original")
+            self.assertEqual(original["metadata"]["title"],"Original")
+
     def test_restock(self):
         self.assertEqual([q.deficit({"ready":[None]*n}) for n in range(6)],[2,2,2,2,1,0])
         self.assertEqual(q.deficit({"ready":[None]*4,"restocking":True}),1)
@@ -78,12 +86,28 @@ class LoopTest(unittest.TestCase):
                     q.main("reserve")
                     with self.assertRaises(RuntimeError):q.main("plan")
                     with self.assertRaises(RuntimeError):q.main("reserve")
-                    receipt=dict(privacy="private",video_id="test",channel_id="test-only",video_url="mock")
+                    receipt=dict(privacy="private",video_id="test-"+k,channel_id="test-only",video_url="mock",
+                                 requested_privacy="public",verified=True,slot=os.environ["SLOT"],run="42")
                     Path("youtube_upload_result.json").write_text(json.dumps(receipt))
                     with self.assertRaises(RuntimeError):q.main("confirm")
-                    receipt["privacy"]="public"
+                    receipt["publish_at"]=q.clock.target(receipt["slot"]).isoformat()
+                    for change in [dict(verified=False),dict(slot="2026-12-16-12"),dict(run="3"),
+                                   dict(video_id=""),dict(channel_id="other"),dict(privacy="unlisted"),
+                                   dict(publish_at="2026-12-18T00:01:00Z"),dict(publish_at=None),
+                                   dict(requested_privacy="private"),dict(privacy="public", verified=False)]:
+                        Path("youtube_upload_result.json").write_text(json.dumps(dict(receipt,**change)))
+                        with self.assertRaises(RuntimeError):q.main("confirm")
+                        self.assertTrue(q.load()["pending"])
+                    if k=="19":
+                        receipt["privacy"]="public"
+                        receipt.pop("publish_at")
+                        Path("youtube_upload_result.json").write_text(json.dumps(dict(receipt,video_id="test-12")))
+                        with self.assertRaises(RuntimeError):q.main("confirm")
                     Path("youtube_upload_result.json").write_text(json.dumps(receipt))
                     q.main("confirm")
+                    record=q.load()["published"][-1]
+                    self.assertEqual(record["status"],"scheduled" if k=="12" else "public")
+                    self.assertEqual(record.get("publish_at"),receipt.get("publish_at"))
                     with self.assertRaises(RuntimeError):q.main("reserve")
                 self.assertEqual(q.deficit(q.load()),2)
                 self.assertEqual([x["n"] for x in q.load()["ready"]],[3,4,5])

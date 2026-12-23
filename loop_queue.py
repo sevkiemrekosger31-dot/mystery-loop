@@ -9,6 +9,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import release_clock as clock
+
 STATE = Path("loop_queue.json")
 NY = ZoneInfo("America/New_York")
 TARGET = 5
@@ -25,13 +27,41 @@ def utc():
     return datetime.now(timezone.utc)
 
 def slot(when):
-    t = when.astimezone(NY)
-    if t.hour < 12:
-        t -= timedelta(days=1)
-        h = 19
-    else:
-        h = 12 if t.hour < 19 else 19
-    return t.strftime("%Y-%m-%d") + f"-{h:02}"
+    return clock.current(when)
+
+
+# For already rendered masters, edit only the outbound title after the full
+# manifest, story and movie check. A recut with another digest won't match.
+DELIVERY_TITLES = {
+    (20, "e727ff00856824e56953744a4889bfe323f97b7bdf1e5d6b4a39a8cf040ef75d"):
+        "Mae Suspected an Affair. Then She Saw the Laundromat Receipt.",
+    (21, "926d51a7f9107cfce142d64d9e7b7f2f65135be3f080c7622f92490a23fc0446"):
+        "Zoe Suspected Max. His Train Ticket Pointed to a Thief.",
+    (22, "6433212bee545c2e708a794a093fa2b60efbb256452223706479e0d8a1cd6aaa"):
+        "Why Did Nina Keep Handing Over the Same Cracked Phone?",
+}
+
+
+def delivery_title(item):
+    return DELIVERY_TITLES.get((item["n"], item["sha256"]), item["metadata"]["title"])
+
+
+def checked_status(receipt, pending, env):
+    if (receipt.get("verified") is not True or not receipt.get("video_id")
+            or not receipt.get("video_url") or receipt.get("channel_id") != env["YOUTUBE_CHANNEL_ID"]
+            or receipt.get("run") != env["GITHUB_RUN_ID"] or receipt.get("slot") != pending["slot"]
+            or receipt.get("requested_privacy") != "public"):
+        raise RuntimeError("Receipt does not match this public release")
+    if receipt.get("privacy") == "public":
+        return {"status": "public"}
+    if receipt.get("privacy") == "private":
+        try:
+            if clock.parse(receipt["publish_at"]) == clock.target(pending["slot"]):
+                return {"status": "scheduled", "publish_at":receipt["publish_at"]}
+        except (TypeError, KeyError, AttributeError, ValueError):
+            pass
+    raise RuntimeError("Neither public nor scheduled for the exact release time")
+
 
 def load():
     state = json.loads(STATE.read_text()) if STATE.exists() else {
@@ -68,6 +98,10 @@ def due(now, created, event, confirmed, cron, done):
         return "" if key in done else key
     if event!="schedule":
         return ""
+    if cron in clock.PROBES:
+        key = clock.choose(cron,created,now)
+        return key if key and key not in done else ""
+    # Compatibility for queued runs of the earlier workflow.
     key = slot(created)
     if key != slot(now) or key in done:
         return ""
@@ -108,23 +142,30 @@ def main(action):
             check(item,"delivery")
         if checksum("delivery/short.mp4") != item["sha256"]:
             raise RuntimeError("Downloaded MP4 checksum mismatch")
-        Path("upload.json").write_text(json.dumps(item["metadata"]))
-        state["pending"] = dict(n=item["n"],slot=key,run=env["GITHUB_RUN_ID"])
+        if env.get("PLANNED_RELEASE"):
+            if env["PLANNED_RELEASE"] != key:
+                raise RuntimeError("Unexpected release key")
+            clock.delivery("public")
+        title = delivery_title(item)
+        Path("upload.json").write_text(json.dumps(dict(item["metadata"],title=title,delivery_slot=key)))
+        state["pending"] = dict(n=item["n"],slot=key,run=env["GITHUB_RUN_ID"],title=title)
         save(state)
     elif action == "confirm":
         receipt = json.loads(Path("youtube_upload_result.json").read_text())
         pending = state["pending"]
-        index = 0
-        if (not pending or pending["run"] != env["GITHUB_RUN_ID"] or pending["n"]!=queue[index]["n"]
-            or receipt.get("privacy")!="public" or not receipt.get("video_id")
-            or receipt.get("channel_id")!=env["YOUTUBE_CHANNEL_ID"]):
-            raise RuntimeError("Upload verification failed")
-        item = queue.pop(index)
+        if (not pending or pending["run"] != env["GITHUB_RUN_ID"] or not queue
+                or pending["n"] != queue[0]["n"] or any(
+                    x["slot"] == pending["slot"] or x.get("video_id") == receipt.get("video_id")
+                    for x in state["published"])):
+            raise RuntimeError("Missing or duplicate upload reservation")
+        status = checked_status(receipt,pending,env)
+        item = queue.pop(0)
         state["published"].append(dict(n=item["n"],slot=pending["slot"],topic=item["topic"],
-            title=item["metadata"]["title"],logline=item["logline"],video_id=receipt["video_id"]))
+            title=pending["title"],logline=item["logline"],video_id=receipt["video_id"], **status))
         state["pending"] = None
         save(state)
-        note("Published "+receipt["video_url"]+f". Ready now: {len(queue)}.")
+        label = "Scheduled for " + status["publish_at"] if status["status"]=="scheduled" else "Public"
+        note(label+" "+receipt["video_url"]+f". Ready now: {len(queue)}.")
     elif action=="refill":
         # Resume an interrupted refill even if the first new MP4 already landed.
         need = deficit(state)
