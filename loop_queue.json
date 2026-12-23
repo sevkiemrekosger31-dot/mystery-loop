@@ -164,7 +164,12 @@
       "video_id": "ijDHM0iys70"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 20,
+    "slot": "2026-12-23-12",
+    "run": "51425292013",
+    "title": "Mae Suspected an Affair. Then She Saw the Laundromat Receipt."
+  },
   "restocking": true,
   "archived": [
     {
