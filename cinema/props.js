@@ -30,7 +30,7 @@ function item(what,x,y,z=1,rot=0,open=false){
  case 'box':r(-56,-22,112,73,4,'@cup',ink,3);r(-9,-26,18,78,1,red);G(0,open?-69:-28,1,open?16:0);r(-61,-13,122,26,4,'@brass',ink,3);r(-9,-13,18,26,1,red);end();break;
  case 'cup':o(30,5,25,22,'',ink,13);o(30,5,25,22,'',white,7);p('M-46 -26L33 -26L30 23Q24 45 -8 45Q-44 43 -43 22Z','@blouse');o(-6,-25,39,7,'#693e30',ink,2);
  for(let i=-1;i<=1;i++){G(13*i,-34+4*sin(t*4+i),1,0,1,.7);p('M0 0Q-8 -8 1 -16T2 -33','',iv,4);end()}break;
- case 'phone':phone(0,0,.31);r(-92,-170,184,66,15,sea);for(let j=0;j<4;j++)r(j%2?-34:-92,-87+j*52,128,40,14,j%2?'#ffbb51':'#6eb6aa');end();break;
+ case 'phone':phone(0,0,.31);r(-92,-170,184,66,15,sea);for(let j=0;j<4;j++)r(j%2?-34:-92,-87+j*52,128,40,14,j%2?'#ffbb51':'#6eb6aa');phoneCrack(shots[k]);end();break;
  case 'suitcase':
  r(-23,-59,46,22,6,'',ink,8);o(-46,53,9,9,ink);line(39,47,45,50,ink,7);
  if(!open){r(-66,-43,132,87,9,'@royal',ink,4);for(let j of [-1,1]){r(j*42-5,-44,10,89,2,ink);r(j*42-7,-20,14,15,2,'@brass',ink,1.5)}
@@ -83,14 +83,43 @@ function notice(clue,x,y,z,success=false){
 }
 
 
+// Keep the fracture in the same corner at every scale. It is only present
+// when the screenplay explicitly calls for a damaged screen.
+function phoneCrack(s){
+ if(!(s?.cracked??story.cracked))return;
+ const crack='M99 -168L72 -145L76 -131L44 -111M72 -145L56 -151L42 -170M76 -131L92 -119L79 -93';
+ p(crack,'','#fff5dc',5.2);p(crack,'',ink,2.8)
+}
+function propInsert(s,object,x,y,v){
+ const hint=typeof s.detail==='string'?s.detail.trim():'';
+ G(x,y,.97+.03*v,-3+4*v);
+ if(object==='ticket'){
+   r(-190,-84,380,168,13,'@brass',ink,5);
+   r(-178,-72,262,144,8,'#fff3cb',ink,2);
+   for(let d=-63;d<=63;d+=14)line(98,d,98,d+6,ink,2.6);
+   for(let j=0;j<11;j++)line(115+j*5.9,-49,115+j*5.9,49,ink,j%3?2:4);
+   if(hint)label(hint,-47,11,38,ink,242);
+   else for(let j=0;j<3;j++)r(-154,-39+34*j,200-j*27,11,4,ink);
+ }else{
+   phone(0,0,1.06);
+   r(-90,-167,180,52,13,sea);
+   for(let i=0;i<2;i++)r(-87+i*34,-92+48*i,137,36,12,i?'#ffbe66':'#8ac8ba');
+   r(-94,15,188,78,12,'#ffe291',ink,2);
+   if(hint)cardLine(hint,63,26,ink);
+   else for(let j=0;j<2;j++)r(-73,38+j*24,146-j*34,10,4,ink);
+   phoneCrack(s);end()
+ }
+ end()
+}
+
 // Anchor each insert to the object in the previous angle. The three written
 // lines are the story's own clues. Never print a generic or invented verdict.
 function evidence(clue,prop,index){
  const tone=['#9c2539','#18567a','#096e60'][index];
- const settle=E(.02,.22,u),zoom=1.27+.05*settle;
- G(239,344+6*(1-settle),zoom,(-3+index*2)*(1-settle));
+ const settle=E(.02,.22,u),zoom=(prop==='phone'?1.04:1.35)+.035*settle;
+ G(237,357+6*(1-settle),zoom,(-2+index)*(1-settle));
  if(prop==='phone'){
-   phone(0,0,.99);end()
+   phone(0,0,1);phoneCrack(shots[k]);end()
  }else{
    r(-127,-152,254,309,9,'#30172e52');
    r(-132,-160,264,310,8,'@scroll',ink,3);
