@@ -157,7 +157,12 @@
       "status": "public"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 21,
+    "slot": "2026-12-23-19",
+    "run": "51483902156",
+    "title": "Zoe Nearly Fired Max. His Train Ticket Cleared Him."
+  },
   "restocking": true,
   "archived": [
     {
