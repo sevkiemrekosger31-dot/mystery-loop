@@ -2,22 +2,6 @@
   "next": 23,
   "ready": [
     {
-      "n": 21,
-      "topic": "Revenge and justice",
-      "metadata": {
-        "title": "Zoe Nearly Fired Max. His Train Ticket Cleared Him.",
-        "description": "Six hundred dollars vanished from Zoe’s bakery. Her best friend’s name was on the refund slip.\n\nWould you have checked the ticket before confronting Max?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Justice #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "Zoe suspects Max of stealing from her bakery. His scanned ticket places him on a nonstop train when the money vanished. The bakery camera shows her brother using Max’s code.",
-      "sha256": "05619d21f315772f1e3d9297015882ec8e13c9366f6dbe7d8ab60c75765d2eee",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "run": 51432817690,
-      "artifact": 17704483440,
-      "created": "2026-12-23T20:41:45Z"
-    },
-    {
       "n": 22,
       "topic": "Betrayal and infidelity",
       "metadata": {
@@ -155,14 +139,18 @@
       "logline": "Mae watched Ellis guard one dented cup at a bus stop, sure he was hiding an affair, until a laundromat receipt and a time stamp proved he had been covering for her instead.",
       "video_id": "gUwjTHK_7PA",
       "status": "public"
+    },
+    {
+      "n": 21,
+      "slot": "2026-12-23-19",
+      "topic": "Revenge and justice",
+      "title": "Zoe Nearly Fired Max. His Train Ticket Cleared Him.",
+      "logline": "Zoe suspects Max of stealing from her bakery. His scanned ticket places him on a nonstop train when the money vanished. The bakery camera shows her brother using Max’s code.",
+      "video_id": "IKfZNq66qrM",
+      "status": "public"
     }
   ],
-  "pending": {
-    "n": 21,
-    "slot": "2026-12-23-19",
-    "run": "51483902156",
-    "title": "Zoe Nearly Fired Max. His Train Ticket Cleared Him."
-  },
+  "pending": null,
   "restocking": true,
   "archived": [
     {
