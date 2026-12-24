@@ -207,7 +207,12 @@
       "status": "public"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 23,
+    "slot": "2026-12-24-19",
+    "run": "51684092198",
+    "title": "He Snatched the Card I Needed to Keep My Bookshop"
+  },
   "restocking": true,
   "archived": [
     {
