@@ -1,5 +1,5 @@
 {
-  "next": 26,
+  "next": 27,
   "ready": [
     {
       "n": 23,
@@ -48,6 +48,22 @@
       "artifact": 17788049226,
       "run": 51637696036,
       "created": "2026-12-24T17:52:45.414654+00:00"
+    },
+    {
+      "n": 26,
+      "topic": "Everyday psychology",
+      "metadata": {
+        "title": "My Coworker Walked Six Miles Home After Every Shift",
+        "description": "Sam called his nightly walk marathon training. Then Rosa saw the last bus leave.\n\nWhat would you have said to Sam at the bus stop?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Psychology #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "Sam jokes about walking home to avoid asking for help. Rosa learns the last bus leaves before closing, and they arrange a shift swap that helps them both.",
+      "sha256": "a9f3604557f76923ea087da18d626573eb20940f4dea2e036227f100710e0411",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 17790325141,
+      "run": 51637696036,
+      "created": "2026-12-24T17:54:52.335623+00:00"
     }
   ],
   "published": [
