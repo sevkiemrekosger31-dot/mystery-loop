@@ -2,22 +2,6 @@
   "next": 27,
   "ready": [
     {
-      "n": 23,
-      "topic": "Family secrets",
-      "metadata": {
-        "title": "The Card That Saved June's Shop",
-        "description": "Noah grabs one card in front of June, and it seems like he is wrecking her only chance to keep the shop.\n\nWhat does Noah think he is saving before June loses the lease?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #FamilySecrets #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "When Noah snatches the shop card from June at the bookshop, it looks like a theft that could cost her their lease renewal, until the alley clue shows he was trying to stop a hidden transfer and clear her name.",
-      "sha256": "7260dfc5fadf37167392d56842e519e8a8aed1c6cc2c8888994b8a14c0229ff2",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "artifact": 17726817296,
-      "run": 51483902156,
-      "created": "2026-12-24T01:40:21.341240+00:00"
-    },
-    {
       "n": 24,
       "topic": "Secret lives",
       "metadata": {
@@ -205,14 +189,19 @@
       "logline": "Joel wants his cousin Nina to confirm a fishing trip to his girlfriend. The question came yesterday, when he secretly met his ex. Nina refuses to cover for him and Joel admits it.",
       "video_id": "fjfQepoIBnM",
       "status": "public"
+    },
+    {
+      "n": 23,
+      "slot": "2026-12-24-19",
+      "topic": "Family secrets",
+      "title": "He Snatched the Card I Needed to Keep My Bookshop",
+      "logline": "When Noah snatches the shop card from June at the bookshop, it looks like a theft that could cost her their lease renewal, until the alley clue shows he was trying to stop a hidden transfer and clear her name.",
+      "video_id": "AuS8rYHKe3Y",
+      "status": "scheduled",
+      "publish_at": "2026-12-25T00:00:00Z"
     }
   ],
-  "pending": {
-    "n": 23,
-    "slot": "2026-12-24-19",
-    "run": "51684092198",
-    "title": "He Snatched the Card I Needed to Keep My Bookshop"
-  },
+  "pending": null,
   "restocking": true,
   "archived": [
     {
