@@ -1,5 +1,5 @@
 {
-  "next": 28,
+  "next": 29,
   "ready": [
     {
       "n": 24,
@@ -64,6 +64,22 @@
       "artifact": 17807653462,
       "run": 51684092198,
       "created": "2026-12-24T23:14:37.338364+00:00"
+    },
+    {
+      "n": 28,
+      "topic": "Family secrets",
+      "metadata": {
+        "title": "My Brother Got Dad’s Boat. I Got a Stack of Receipts.",
+        "description": "Their father had saved four years of receipts in an envelope with Mae’s name on it. Ellis had never seen them.\n\nWould you have kept the boat after reading that last line?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #FamilySecrets #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "Mae thinks her father left her only old receipts. A final page records her unpaid work. Ellis shares the boat’s earnings and gives her the first check.",
+      "sha256": "2abb263204c216bc1e1a72b8fb72d77f952d0c56baf8e0963ed049c510d152f7",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 17808134447,
+      "run": 51684092198,
+      "created": "2026-12-24T23:16:56.137288+00:00"
     }
   ],
   "published": [
@@ -218,7 +234,7 @@
     }
   ],
   "pending": null,
-  "restocking": true,
+  "restocking": false,
   "archived": [
     {
       "n": 2,
