@@ -2,22 +2,6 @@
   "next": 25,
   "ready": [
     {
-      "n": 22,
-      "topic": "Betrayal and infidelity",
-      "metadata": {
-        "title": "Joel Needed an Alibi. His Cousin Handed Him Her Phone.",
-        "description": "Joel really was on the pier with his cousin. One detail on Nina’s cracked phone changed her answer.\n\nWhen would you have shown Joel the date?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Betrayal #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "Joel wants his cousin Nina to confirm a fishing trip to his girlfriend. The question came yesterday, when he secretly met his ex. Nina refuses to cover for him and Joel admits it.",
-      "sha256": "b853a1bdb0f54e259fc74a7c06a3c5d86771c6d6bf8c78b55d606f5ffb0e287f",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "run": 51432817690,
-      "artifact": 17704068122,
-      "created": "2026-12-23T20:42:03Z"
-    },
-    {
       "n": 23,
       "topic": "Family secrets",
       "metadata": {
@@ -180,14 +164,18 @@
       "logline": "Zoe suspects Max of stealing from her bakery. His scanned ticket places him on a nonstop train when the money vanished. The bakery camera shows her brother using Max’s code.",
       "video_id": "IKfZNq66qrM",
       "status": "public"
+    },
+    {
+      "n": 22,
+      "slot": "2026-12-24-12",
+      "topic": "Betrayal and infidelity",
+      "title": "My Cousin Asked Me to Be His Alibi. We Really Went Fishing.",
+      "logline": "Joel wants his cousin Nina to confirm a fishing trip to his girlfriend. The question came yesterday, when he secretly met his ex. Nina refuses to cover for him and Joel admits it.",
+      "video_id": "fjfQepoIBnM",
+      "status": "public"
     }
   ],
-  "pending": {
-    "n": 22,
-    "slot": "2026-12-24-12",
-    "run": "51637696036",
-    "title": "My Cousin Asked Me to Be His Alibi. We Really Went Fishing."
-  },
+  "pending": null,
   "restocking": true,
   "archived": [
     {
