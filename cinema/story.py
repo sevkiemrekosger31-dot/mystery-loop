@@ -11,6 +11,8 @@ from stick_studio import casting, locations, story_brief
 
 from .check import VERSION
 SCRIPTS = json.loads(Path(__file__).with_name('scripts.json').read_text())
+FIRST_TAKES = {int(n): data for n, data in
+               json.loads(Path(__file__).with_name('first_takes.json').read_text(encoding='utf-8')).items()}
 MOODS = 'shock worry doubt mad still fear smile grin'.split()
 ITEMS = 'phone letter key ring photo cup book ticket flower clock suitcase cassette shirt box'.split()
 ACTIONS = 'inspect hand point walk hide reveal open read react'.split()
@@ -23,6 +25,53 @@ BOARDS = {
  16: ('photo','smile shock still worry mad doubt still worry doubt shock worry still still shock doubt still shock doubt still smile smile grin still grin',
       'hero proof1 portrait boat crop crop edge edge hero wave walk both zoom boat boat wave wave hero mate proof3 both mate crop finale',10)
 }
+
+def authored(n):
+    return n in BOARDS or n in FIRST_TAKES
+
+
+def premise(n):
+    """Rotate human conflicts within the existing genre slots."""
+    genre = queue.ORDER[(n-1) % len(queue.ORDER)]
+    if genre == 'P':
+        return story_brief(n).replace('shot 10','beat 10')
+    angles = {
+        'J': ('Someone takes credit for work they never did.', 'A worker loses money to an unfair rule.',
+              'A broken promise costs a livelihood.', 'Someone is blamed for a costly mistake.'),
+        'B': ('A partner keeps a costly promise to someone else.', 'A trusted friend sells a shared dream.',
+              'A relative profits from a confidence.', 'Someone risks a relationship for a secret favor.'),
+        'F': ('A sibling inherits a burden no one mentioned.', 'A parent quietly backed only one sibling.',
+              'Unpaid care divided a family.', 'A family sacrifice was credited to the wrong person.'),
+        'S': ('A second job threatens a close relationship.', 'A second identity puts a family promise at risk.',
+              'Someone is quietly paying for another adult’s mistake.'),
+        'E': ('An apparent rejection hides a sacrifice.', 'A long-awaited win hurts the person who made it possible.'),
+    }
+    cycle, pos = divmod(n-1, len(queue.ORDER))
+    choices = angles[genre]
+    idea = choices[(queue.ORDER[:pos].count(genre) + cycle) % len(choices)]
+    ending = ('Earn a proportionate, nonviolent reversal using the offender’s own action.'
+              if genre == 'J' else 'Make the choice cost something real.')
+    return f'Conflict to adapt: {idea} {ending}'
+
+
+# Keep the tension if a generated headline gives the verdict away. Reuse only
+# complete words from this same story. No extra model call or upload failure.
+VERDICT = re.compile(r"\b(cleared (?:him|her|them|my|his|the)|proved|solved|"
+                     r"exposed|revealed|confessed|saved|was actually|real culprit)\b", re.I)
+
+
+def suspense_title(title, parts, titles):
+    if not VERDICT.search(title):
+        return title
+    first = re.split(r'(?<=[.!?])\s+', title, maxsplit=1)[0]
+    spoken = ' '.join(p['line'] for p in parts[:2])
+    for line in (first, spoken):
+        if (4 <= len(line.split()) <= 12 and len(line) <= 80 and not VERDICT.search(line)
+                and line.rstrip('”"').endswith(('.', '?', '!'))
+                and all(difflib.SequenceMatcher(None,line.lower(),old.lower()).ratio() <= .86 for old in titles)):
+            return line
+    return title
+
 
 def line_text(s,limit):
     if not isinstance(s,str) or not s.strip() or len(s)>limit or re.search(r'[\x00-\x1f<>]',s):
@@ -145,6 +194,19 @@ def prepare(d,n,titles):
         raise ValueError('\n'.join(problems))
     for i,mode in [(1,'proof1'),(12,'proof2'),(20,'proof3'),(10,'walk'),(23,'finale')]:
         parts[i]['show']=mode
+    # If the lead is reading a message, cut from its text to the reader.
+    # Other openings stay face first. Neither path adds a shot.
+    if parts[0]['action'] == 'read' and d['prop'] in ('phone','letter','ticket'):
+        parts[0]['show'], parts[1]['show'] = 'proof1', 'action'
+        parts[1]['action'] = 'react'
+    # A short beat between two complete opening sentences, never mid-phrase.
+    # Let the audience register the opening loss and the later piece of proof.
+    if parts[0]['line'].rstrip('”"').endswith(('.', '?', '!')):
+        parts[0]['pause'] = .16
+    parts[1].update(speed=.99, pause=.27)
+    parts[12]['speed'] = .97
+    parts[13]['speed'] = .97
+    d['title'] = suspense_title(d['title'], parts, titles)
     return assemble(n,d,clues,parts,10)
 
 def assemble(n,d,clues,parts,change):
@@ -196,18 +258,20 @@ def write(state):
     n=state['next']
     if n in BOARDS:return scripted(n)
     seen=(state['published']+state['ready'])[-12:]
-    titles=[x.get('title') or x['metadata']['title'] for x in seen]
+    titles=[x.get('title') or (queue.delivery_title(x) if 'sha256' in x else x['metadata']['title'])
+            for x in seen]
+    if n in FIRST_TAKES:
+        return prepare(dict(FIRST_TAKES[n]),n,titles)
     man,woman,bond=casting(n)
     room,other=locations(n)
-    brief=story_brief(n).replace('shot 10','beat 10')
-    prompt=f"""Create one original Mystery Loop {queue.topic(n)} short, a believable present-day American story for adults.
-{brief}
-Warm male storyteller, natural US English, close third person in past tense. Name {woman} (woman) and {man} (man) early. They are {bond} or another plausible adult pair. Only these two adults appear. No other voices, real people, brands, children, violence, advice or fantasy.
-EXACTLY 12 beats. Each has two linked spoken phrases a (4-5 words) then b (5-6 words), 108-118 words total. Pause naturally. Spell numbers aloud. No stage directions, labels, colons or markdown.
-At the {room}, start on an irreversible action in five words. By beat 2, say who risks losing what and why. Beats 3-5 give one fair reason to misread the action, then one detail that contradicts it. Each beat changes what we know. Avoid another suspected affair, mysterious receipt or vague secret. One choice forces travel in beat 6 to the {other}. Reveal the overlooked detail in beat 7. By beat 10 explain exactly who did what and why, using the earlier clue. Make the story understandable with eyes closed. Beat 11 shows a decision with a concrete result. Beat 12 returns to the opening object in a new use. No moral, cliffhanger or CTA.
-Each beat shows an action then a reaction. Focus on whoever performs the spoken action. Track one handheld object, changing owner only during a handoff focused on the giver. Use walk for travel, open or reveal for discovery. Vary focus, use at least four moods and four actions.
-Three closeups in beats 1, 7, 11 show what is printed on the object. Give each a heading, a name or label, and a concrete detail. Example fields: "BOX OFFICE", "Seat 12B", "May 9, 8 PM". Each stands alone in English. Aim for 1-3 words per field, maximum 16 characters including spaces. Never slice up narration or split a word across fields. If a fact is too long, express it more briefly. Speak the essential clue as it appears, without spoiling later evidence.
-Title 5-12 words under 80 characters. Name an action and its stakes. Teaser sets the dilemma. One specific viewer question ending with ?. Logline includes cause and resolution. Avoid these: {json.dumps([a+' '+b['logline'][:85] for a,b in zip(titles,seen)][::-1])[:1320]}"""
+    recent = json.dumps([a+' '+b['logline'][:75] for a,b in zip(titles,seen)][::-1])[:1100]
+    prompt=f"""Original Mystery Loop short, {queue.topic(n)}. Two adults in America today. {premise(n)}
+Warm male storyteller, close third person, past tense, natural US English. Name {woman} (woman) and {man} (man) early. They are {bond} or another plausible pair. Only these two appear. No other voices, real people, brands, children, violence, advice or fantasy.
+Exactly 12 beats. Each has linked spoken phrases a (4-5 words) and b (5-6 words). Aim for 108-118 words. Vary rhythm. Spell numbers aloud. No stage directions, labels, colons or markdown.
+At the {room}, start with the person and loss, injustice or costly choice in the FIRST phrase. The next phrase adds a contradiction or a concrete stake. Make us care before naming a prop. No setup, vague secrets, stock suspicions or filler. Beats 2-5 show the relationship, a plausible mistaken reading and one clue against it. A decision takes them to the {other} in beat 6. Beat 7 uncovers new evidence. By beat 10 explain who did what and why using that clue. Beat 11 delivers a concrete consequence. Beat 12 echoes the opening in a new light. No moral, cliffhanger or CTA. Understandable by ear alone.
+Show action then reaction. Focus on the acting person. Open close on the affected face. Vary focus, at least four moods and actions. Track one object. Only hand it over with focus on the giver. Walk in beat 6, open or reveal in beat 7.
+Closeups in beats 1, 7, 11 show printed stakes, evidence and consequence in order. Each needs a heading, label and concrete detail. Whole English words or values, 1-3 words per field, max 16 characters including spaces. Never split a word. Speak the key clue when shown.
+Title 5-12 words under 80 characters. First person, lead with who hurt whom or what was lost. No solution, culprit reveal or verdict in title or teaser. Ask a specific viewer question ending with ?. Logline includes cause and ending. Avoid repeating: {recent}"""
     payload=dict(model="gpt-5.4-mini",reasoning_effort="none",max_completion_tokens=1650,
                  response_format=dict(type="json_schema",json_schema=dict(name="narrated",strict=True,schema=schema())),
                  messages=[dict(role='user',content=prompt)])

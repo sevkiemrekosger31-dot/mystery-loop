@@ -53,8 +53,9 @@ def produce():
     state=q.load()
     if state['pending'] or len(state['ready'])>=q.TARGET:raise RuntimeError('Queue unavailable')
     n=state['next']
-    if n in script.BOARDS:
-        story=script.scripted(n)
+    if script.authored(n):
+        # No network request or paid script reservation for an authored episode.
+        story=script.write(state)
     else:
         def generate(_):
             reserve(state)

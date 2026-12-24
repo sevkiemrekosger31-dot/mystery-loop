@@ -37,15 +37,73 @@ class Cinema(unittest.TestCase):
         response.json.return_value={'choices':[{'message':{'content':json.dumps(example())}}]}
         with patch.dict(os.environ,{'OPENAI_API_KEY':'offline'}),patch('requests.post',return_value=response) as post:
             for n in range(17,37):
+                post.reset_mock()
                 s=story.write(dict(next=n,published=[],ready=[]))
                 self.assertEqual(q.topic(n),s['topic'])
                 self.assertEqual([v['show'] for v in s['shots'] if v['show'].startswith('proof')],['proof1','proof2','proof3'])
                 self.assertEqual(2,len({v['room'] for v in s['shots']}))
+                if story.authored(n):
+                    post.assert_not_called()
+                    continue
+                post.assert_called_once()
                 self.assertTrue(post.call_args.args[0].endswith('chat/completions'))
+                request=post.call_args.kwargs['json']
+                self.assertEqual(request['model'],'gpt-5.4-mini')
+                self.assertEqual(request['max_completion_tokens'],1650)
+                self.assertIn(story.premise(n),request['messages'][0]['content'])
         bad=example()
         bad['beats'].pop()
         with self.assertRaises(ValueError):story.prepare(bad,21,[])
         with self.assertRaises(ValueError):story.prepare(example(),21,[example()['title']])
+
+    def test_authored_series_uses_normal_queue_without_api_or_reservation(self):
+        state=dict(next=25,pending=None,published=[],ready=[])
+        with patch.object(q,'load',return_value=state),patch.object(pipeline,'render') as render, \
+             patch.object(pipeline,'reserve') as reserve,patch.object(story,'call') as api:
+            for n in range(25,29):
+                before=copy.deepcopy(state)
+                pipeline.produce()
+                self.assertEqual(state,before)
+                cut=render.call_args.args[0]
+                self.assertEqual((cut['n'],cut['topic'],cut['voice']),(n,q.topic(n),'kokoro-local'))
+                self.assertEqual(len(cut['shots']),24)
+                self.assertEqual(len(set(cut['rooms'])),2)
+                self.assertIn('proof1',[s['show'] for s in cut['shots'][:2]])
+                self.assertEqual([cut['shots'][i]['show'] for i in (10,12,20,23)],
+                                 ['walk','proof2','proof3','finale'])
+                lead=' '.join(s['line'] for s in cut['shots'][:2])
+                self.assertLessEqual(len(lead.split()),11)
+                self.assertTrue(any(name in lead for name in cut['cast']))
+                self.assertTrue(all(4<=len(s['line'].split())<=6 for s in cut['shots']))
+                state['ready'].append(dict(metadata=dict(title=cut['title']),logline=cut['logline']))
+                state['next']+=1
+            self.assertEqual(render.call_count,4)
+            api.assert_not_called()
+            reserve.assert_not_called()
+
+    def test_generated_episode_after_first_takes_still_reserves_once(self):
+        state=dict(next=29,pending=None,published=[],ready=[])
+        response=Mock()
+        response.json.return_value={'choices':[{'message':{'content':json.dumps(example())}}]}
+        with patch.object(q,'load',return_value=state),patch.object(pipeline,'render') as render, \
+             patch.object(pipeline,'reserve') as reserve,patch.object(story,'call',return_value=response) as api, \
+             patch.object(pipeline,'draft',side_effect=lambda state,generate:generate(state)):
+            pipeline.produce()
+            reserve.assert_called_once_with(state)
+            api.assert_called_once()
+            self.assertEqual(render.call_args.args[0]['n'],29)
+
+    def test_avoid_spoiling_verdict_in_title_without_retry(self):
+        data=example()
+        data['title']='Zoe Nearly Fired Max. His Train Ticket Cleared Him.'
+        self.assertEqual(story.prepare(data,21,[])['title'],'Zoe Nearly Fired Max.')
+        data=example()
+        data['title']="The Card That Saved June's Shop"
+        data['beats'][0].update(a='June faced eviction today.',b='Her last payment went missing.')
+        self.assertEqual(story.prepare(data,23,[])['title'],
+                         'June faced eviction today. Her last payment went missing.')
+        for n in range(29,69):
+            self.assertNotEqual(story.premise(n),story.premise(n+20))
 
     def test_long_clue_and_no_truncation(self):
         d=example()
@@ -185,6 +243,7 @@ class Cinema(unittest.TestCase):
             (path/'movie.js').write_text(movie)
             (path/'levels.json').write_text('[]')
             cuts=[story.scripted(n) for n in [14,15,16]]
+            cuts.extend(story.write(dict(next=n,published=[],ready=[])) for n in story.FIRST_TAKES)
             for j,prop in enumerate(story.ITEMS):
                 data=example()
                 data['prop']=prop

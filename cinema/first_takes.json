@@ -1,0 +1,438 @@
+{
+  "25": {
+    "title": "I Wrote This Movie. I Want My Money Back.",
+    "teaser": "Leon asked for a refund during the first joke of his own movie. Ivy looked up at the screen.",
+    "question": "Would you restart the entire premiere for one person?",
+    "logline": "At their premiere Leon cannot follow his own dialogue. Ivy finds the wrong file playing and restarts the film with the promised captions.",
+    "prop": "phone",
+    "lead": "man",
+    "opening": {
+      "heading": "REFUND REQUEST",
+      "top": "Leon",
+      "bottom": "Seat F12"
+    },
+    "discovery": {
+      "heading": "NOW PLAYING",
+      "top": "Opening night",
+      "bottom": "Captions off"
+    },
+    "outcome": {
+      "heading": "RESTART",
+      "top": "From the start",
+      "bottom": "Captions on"
+    },
+    "beats": [
+      {
+        "a": "Leon wanted a refund.",
+        "b": "He’d written the movie himself.",
+        "focus": "man",
+        "action": "read",
+        "mood": "mad"
+      },
+      {
+        "a": "His old classmate Ivy",
+        "b": "had directed their first film.",
+        "focus": "woman",
+        "action": "react",
+        "mood": "shock"
+      },
+      {
+        "a": "During the opening joke,",
+        "b": "her phone lit up again.",
+        "focus": "woman",
+        "action": "inspect",
+        "mood": "worry"
+      },
+      {
+        "a": "“I missed my own punchline.”",
+        "b": "Ivy looked at the screen.",
+        "focus": "woman",
+        "action": "read",
+        "mood": "doubt"
+      },
+      {
+        "a": "Leon, who was deaf,",
+        "b": "had timed every caption himself.",
+        "focus": "man",
+        "action": "point",
+        "mood": "worry"
+      },
+      {
+        "a": "They hurried upstairs together",
+        "b": "to check the projection booth.",
+        "focus": "man",
+        "action": "walk",
+        "mood": "worry"
+      },
+      {
+        "a": "The screen said captions off.",
+        "b": "Ivy had loaded the wrong version.",
+        "focus": "woman",
+        "action": "reveal",
+        "mood": "shock"
+      },
+      {
+        "a": "By then they’d missed",
+        "b": "twelve minutes of the movie.",
+        "focus": "woman",
+        "action": "inspect",
+        "mood": "worry"
+      },
+      {
+        "a": "Leon typed a message.",
+        "b": "“Just switch them on now.”",
+        "focus": "man",
+        "action": "read",
+        "mood": "still"
+      },
+      {
+        "a": "Ivy typed right back.",
+        "b": "“You missed your best joke.”",
+        "focus": "woman",
+        "action": "react",
+        "mood": "smile"
+      },
+      {
+        "a": "She restarted with captions.",
+        "b": "This time Leon laughed first.",
+        "focus": "woman",
+        "action": "point",
+        "mood": "grin"
+      },
+      {
+        "a": "His next message read,",
+        "b": "“Keep the money. I want popcorn.”",
+        "focus": "man",
+        "action": "read",
+        "mood": "grin"
+      }
+    ]
+  },
+  "26": {
+    "title": "My Coworker Walked Six Miles Home After Every Shift",
+    "teaser": "Sam called his nightly walk marathon training. Then Rosa saw the last bus leave.",
+    "question": "What would you have said to Sam at the bus stop?",
+    "logline": "Sam jokes about walking home to avoid asking for help. Rosa learns the last bus leaves before closing, and they arrange a shift swap that helps them both.",
+    "prop": "phone",
+    "lead": "man",
+    "opening": {
+      "heading": "WALK HOME",
+      "top": "Six miles",
+      "bottom": "Every night"
+    },
+    "discovery": {
+      "heading": "LAST BUS",
+      "top": "9:55 PM",
+      "bottom": "No later trips"
+    },
+    "outcome": {
+      "heading": "NEW SHIFTS",
+      "top": "Sam opens",
+      "bottom": "Rosa closes"
+    },
+    "beats": [
+      {
+        "a": "Sam walked six miles home.",
+        "b": "He called it marathon training.",
+        "focus": "man",
+        "action": "inspect",
+        "mood": "grin"
+      },
+      {
+        "a": "His shift at the laundromat",
+        "b": "ended just after dark each night.",
+        "focus": "man",
+        "action": "react",
+        "mood": "still"
+      },
+      {
+        "a": "His coworker Rosa asked",
+        "b": "which race he’d signed up for.",
+        "focus": "woman",
+        "action": "point",
+        "mood": "smile"
+      },
+      {
+        "a": "“The one with no medals.”",
+        "b": "He always had a joke.",
+        "focus": "man",
+        "action": "react",
+        "mood": "grin"
+      },
+      {
+        "a": "One night, he stopped",
+        "b": "laughing halfway through his answer.",
+        "focus": "man",
+        "action": "hide",
+        "mood": "worry"
+      },
+      {
+        "a": "Rosa walked beside him",
+        "b": "to the nearest bus stop.",
+        "focus": "woman",
+        "action": "walk",
+        "mood": "still"
+      },
+      {
+        "a": "Last bus, nine fifty-five.",
+        "b": "They locked up at ten.",
+        "focus": "woman",
+        "action": "read",
+        "mood": "shock"
+      },
+      {
+        "a": "“Why didn’t you tell me?”",
+        "b": "Sam finally put his phone down.",
+        "focus": "man",
+        "action": "hide",
+        "mood": "worry"
+      },
+      {
+        "a": "“You love opening shifts.",
+        "b": "I couldn’t take yours away.”",
+        "focus": "man",
+        "action": "react",
+        "mood": "worry"
+      },
+      {
+        "a": "Rosa stared at him.",
+        "b": "“I’ve wanted evenings since May.”",
+        "focus": "woman",
+        "action": "react",
+        "mood": "doubt"
+      },
+      {
+        "a": "They swapped their shifts.",
+        "b": "Sam opened. Rosa closed instead.",
+        "focus": "woman",
+        "action": "reveal",
+        "mood": "smile"
+      },
+      {
+        "a": "Sam texted from the bus.",
+        "b": "“New record. Home in twelve minutes.”",
+        "focus": "man",
+        "action": "read",
+        "mood": "grin"
+      }
+    ]
+  },
+  "27": {
+    "title": "He Called Off Our Wedding. Why Keep Both Honeymoon Tickets?",
+    "teaser": "After the breakup, June saw her honeymoon itinerary on Noah’s phone. Two seats were still booked.",
+    "question": "Would you have asked about the second seat or the date it was booked?",
+    "logline": "June spots two honeymoon seats after Noah cancels their wedding. He switched passengers to his ex before June paid the balance. She shows him the date and gets her share back.",
+    "prop": "phone",
+    "lead": "woman",
+    "opening": {
+      "heading": "Honeymoon",
+      "top": "Two passengers",
+      "bottom": "Confirmed"
+    },
+    "discovery": {
+      "heading": "Name change",
+      "top": "May 12",
+      "bottom": "Seat 2B"
+    },
+    "outcome": {
+      "heading": "Transfer",
+      "top": "To June",
+      "bottom": "$900 received"
+    },
+    "beats": [
+      {
+        "a": "Noah canceled their wedding.",
+        "b": "He kept both honeymoon tickets.",
+        "focus": "man",
+        "action": "read",
+        "mood": "still"
+      },
+      {
+        "a": "June saw the booking",
+        "b": "on his phone that Wednesday.",
+        "focus": "woman",
+        "action": "inspect",
+        "mood": "shock"
+      },
+      {
+        "a": "They still took the same",
+        "b": "train to work every morning.",
+        "focus": "woman",
+        "action": "react",
+        "mood": "worry"
+      },
+      {
+        "a": "“I couldn’t get a refund,”",
+        "b": "he said, covering the screen.",
+        "focus": "man",
+        "action": "hide",
+        "mood": "worry"
+      },
+      {
+        "a": "June pointed at the date.",
+        "b": "“When did you last check?”",
+        "focus": "woman",
+        "action": "point",
+        "mood": "doubt"
+      },
+      {
+        "a": "They stepped onto the platform.",
+        "b": "Noah finally showed her everything.",
+        "focus": "man",
+        "action": "walk",
+        "mood": "still"
+      },
+      {
+        "a": "His ex had replaced June.",
+        "b": "The change was dated May twelfth.",
+        "focus": "man",
+        "action": "reveal",
+        "mood": "shock"
+      },
+      {
+        "a": "June had paid the balance",
+        "b": "on May fifteenth, three days later.",
+        "focus": "woman",
+        "action": "read",
+        "mood": "mad"
+      },
+      {
+        "a": "“You let me pay",
+        "b": "for her honeymoon?” Noah nodded.",
+        "focus": "woman",
+        "action": "react",
+        "mood": "mad"
+      },
+      {
+        "a": "He started explaining himself.",
+        "b": "June held out her phone.",
+        "focus": "woman",
+        "action": "point",
+        "mood": "still"
+      },
+      {
+        "a": "Nine hundred dollars came through.",
+        "b": "She checked the transfer twice.",
+        "focus": "woman",
+        "action": "inspect",
+        "mood": "still"
+      },
+      {
+        "a": "Noah suggested staying friends.",
+        "b": "June switched trains the next morning.",
+        "focus": "man",
+        "action": "react",
+        "mood": "still"
+      }
+    ]
+  },
+  "28": {
+    "title": "My Brother Got Dad’s Boat. I Got a Stack of Receipts.",
+    "teaser": "Their father had saved four years of receipts in an envelope with Mae’s name on it. Ellis had never seen them.",
+    "question": "Would you have kept the boat after reading that last line?",
+    "logline": "Mae thinks her father left her only old receipts. A final page records her unpaid work. Ellis shares the boat’s earnings and gives her the first check.",
+    "prop": "letter",
+    "lead": "woman",
+    "opening": {
+      "heading": "Dad’s papers",
+      "top": "For Mae",
+      "bottom": "Four years"
+    },
+    "discovery": {
+      "heading": "Unpaid wages",
+      "top": "Mae",
+      "bottom": "$8,400"
+    },
+    "outcome": {
+      "heading": "First check",
+      "top": "For Mae",
+      "bottom": "$600"
+    },
+    "beats": [
+      {
+        "a": "Ellis inherited Dad’s boat.",
+        "b": "Mae got four years of receipts.",
+        "focus": "woman",
+        "action": "read",
+        "mood": "shock"
+      },
+      {
+        "a": "At the lighthouse desk,",
+        "b": "she emptied the whole envelope.",
+        "focus": "woman",
+        "action": "open",
+        "mood": "worry"
+      },
+      {
+        "a": "Every slip showed a Saturday.",
+        "b": "Every signature belonged to her.",
+        "focus": "woman",
+        "action": "inspect",
+        "mood": "doubt"
+      },
+      {
+        "a": "She’d worked those weekends",
+        "b": "selling tickets for Dad’s boat tours.",
+        "focus": "woman",
+        "action": "read",
+        "mood": "still"
+      },
+      {
+        "a": "“He never paid you?”",
+        "b": "Ellis had always assumed otherwise.",
+        "focus": "man",
+        "action": "react",
+        "mood": "shock"
+      },
+      {
+        "a": "They walked to the pier",
+        "b": "and unfolded the last page.",
+        "focus": "woman",
+        "action": "walk",
+        "mood": "worry"
+      },
+      {
+        "a": "Dad had written “unpaid wages.”",
+        "b": "Eight thousand four hundred dollars.",
+        "focus": "woman",
+        "action": "reveal",
+        "mood": "shock"
+      },
+      {
+        "a": "“He knew what he owed.”",
+        "b": "Mae sat down beside Ellis.",
+        "focus": "woman",
+        "action": "react",
+        "mood": "still"
+      },
+      {
+        "a": "Ellis offered to sell.",
+        "b": "She shook her head slowly.",
+        "focus": "man",
+        "action": "point",
+        "mood": "worry"
+      },
+      {
+        "a": "“What does one Saturday earn?”",
+        "b": "“About six hundred after expenses.”",
+        "focus": "man",
+        "action": "react",
+        "mood": "doubt"
+      },
+      {
+        "a": "The following Saturday, Ellis",
+        "b": "handed her the first check.",
+        "focus": "man",
+        "action": "hand",
+        "mood": "smile"
+      },
+      {
+        "a": "Mae turned the receipt over.",
+        "b": "“Thirteen more Saturdays,” she wrote.",
+        "focus": "woman",
+        "action": "read",
+        "mood": "smile"
+      }
+    ]
+  }
+}

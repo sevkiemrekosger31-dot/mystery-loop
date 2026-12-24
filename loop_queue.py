@@ -39,6 +39,12 @@ DELIVERY_TITLES = {
         "Zoe Suspected Max. His Train Ticket Pointed to a Thief.",
     (22, "6433212bee545c2e708a794a093fa2b60efbb256452223706479e0d8a1cd6aaa"):
         "Why Did Nina Keep Handing Over the Same Cracked Phone?",
+    (22, "b853a1bdb0f54e259fc74a7c06a3c5d86771c6d6bf8c78b55d606f5ffb0e287f"):
+        "My Cousin Asked Me to Be His Alibi. We Really Went Fishing.",
+    (23, "7260dfc5fadf37167392d56842e519e8a8aed1c6cc2c8888994b8a14c0229ff2"):
+        "He Snatched the Card I Needed to Keep My Bookshop",
+    (24, "e3504af1fa564c085c7e0d05f3e8a49e201b8a6baf25943e923f4c5215bea91b"):
+        "Was My Brother About to Cost Us the Sale?",
 }
 
 
