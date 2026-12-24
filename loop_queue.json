@@ -1,5 +1,5 @@
 {
-  "next": 27,
+  "next": 28,
   "ready": [
     {
       "n": 24,
@@ -48,6 +48,22 @@
       "artifact": 17790325141,
       "run": 51637696036,
       "created": "2026-12-24T17:54:52.335623+00:00"
+    },
+    {
+      "n": 27,
+      "topic": "Betrayal and infidelity",
+      "metadata": {
+        "title": "He Called Off Our Wedding. Why Keep Both Honeymoon Tickets?",
+        "description": "After the breakup, June saw her honeymoon itinerary on Noah’s phone. Two seats were still booked.\n\nWould you have asked about the second seat or the date it was booked?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Betrayal #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "June spots two honeymoon seats after Noah cancels their wedding. He switched passengers to his ex before June paid the balance. She shows him the date and gets her share back.",
+      "sha256": "6e73d7f1ab1e95a1a3875ccfbd0332196afe29ea5d6e575b2ae48d18890b87b8",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 17807653462,
+      "run": 51684092198,
+      "created": "2026-12-24T23:14:37.338364+00:00"
     }
   ],
   "published": [
