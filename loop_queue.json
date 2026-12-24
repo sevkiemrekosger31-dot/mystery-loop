@@ -182,7 +182,12 @@
       "status": "public"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 22,
+    "slot": "2026-12-24-12",
+    "run": "51637696036",
+    "title": "My Cousin Asked Me to Be His Alibi. We Really Went Fishing."
+  },
   "restocking": true,
   "archived": [
     {
