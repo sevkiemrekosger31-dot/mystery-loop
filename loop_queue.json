@@ -242,7 +242,12 @@
       "status": "public"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 25,
+    "slot": "2026-12-25-19",
+    "run": "51862086375",
+    "title": "I Wrote This Movie. I Want My Money Back."
+  },
   "restocking": false,
   "archived": [
     {
