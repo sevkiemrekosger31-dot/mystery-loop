@@ -233,7 +233,12 @@
       "publish_at": "2026-12-25T00:00:00Z"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 24,
+    "slot": "2026-12-25-12",
+    "run": "51824505574",
+    "title": "Was My Brother About to Cost Us the Sale?"
+  },
   "restocking": false,
   "archived": [
     {
