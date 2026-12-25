@@ -237,7 +237,7 @@
     }
   ],
   "pending": null,
-  "restocking": false,
+  "restocking": true,
   "archived": [
     {
       "n": 2,
@@ -311,6 +311,6 @@
     }
   ],
   "stick_attempts": {
-    "2026-12": 30
+    "2026-12": 31
   }
 }
