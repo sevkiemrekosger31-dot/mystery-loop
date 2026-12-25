@@ -1,5 +1,5 @@
 {
-  "next": 29,
+  "next": 30,
   "ready": [
     {
       "n": 25,
@@ -64,6 +64,22 @@
       "artifact": 17808134447,
       "run": 51684092198,
       "created": "2026-12-24T23:16:56.137288+00:00"
+    },
+    {
+      "n": 29,
+      "topic": "Revenge and justice",
+      "metadata": {
+        "title": "Ivy Lost Her Shift to Leon’s Broken Promise",
+        "description": "Ivy lost her shift money after Leon’s promise fell through. What did his own receipt prove at the bookshop?\n\nWhat did Leon’s own receipt prove at the bookshop?\n\nMystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Justice #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "Ivy thought Leon broke a promise and cost her shift work, but his own paperwork and a bookshop receipt showed who had delayed the payment and how the loss could reverse without a fight.",
+      "sha256": "b89e216dad1465a5145a6599473b4a550ce0098c32a30fa03cd2a30907ffaaf2",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 17863713179,
+      "run": 51824505574,
+      "created": "2026-12-25T17:52:43.338162+00:00"
     }
   ],
   "published": [
@@ -227,7 +243,7 @@
     }
   ],
   "pending": null,
-  "restocking": true,
+  "restocking": false,
   "archived": [
     {
       "n": 2,
