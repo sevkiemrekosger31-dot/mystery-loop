@@ -236,7 +236,12 @@
       "publish_at": "2026-12-26T00:00:00Z"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 26,
+    "slot": "manual-26-51981882668",
+    "run": "51981882668",
+    "title": "My Coworker Walked Six Miles Home After Every Shift"
+  },
   "restocking": true,
   "archived": [
     {
