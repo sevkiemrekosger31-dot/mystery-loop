@@ -1,0 +1,84 @@
+name: Deliver only the approved Mystery Loop episode 26
+on:
+  push:
+    branches: [deliver-ready-26-20261226]
+    paths: ['.github/workflows/deliver-ready-26.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mystery-loop-full-automation
+  cancel-in-progress: false
+jobs:
+  send:
+    if: github.event.before == '6e200b6d25792f652c36fa92139ee80fb37c67d5' && github.run_attempt == 1 && vars.ML_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Use unchanged production scripts and a separate one-time sender
+        run: |
+          set -euo pipefail
+          cp upload_youtube.py send_26.py
+          git fetch --no-tags --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = 6e200b6d25792f652c36fa92139ee80fb37c67d5
+          git checkout --detach FETCH_HEAD
+          test "$(git hash-object loop_queue.json)" = 3e104a2aa809b6bbd4b9a44f25e02d279932eb49
+          test "$(git hash-object release_clock.py)" = 74cf066324d8787f63b8f6d055745cf71bcdc3d3
+          test "$(git hash-object loop_save.sh)" = 19a65c5947adcc63da9de0fea46678c831074ab8
+          test "$(git hash-object loop_queue.py)" = 1a047e6d464d2eefbbd66e2205584941899b21d9
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51637696036
+          artifact-ids: '17790325141'
+          merge-multiple: true
+          path: delivery
+      - name: Check existing episode, captions, identity and complete queue
+        run: |
+          set -euo pipefail
+          python -m cinema.check
+          python - <<'PY'
+          import loop_queue as q
+          state = q.load()
+          row = state['ready'][0]
+          assert state['pending'] is None and [t['n'] for t in state['ready']] == [26,27,28,29]
+          assert row['n']==26 and row['run']==51637696036 and row['artifact']==17790325141
+          assert q.checksum("delivery/short.mp4")==row['sha256']=='a9f3604557f76923ea087da18d626573eb20940f4dea2e036227f100710e0411'
+          assert not any(x['n']==26 or x.get('title')==q.delivery_title(row) for x in state['published'])
+          PY
+          python -m pip install -q -c requirements.txt google-api-python-client google-auth google-auth-httplib2 requests
+      - name: Verify channel before reservation
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: python upload_youtube.py --check-channel
+      - name: Reserve only queue entry 26
+        run: |
+          set -euo pipefail
+          SLOT="manual-26-$GITHUB_RUN_ID" python loop_queue.py reserve
+          bash loop_save.sh 'reserve requested episode 26 only'
+      - name: Deliver the reserved MP4 once and verify public visibility
+        env:
+          YOUTUBE_PRIVACY: public
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: |
+          set -euo pipefail
+          python send_26.py delivery/short.mp4 upload.json
+          python loop_queue.py confirm
+          bash loop_save.sh 'confirm episode 26 and preserve the automatic break'
+      - name: Keep delivery receipt
+        if: always() && hashFiles('youtube_upload_result.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: youtube_upload_result.json
+          retention-days: 30

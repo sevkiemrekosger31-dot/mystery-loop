@@ -1,6 +1,6 @@
 
 import os
-from release_clock import delivery, verified
+from release_clock import verified
 import sys
 import json
 from pathlib import Path
@@ -181,7 +181,25 @@ def main():
     slot = metadata.get("delivery_slot")
     if os.getenv("PLANNED_RELEASE") and os.environ["PLANNED_RELEASE"] != slot:
         raise RuntimeError("Reserved episode and upload window differ")
-    plan = delivery(privacy)
+    # One manual delivery of the already completed #26 during the user break.
+    # This branch is isolated from the scheduled workflow and never refills stock.
+    from loop_queue import load, checksum, delivery_title
+    state = load()
+    row = state["ready"][0]
+    run = os.environ["GITHUB_RUN_ID"]
+    expected = "manual-26-" + run
+    if (os.environ.get("GITHUB_REF") != "refs/heads/deliver-ready-26-20261226"
+            or os.environ.get("GITHUB_EVENT_NAME") != "push"
+            or os.environ.get("GITHUB_RUN_ATTEMPT") != "1"
+            or os.getenv("PLANNED_RELEASE") or privacy != "public" or slot != expected
+            or row["n"] != 26 or row["artifact"] != 17790325141
+            or row["sha256"] != "a9f3604557f76923ea087da18d626573eb20940f4dea2e036227f100710e0411"
+            or checksum(video_path) != row["sha256"]
+            or metadata != dict(row["metadata"],title=delivery_title(row),delivery_slot=expected)
+            or state["pending"] != dict(n=26,slot=expected,run=run,title=title)
+            or any(p["n"] == 26 or p["title"] == title for p in state["published"])):
+        raise RuntimeError("Not the single authorized queue release")
+    plan = dict(privacyStatus="public")
     body = {
         "snippet": {
             "title": title,
