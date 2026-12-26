@@ -254,24 +254,58 @@ def schema():
                opening=card,discovery=card,outcome=card,
                beats=dict(type="array",minItems=12,maxItems=12,items=pair))
 
+def repeated_plot(logline, seen):
+    # Check the actual conflict and resolution, including unpublished masters.
+    # A changed headline, punctuation or two new names can hide a rerun.
+    def words(text):
+        return re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKC", text).casefold())
+    current = words(logline)
+    for item in seen:
+        old = words(item.get("logline", ""))
+        if old and current == old:
+            return True
+        if min(len(current), len(old)) >= 12:
+            common = set(current) & set(old)
+            if len(common) >= 10 and difflib.SequenceMatcher(
+                    None, current, old, autojunk=False).ratio() >= .81:
+                return True
+    return False
+
+
+def ending_direction(n):
+    return (
+        "A refusal protects someone but closes a door.",
+        "Resolve it by returning something the lead could have kept.",
+        "The harmed person sets the terms of a new agreement.",
+        "The person who benefited must undo the damage in public.",
+        "A shared repair changes who controls the next decision.",
+        "The lead keeps one promise at the cost of another.",
+        "Someone gives up a real advantage to correct a mistake.",
+    )[(n-1) % 7]
+
+
 def write(state):
     n=state['next']
     if n in BOARDS:return scripted(n)
-    seen=(state['published']+state['ready'])[-12:]
+    seen=(state['published']+state['ready'])[-45:]
     titles=[x.get('title') or (queue.delivery_title(x) if 'sha256' in x else x['metadata']['title'])
             for x in seen]
     if n in FIRST_TAKES:
         return prepare(dict(FIRST_TAKES[n]),n,titles)
     man,woman,bond=casting(n)
     room,other=locations(n)
-    recent = json.dumps([a+' '+b['logline'][:75] for a,b in zip(titles,seen)][::-1])[:1100]
+    # Show the writer how previous stories ended. Opening fragments alone
+    # were encouraging new settings for the same last-minute refunds.
+    recent = json.dumps([r['logline'] if len(r['logline']) <= 168 else
+                         r['logline'][:74]+'…'+r['logline'][-88:]
+                         for r in reversed(seen[-5:])], ensure_ascii=False)[:880]
     prompt=f"""Original Mystery Loop short, {queue.topic(n)}. Two adults in America today. {premise(n)}
 Warm male storyteller, close third person, past tense, natural US English. Name {woman} (woman) and {man} (man) early. They are {bond} or another plausible pair. Only these two appear. No other voices, real people, brands, children, violence, advice or fantasy.
 Exactly 12 beats. Each has linked spoken phrases a (4-5 words) and b (5-6 words). Aim for 108-118 words. Vary rhythm. Spell numbers aloud. No stage directions, labels, colons or markdown.
-At the {room}, start with the person and loss, injustice or costly choice in the FIRST phrase. The next phrase adds a contradiction or a concrete stake. Make us care before naming a prop. No setup, vague secrets, stock suspicions or filler. Beats 2-5 show the relationship, a plausible mistaken reading and one clue against it. A decision takes them to the {other} in beat 6. Beat 7 uncovers new evidence. By beat 10 explain who did what and why using that clue. Beat 11 delivers a concrete consequence. Beat 12 echoes the opening in a new light. No moral, cliffhanger or CTA. Understandable by ear alone.
+At the {room}, name the person and costly loss in phrase one, a contradiction in phrase two. Beats 2-5 show the bond, a plausible misunderstanding and contrary clue. Walk to the {other} by choice in beat 6. Beat 7 reveals evidence. By 10 explain who did what and why. Show the cost in 11. Ending idea: {ending_direction(n)} Beat 12 reinterprets the opening. Clear by ear. No filler, moral, shock bait, cliffhanger or CTA.
 Show action then reaction. Focus on the acting person. Open close on the affected face. Vary focus, at least four moods and actions. Track one object. Only hand it over with focus on the giver. Walk in beat 6, open or reveal in beat 7.
 Closeups in beats 1, 7, 11 show printed stakes, evidence and consequence in order. Each needs a heading, label and concrete detail. Whole English words or values, 1-3 words per field, max 16 characters including spaces. Never split a word. Speak the key clue when shown.
-Title 5-12 words under 80 characters. First person, lead with who hurt whom or what was lost. No solution, culprit reveal or verdict in title or teaser. Ask a specific viewer question ending with ?. Logline includes cause and ending. Avoid repeating: {recent}"""
+Title 5-12 words under 80 characters. First person, lead with who hurt whom or what was lost. No solution, culprit reveal or verdict in title or teaser. Ask a specific viewer question ending with ?. Logline gives cause and ending. Avoid these conflicts AND outcomes: {recent}"""
     payload=dict(model="gpt-5.4-mini",reasoning_effort="none",max_completion_tokens=1650,
                  response_format=dict(type="json_schema",json_schema=dict(name="narrated",strict=True,schema=schema())),
                  messages=[dict(role='user',content=prompt)])
@@ -283,7 +317,11 @@ Title 5-12 words under 80 characters. First person, lead with who hurt whom or w
         r.raise_for_status()
         answer=r.json()['choices'][0]
         if answer['message'].get('refusal'):raise ValueError("Script request declined")
-        try:return prepare(json.loads(answer['message']['content']),n,titles)
+        try:
+            cut = prepare(json.loads(answer['message']['content']),n,titles)
+            if repeated_plot(cut['logline'], seen):
+                raise ValueError("Repeated story. Change the conflict, evidence, decision and outcome across all beats.")
+            return cut
         except (TypeError,ValueError,KeyError) as e:
             if attempt:raise
             # Return the rejected draft for targeted repair, within the existing two calls.

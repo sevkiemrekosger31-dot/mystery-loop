@@ -18,6 +18,25 @@ def example():
     return data
 
 class Cinema(unittest.TestCase):
+    def test_ready_story_cannot_be_resold_with_a_new_title(self):
+        prior = dict(metadata=dict(title="Unrelated headline"), logline=example()["logline"])
+        state = dict(next=30, published=[], ready=[prior])
+        new = example()
+        new["logline"] = "A daughter finds two keys and gives the boat to her brother."
+        def reply(d):
+            result = Mock()
+            result.json.return_value = {"choices":[{"message":{"content":json.dumps(d)}}]}
+            return result
+        with patch.object(story,"call",side_effect=[reply(example()),reply(new)]) as post:
+            self.assertEqual(story.write(state)["logline"],new["logline"])
+            self.assertEqual(post.call_count,2)
+            messages = post.call_args.kwargs["json"]["messages"]
+            self.assertIn(prior["logline"][-30:], messages[0]["content"])
+            self.assertIn("Repeated story", messages[-1]["content"])
+        old = "Max sold his bakery to pay off a loan and lost the shop to a business partner."
+        self.assertTrue(story.repeated_plot(old.replace("Max","Joe"),[dict(logline=old)]))
+        self.assertEqual(len({story.ending_direction(i) for i in range(7)}),7)
+
     def test_local_voice(self):
         self.assertEqual(audio.MIX,{'am_michael':.44,'am_fenrir':.39,'am_puck':.17})
         with patch('requests.post',side_effect=AssertionError('No network on written stories')):
