@@ -19,6 +19,15 @@ PROBES = {'23 6 * * *': (12, True),
 HOURS = sorted({hour for hour, lead in PROBES.values()})
 HISTORY = False
 
+# One-time break. Check both the run time and the intended release time
+# so a delayed run cannot backfill a skipped window after the break.
+PAUSE_START = datetime(2026, 12, 26, 7, 32, tzinfo=UTC)
+PAUSE_END = PAUSE_START + timedelta(hours=48)
+
+
+def paused(instant):
+    return PAUSE_START <= instant < PAUSE_END
+
 
 def parse(stamp):
     result = datetime.fromisoformat(stamp.replace('Z', '+00:00'))
@@ -67,11 +76,15 @@ def choose(cron, created, now):
 
 def delivery(privacy, now=None):
     """Called immediately before insert, after rendering and all checks."""
+    now = now or datetime.now(UTC)
+    if paused(now):
+        raise RuntimeError('Uploads paused until ' + PAUSE_END.isoformat())
     key = os.getenv('PLANNED_RELEASE', '')
     if not key or privacy != 'public':
         return {'privacyStatus': privacy}
     due = target(key)
-    now = now or datetime.now(UTC)
+    if paused(due):
+        raise RuntimeError('Skipped release during the pause. No YouTube request sent.')
     if now >= due:
         if current(now) != key:
             raise RuntimeError('Expired release. No YouTube request sent.')
@@ -102,6 +115,8 @@ def api(path):
 
 
 def decide(env, now):
+    if paused(now):
+        return False, '', 'Production and uploads paused until ' + PAUSE_END.isoformat()
     event = env['GITHUB_EVENT_NAME']
     requested = env.get('RECOVER', '')
     if not HISTORY and event != 'schedule' and not requested:
@@ -118,6 +133,8 @@ def decide(env, now):
         key = None
     if not key:
         return False, '', 'Expired or unconfirmed release'
+    if paused(target(key)):
+        return False, '', 'Release skipped during the pause'
     return True, key, 'Target UTC ' + target(key).isoformat()
 
 
