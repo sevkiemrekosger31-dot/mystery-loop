@@ -335,23 +335,9 @@ from daylight import shot as perform
 def frame(s,i,n,t,p,talking,caption,progress=0,elapsed=0):
     return perform(actor,s,i,n,t,p,talking,caption,progress,elapsed)
 
-TOPIC_TAGS = dict(J='Justice', B='Betrayal', F='FamilySecrets', S='SecretLives',
-                  E='EmotionalStories', P='Psychology')
+def description(story, n):
+    return q.story_description(story, n)
 
-def description(story,n):
-    def clean(value):
-        return ' '.join(str(value or '').translate(str.maketrans('', '', '<>#')).split())
-    teaser=clean(story.get('teaser'))
-    if not teaser or len(teaser)>220:
-        teaser=clean(story['shots'][0]['line'])
-    question=clean(story.get('question'))
-    if not question.endswith('?') or len(question)>140:
-        question='What would you have done in their shoes?'
-    tag=TOPIC_TAGS[q.ORDER[(n-1)%len(q.ORDER)]]
-    return '\n\n'.join([teaser,question,
-        'Mystery Loop tells original animated stories about secrets, relationships and the little things we misunderstand. Subscribe for more short stories.',
-        'Fictional story with AI-generated voices.',
-        f'#Shorts #StickFigureAnimation #{tag} #MysteryLoop'])
 
 def render(story,n,fixture=False):
     if OUT.exists():shutil.rmtree(OUT)

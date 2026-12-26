@@ -20,12 +20,12 @@ def upload_privacy():
     return requested
 
 
-def verify_receipt(video_id, channel, requested, read_status, plan=None, slot=None):
+def verify_receipt(video_id, channel, requested, read_status, plan=None, slot=None, description_confirmed=None):
     """Persist the ID immediately. Poll only the read endpoint, never insert again."""
     receipt = dict(video_id=video_id, video_url=f"https://youtu.be/{video_id}",
                    channel_id=channel, requested_privacy=requested, privacy="unknown",
                    run=os.getenv("GITHUB_RUN_ID"),slot=slot or os.getenv("PLANNED_RELEASE"),
-                   verified=False)
+                   verified=False, description_confirmed=description_confirmed)
     plan = plan or {"privacyStatus": requested}
     path = Path("youtube_upload_result.json")
 
@@ -174,8 +174,17 @@ def main():
     if len(title) > 100:
         raise ValueError("YouTube title exceeds 100 characters.")
 
-    if not isinstance(description, str):
-        raise ValueError("Video description must be a string.")
+    if not isinstance(description, str) or not description.strip() or len(description.encode()) > 5000:
+        raise ValueError("Missing or invalid video description.")
+    if metadata.get('delivery_slot'):
+        import loop_queue as queue
+        state = queue.load()
+        pending = state.get('pending') or {}
+        if (not state['ready'] or pending.get('n') != state['ready'][0]['n']
+                or pending.get('slot') != metadata['delivery_slot']
+                or metadata != queue.delivery_metadata(state['ready'][0], video_path.parent,
+                                                       metadata['delivery_slot'])):
+            raise RuntimeError('Upload details differ from the reserved episode')
 
     privacy = upload_privacy()
     slot = metadata.get("delivery_slot")
@@ -238,7 +247,10 @@ def main():
         except OSError:
             return None
 
-    verify_receipt(video_id, actual_channel, privacy, read_status, plan, slot)
+    description_ok = ' '.join(str((response.get('snippet') or {}).get('description') or '').split()) == ' '.join(description.split())
+    verify_receipt(video_id, actual_channel, privacy, read_status, plan, slot, description_ok)
+    if not description_ok:
+        print('::warning::YouTube did not confirm this description. Check the existing upload in Studio. Do not upload again.')
     print("Verified YouTube delivery:", plan, flush=True)
 
 

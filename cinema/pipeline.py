@@ -43,7 +43,7 @@ def render(story,raw=None):
     subprocess.run(['bash','cinema/encode.sh',str(story['frames'])],check=True)
     verify(OUT/'short.mp4',story)
     n=story['n']
-    desc=description(story,n).replace('Fictional story with AI-generated voices.', 'Original animated fiction. Narrated with Kokoro AI.')
+    desc=description(story,n)
     item=dict(n=n,topic=q.topic(n),metadata=dict(title=story['title'],description=desc,synthetic=True),
               logline=story['logline'],sha256=q.checksum(OUT/'short.mp4'),format=script.VERSION,voice='kokoro-local')
     (OUT/'item.json').write_text(json.dumps(item,indent=2))

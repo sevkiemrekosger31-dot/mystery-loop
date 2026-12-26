@@ -10,6 +10,31 @@ from unittest.mock import patch
 import loop_queue as q
 
 class LoopTest(unittest.TestCase):
+    def test_queued_description_uses_this_story_without_repeating_the_question(self):
+        story = dict(n=29, title='The shift', voice='kokoro-local',
+                     teaser='Ivy lost a shift at the bookshop. What did the receipt prove?',
+                     question='What did that bookshop receipt prove?',
+                     shots=[dict(line='Ivy lost a shift at the bookshop.'),
+                            dict(line='Leon had a receipt in his pocket.')])
+        item = dict(n=29, sha256='movie', metadata=dict(title=story['title'],description='old'))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'story.json'
+            path.write_text(json.dumps(story))
+            desc = q.delivery_metadata(item, directory, 'slot')['description']
+            self.assertTrue(desc.startswith(story['teaser']))
+            self.assertEqual(desc.count('?'), 1)
+            self.assertIn('Kokoro AI', desc)
+            self.assertEqual(item['metadata']['description'], 'old')
+            for bad in ('', 'An airplane left Paris and landed at the London airport.'):
+                story['teaser'] = bad
+                path.write_text(json.dumps(story))
+                desc = q.delivery_metadata(item, directory, 'slot')['description']
+                self.assertTrue(desc.startswith(story['shots'][0]['line']))
+                self.assertNotIn('airplane', desc)
+            story['n'] = 30
+            path.write_text(json.dumps(story))
+            self.assertRaises(ValueError, q.delivery_metadata, item, directory, 'slot')
+
     def test_categories(self):
         for start in range(1,121,20):
             self.assertEqual(Counter(q.topic(n) for n in range(start,start+20)),
@@ -77,7 +102,7 @@ class LoopTest(unittest.TestCase):
                     Path(name+"/short.mp4").write_bytes(b"test only")
                 q.main("refill")
                 for i in range(1,6):
-                    Path("render/item.json").write_text(json.dumps(dict(n=i,topic=q.topic(i),metadata=dict(title=str(i)),
+                    Path("render/item.json").write_text(json.dumps(dict(n=i,topic=q.topic(i),metadata=dict(title=str(i),description=f"Story {i} at the station."),
                         sha256=q.checksum("render/short.mp4"),logline="test")))
                     q.main("enqueue")
                 self.assertEqual(q.deficit(q.load()),0)

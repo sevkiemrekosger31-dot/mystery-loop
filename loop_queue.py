@@ -1,6 +1,7 @@
 """Mystery Loop • durable FIFO. Only the MP4 lives in Actions artifacts."""
 import json
 import hashlib
+import re
 import os
 import subprocess
 import sys
@@ -50,6 +51,56 @@ DELIVERY_TITLES = {
 
 def delivery_title(item):
     return DELIVERY_TITLES.get((item["n"], item["sha256"]), item["metadata"]["title"])
+
+
+def story_description(story, n):
+    """Build a spoiler-free intro from the same shots used for speech and captions."""
+    def clean(value):
+        return ' '.join(re.sub(r'[<>#]', '', value).split()) if isinstance(value, str) else ''
+    def terms(value):
+        return set(re.findall(r"[a-z0-9]{4,}", value.casefold())) - {
+            'when', 'would', 'about', 'that', 'there', 'this', 'what', 'their', 'with',
+            'your', 'they', 'just', 'then', 'have', 'story', 'from', 'watch', 'could'}
+    lines = [clean(shot['line']) for shot in story['shots']]
+    spoken = terms(' '.join(lines))
+    if not spoken or story.get('n', n) != n:
+        raise ValueError('Wrong or empty episode narration')
+    teaser = clean(story.get('teaser'))
+    if (not 8 <= len(teaser.split()) or len(teaser) > 220 or '://' in teaser
+            or len(terms(teaser) & spoken) < 2):
+        opening = []
+        for line in lines[:6]:
+            opening.append(line)
+            if len(' '.join(opening).split()) >= 12 and line.rstrip('”"’').endswith(('.', '?', '!')):
+                break
+        teaser = ' '.join(opening).strip()
+    if not teaser:
+        raise ValueError('No story opening')
+    parts = [teaser]
+    question = clean(story.get('question'))
+    if ('?' not in teaser and question.endswith('?') and len(question) <= 140
+            and '://' not in question and terms(question) & spoken):
+        parts.append(question)
+    tag = dict(J='Justice', B='Betrayal', F='FamilySecrets', S='SecretLives',
+               E='EmotionalStories', P='Psychology')[ORDER[(n-1)%len(ORDER)]]
+    parts.append('Original animated fiction. Narrated with Kokoro AI.'
+                 if story.get('voice') == 'kokoro-local' else 'Fictional story with AI-generated voices.')
+    parts.append(f'#Shorts #StickFigureAnimation #{tag} #MysteryLoop')
+    return '\n\n'.join(parts)
+
+
+def delivery_metadata(item, directory, key):
+    """Keep the checked master and FIFO manifest immutable, including queued episodes."""
+    meta = dict(item['metadata'], title=delivery_title(item), delivery_slot=key)
+    if item['n'] >= 14:
+        story = json.loads((Path(directory) / 'story.json').read_text(encoding='utf-8'))
+        if story['title'] != item['metadata']['title'] or story.get('n') != item['n']:
+            raise ValueError('Unexpected episode for upload description')
+        meta['description'] = story_description(story, item['n'])
+    desc = meta.get('description')
+    if not isinstance(desc, str) or not desc.strip() or len(desc.encode()) > 5000:
+        raise ValueError('Missing or invalid story description')
+    return meta
 
 
 def checked_status(receipt, pending, env):
@@ -152,8 +203,9 @@ def main(action):
             if env["PLANNED_RELEASE"] != key:
                 raise RuntimeError("Unexpected release key")
             clock.delivery("public")
-        title = delivery_title(item)
-        Path("upload.json").write_text(json.dumps(dict(item["metadata"],title=title,delivery_slot=key)))
+        meta = delivery_metadata(item, "delivery", key)
+        title = meta['title']
+        Path("upload.json").write_text(json.dumps(meta))
         state["pending"] = dict(n=item["n"],slot=key,run=env["GITHUB_RUN_ID"],title=title)
         save(state)
     elif action == "confirm":

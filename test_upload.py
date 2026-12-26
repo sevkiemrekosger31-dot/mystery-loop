@@ -33,7 +33,8 @@ class UploadTests(unittest.TestCase):
             def lookup(identifier):
                 self.assertEqual(json.loads(path.read_text())["video_id"], identifier)
                 return next(results)
-            upload.verify_receipt("id", "channel", "public", lookup)
+            upload.verify_receipt("id", "channel", "public", lookup, description_confirmed=False)
+            self.assertFalse(json.loads(path.read_text())["description_confirmed"])
             self.assertEqual(json.loads(path.read_text())["privacy"], "public")
             self.assertEqual(sleep.call_count, 2)
 
