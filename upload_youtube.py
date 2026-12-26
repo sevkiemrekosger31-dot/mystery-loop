@@ -252,6 +252,9 @@ def main():
     if not description_ok:
         print('::warning::YouTube did not confirm this description. Check the existing upload in Studio. Do not upload again.')
     print("Verified YouTube delivery:", plan, flush=True)
+    if privacy == "public":
+        from short_cover import attach
+        attach(youtube, 'm', video_id, video_path, title)
 
 
 if __name__ == "__main__":

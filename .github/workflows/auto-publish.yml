@@ -183,6 +183,16 @@ jobs:
         if: github.event_name == 'push' && steps.gate.outputs.artifact != ''
         run: python -m cinema.check
 
+      - name: Ensure local frame extraction for the queued Short
+        if: steps.gate.outputs.slot != ''
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! test -e /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-dejavu-core
+          fi
+
       - name: Verify MP4 and reserve upload
         if: steps.gate.outputs.slot != ''
         env:
@@ -404,3 +414,13 @@ jobs:
         with:
           path: unfinished_film
           key: ml-unfinished-v2-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Preserve a cover that YouTube did not confirm
+        if: always() && hashFiles('cover-output/*.jpg') != '' && hashFiles('cover-output/accepted') == ''
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: shorts-cover-${{ github.run_id }}-${{ github.run_attempt }}
+          path: cover-output/*.jpg
+          retention-days: 3
+          compression-level: 0
