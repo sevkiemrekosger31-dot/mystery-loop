@@ -1,5 +1,5 @@
 {
-  "next": 30,
+  "next": 31,
   "ready": [
     {
       "n": 28,
@@ -32,6 +32,22 @@
       "artifact": 17863713179,
       "run": 51824505574,
       "created": "2026-12-25T17:52:43.338162+00:00"
+    },
+    {
+      "n": 30,
+      "topic": "Secret lives",
+      "metadata": {
+        "title": "Rosa Lost Her Bonus, What Did Sam Hide?",
+        "description": "Rosa and Sam worked the same shift, but one small paper change left her short. She kept missing why Sam stayed calm until the greenhouse receipt gave the reason.\n\nWhat did Rosa almost keep that would have cost Sam again?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #SecretLives #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "Rosa lost a bonus over Sam’s quiet mistake, then the garden receipt showed why he had paid for it and how she could return what she almost kept.",
+      "sha256": "2a248321417eaebacf58d1871cec48041b71634889eae21bb5cb1c35319b28f5",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18089447686,
+      "run": 52390145431,
+      "created": "2026-12-28T21:37:29.928457+00:00"
     }
   ],
   "published": [
