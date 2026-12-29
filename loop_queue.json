@@ -2,22 +2,6 @@
   "next": 35,
   "ready": [
     {
-      "n": 30,
-      "topic": "Secret lives",
-      "metadata": {
-        "title": "Rosa Lost Her Bonus, What Did Sam Hide?",
-        "description": "Rosa and Sam worked the same shift, but one small paper change left her short. She kept missing why Sam stayed calm until the greenhouse receipt gave the reason.\n\nWhat did Rosa almost keep that would have cost Sam again?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #SecretLives #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "Rosa lost a bonus over Sam’s quiet mistake, then the garden receipt showed why he had paid for it and how she could return what she almost kept.",
-      "sha256": "2a248321417eaebacf58d1871cec48041b71634889eae21bb5cb1c35319b28f5",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "artifact": 18089447686,
-      "run": 52390145431,
-      "created": "2026-12-28T21:37:29.928457+00:00"
-    },
-    {
       "n": 31,
       "topic": "Family secrets",
       "metadata": {
@@ -286,14 +270,19 @@
       "logline": "Ivy thought Leon broke a promise and cost her shift work, but his own paperwork and a bookshop receipt showed who had delayed the payment and how the loss could reverse without a fight.",
       "video_id": "zWrT2TmzZaM",
       "status": "public"
+    },
+    {
+      "n": 30,
+      "slot": "2026-12-29-19",
+      "topic": "Secret lives",
+      "title": "Rosa Lost Her Bonus, What Did Sam Hide?",
+      "logline": "Rosa lost a bonus over Sam’s quiet mistake, then the garden receipt showed why he had paid for it and how she could return what she almost kept.",
+      "video_id": "GzvXbqagk-A",
+      "status": "scheduled",
+      "publish_at": "2026-12-30T00:00:00Z"
     }
   ],
-  "pending": {
-    "n": 30,
-    "slot": "2026-12-29-19",
-    "run": "52640604623",
-    "title": "Rosa Lost Her Bonus, What Did Sam Hide?"
-  },
+  "pending": null,
   "restocking": false,
   "archived": [
     {
