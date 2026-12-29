@@ -254,7 +254,12 @@
       "status": "public"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 28,
+    "slot": "2026-12-28-19",
+    "run": "52429929100",
+    "title": "My Brother Got Dad’s Boat. I Got a Stack of Receipts."
+  },
   "restocking": true,
   "archived": [
     {
