@@ -1,5 +1,5 @@
 {
-  "next": 35,
+  "next": 36,
   "ready": [
     {
       "n": 31,
@@ -64,6 +64,22 @@
       "artifact": 18175105661,
       "run": 52590575428,
       "created": "2026-12-29T18:58:32.499372+00:00"
+    },
+    {
+      "n": 35,
+      "topic": "Secret lives",
+      "metadata": {
+        "title": "Zoe’s second job cost Max a favor?",
+        "description": "A small job, one wrong guess, and a friend’s quiet choice. What would you give back?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #SecretLives #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "When Zoe’s late second job put Max on edge, a folded receipt showed he had covered her missed shift, and she gave up her own advantage to make it right.",
+      "sha256": "c70cf1600caa9b5a99e557a7e7852e59f74ff41bb1ddd27d700d318bd70890a1",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18195012117,
+      "run": 52640604623,
+      "created": "2026-12-29T23:55:57.588593+00:00"
     }
   ],
   "published": [
@@ -283,7 +299,7 @@
     }
   ],
   "pending": null,
-  "restocking": true,
+  "restocking": false,
   "archived": [
     {
       "n": 2,
