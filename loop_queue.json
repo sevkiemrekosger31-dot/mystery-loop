@@ -1,5 +1,5 @@
 {
-  "next": 34,
+  "next": 35,
   "ready": [
     {
       "n": 30,
@@ -64,6 +64,22 @@
       "artifact": 18106367037,
       "run": 52429929100,
       "created": "2026-12-29T02:07:14.210258+00:00"
+    },
+    {
+      "n": 34,
+      "topic": "Revenge and justice",
+      "metadata": {
+        "title": "Rosa lost Sam’s bonus at the pier",
+        "description": "Rosa lost bonus at pier. Sam seemed careless, yet calm. He handed her coffee there.\n\nHow did Sam turn Rosa’s blame into a fair reversal?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Justice #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "Rosa blamed Sam for a costly pier mistake, then his own paper showed he had used his slip to fix her loss, leaving her to return the favor by giving back his cover.",
+      "sha256": "890de065df3842b711ee43e729a93a8158044fa576193015913a35d961350c11",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18175105661,
+      "run": 52590575428,
+      "created": "2026-12-29T18:58:32.499372+00:00"
     }
   ],
   "published": [
@@ -273,7 +289,7 @@
     }
   ],
   "pending": null,
-  "restocking": true,
+  "restocking": false,
   "archived": [
     {
       "n": 2,
