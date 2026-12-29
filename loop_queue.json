@@ -1,5 +1,5 @@
 {
-  "next": 33,
+  "next": 34,
   "ready": [
     {
       "n": 29,
@@ -64,6 +64,22 @@
       "artifact": 18106437873,
       "run": 52429929100,
       "created": "2026-12-29T02:05:55.879009+00:00"
+    },
+    {
+      "n": 33,
+      "topic": "Emotional reversal",
+      "metadata": {
+        "title": "Ivy Lost Leon’s Ticket at the Station, Did He Really Reject Her?",
+        "description": "Ivy read Leon’s silence as a cut. The ticket said he had taken the loss himself, and that choice changed who held the next decision.\n\nWhy did Leon seem to turn Ivy away at the station?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #EmotionalStories #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "Ivy thought Leon rejected her at the station, but the torn ticket he carried showed he had given up his seat so she could keep the transfer and finish her rent on time.",
+      "sha256": "ebc369f3fd8e6ac671aa30e27b3e15a1c5be5d8a1bc697d4a8a49b4c3b9464b0",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18106367037,
+      "run": 52429929100,
+      "created": "2026-12-29T02:07:14.210258+00:00"
     }
   ],
   "published": [
@@ -264,7 +280,7 @@
     }
   ],
   "pending": null,
-  "restocking": true,
+  "restocking": false,
   "archived": [
     {
       "n": 2,
