@@ -288,7 +288,12 @@
       "status": "public"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 30,
+    "slot": "2026-12-29-19",
+    "run": "52640604623",
+    "title": "Rosa Lost Her Bonus, What Did Sam Hide?"
+  },
   "restocking": false,
   "archived": [
     {
