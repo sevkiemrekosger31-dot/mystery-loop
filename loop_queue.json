@@ -298,7 +298,12 @@
       "publish_at": "2026-12-30T00:00:00Z"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 31,
+    "slot": "2026-12-30-12",
+    "run": "52813619863",
+    "title": "Zoe Lost Max’s Cabin, but Who Signed First?"
+  },
   "restocking": false,
   "archived": [
     {
