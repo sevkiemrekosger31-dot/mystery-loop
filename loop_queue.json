@@ -291,7 +291,12 @@
       "status": "public"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 32,
+    "slot": "2026-12-30-19",
+    "run": "52865769252",
+    "title": "Nina Lost the Refund, Did Joel Mean Well?"
+  },
   "restocking": false,
   "archived": [
     {
