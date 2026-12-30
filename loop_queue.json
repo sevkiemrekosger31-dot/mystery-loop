@@ -2,22 +2,6 @@
   "next": 36,
   "ready": [
     {
-      "n": 32,
-      "topic": "Everyday psychology",
-      "metadata": {
-        "title": "Nina Lost the Refund, Did Joel Mean Well?",
-        "description": "A small gesture looked like repair, but it kept making things worse.\n\nWhat did Joel keep folding that Nina kept reading wrong?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Psychology #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "Nina lost the refund after Joel tried to help at the laundromat, and his folded bus stub showed why he kept smoothing the bill, until she asked for listening instead of fixing and he handed it back in public.",
-      "sha256": "a0263527cca78e70602d49824a71d2ce3962b3a9b04cb4dffacaa4f9bda91b9f",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "artifact": 18106437873,
-      "run": 52429929100,
-      "created": "2026-12-29T02:05:55.879009+00:00"
-    },
-    {
       "n": 33,
       "topic": "Emotional reversal",
       "metadata": {
@@ -289,14 +273,19 @@
       "logline": "Zoe and Max revisit a family cabin paper trail and learn a sacrifice was credited to the wrong person, forcing Zoe to decide whether to give up the only proof that could restore Max’s name.",
       "video_id": "G6o6zPxJxbE",
       "status": "public"
+    },
+    {
+      "n": 32,
+      "slot": "2026-12-30-19",
+      "topic": "Everyday psychology",
+      "title": "Nina Lost the Refund, Did Joel Mean Well?",
+      "logline": "Nina lost the refund after Joel tried to help at the laundromat, and his folded bus stub showed why he kept smoothing the bill, until she asked for listening instead of fixing and he handed it back in public.",
+      "video_id": "bHUFiKENKVU",
+      "status": "scheduled",
+      "publish_at": "2026-12-31T00:00:00Z"
     }
   ],
-  "pending": {
-    "n": 32,
-    "slot": "2026-12-30-19",
-    "run": "52865769252",
-    "title": "Nina Lost the Refund, Did Joel Mean Well?"
-  },
+  "pending": null,
   "restocking": false,
   "archived": [
     {
