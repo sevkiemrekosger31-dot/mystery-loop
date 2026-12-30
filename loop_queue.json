@@ -1,5 +1,5 @@
 {
-  "next": 36,
+  "next": 37,
   "ready": [
     {
       "n": 33,
@@ -48,6 +48,22 @@
       "artifact": 18195012117,
       "run": 52640604623,
       "created": "2026-12-29T23:55:57.588593+00:00"
+    },
+    {
+      "n": 36,
+      "topic": "Revenge and justice",
+      "metadata": {
+        "title": "Nina and Joel at the greenhouse—who took credit?",
+        "description": "Nina saw her work vanish at the greenhouse. Joel smiled, but one note changed the whole story. What would you do then?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Justice #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "When Nina’s greenhouse report was claimed by Joel, his own note showed he had used her draft to save his name, and she refused to cover for him again.",
+      "sha256": "a001e12105adb860c8e0da386e54c401f490bc93e10a5fb453579bb3b529f29b",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18287744217,
+      "run": 52865769252,
+      "created": "2026-12-30T23:58:12.406464+00:00"
     }
   ],
   "published": [
