@@ -2,22 +2,6 @@
   "next": 36,
   "ready": [
     {
-      "n": 31,
-      "topic": "Family secrets",
-      "metadata": {
-        "title": "Zoe Lost Max’s Cabin, but Who Signed First?",
-        "description": "Zoe saw Max’s name, gone. The cabin letter named her loss. Max stood beside her, quiet.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #FamilySecrets #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "Zoe and Max revisit a family cabin paper trail and learn a sacrifice was credited to the wrong person, forcing Zoe to decide whether to give up the only proof that could restore Max’s name.",
-      "sha256": "f0a80f303a0e8d217ad0f0231c2f0b00dbe5df8ab3fada13af7a36806c00a4cb",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "artifact": 18089562169,
-      "run": 52390145431,
-      "created": "2026-12-28T21:39:35.255382+00:00"
-    },
-    {
       "n": 32,
       "topic": "Everyday psychology",
       "metadata": {
@@ -296,14 +280,18 @@
       "video_id": "GzvXbqagk-A",
       "status": "scheduled",
       "publish_at": "2026-12-30T00:00:00Z"
+    },
+    {
+      "n": 31,
+      "slot": "2026-12-30-12",
+      "topic": "Family secrets",
+      "title": "Zoe Lost Max’s Cabin, but Who Signed First?",
+      "logline": "Zoe and Max revisit a family cabin paper trail and learn a sacrifice was credited to the wrong person, forcing Zoe to decide whether to give up the only proof that could restore Max’s name.",
+      "video_id": "G6o6zPxJxbE",
+      "status": "public"
     }
   ],
-  "pending": {
-    "n": 31,
-    "slot": "2026-12-30-12",
-    "run": "52813619863",
-    "title": "Zoe Lost Max’s Cabin, but Who Signed First?"
-  },
+  "pending": null,
   "restocking": false,
   "archived": [
     {
