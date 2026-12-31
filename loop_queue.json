@@ -1,5 +1,5 @@
 {
-  "next": 37,
+  "next": 38,
   "ready": [
     {
       "n": 33,
@@ -64,6 +64,22 @@
       "artifact": 18287744217,
       "run": 52865769252,
       "created": "2026-12-30T23:58:12.406464+00:00"
+    },
+    {
+      "n": 37,
+      "topic": "Betrayal and infidelity",
+      "metadata": {
+        "title": "June Lost Noah’s favor at the cinema, what cost her trust?",
+        "description": "A small favor turned costly when June read Noah wrong.\n\nWhat did June lose before she understood Noah?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Betrayal #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "June thought Noah risked their bond for a secret favor at the cinema, but the booth evidence showed he had been covering her mistake and she ended up returning the one thing she could have kept.",
+      "sha256": "74f100036def48bd9f425436497b4155369223f5c454b4cd02489278beaff540",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18287844262,
+      "run": 52865769252,
+      "created": "2026-12-31T00:00:10.480501+00:00"
     }
   ],
   "published": [
@@ -302,7 +318,7 @@
     }
   ],
   "pending": null,
-  "restocking": true,
+  "restocking": false,
   "archived": [
     {
       "n": 2,
