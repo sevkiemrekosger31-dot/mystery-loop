@@ -317,7 +317,12 @@
       "publish_at": "2026-12-31T00:00:00Z"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 33,
+    "slot": "2026-12-31-12",
+    "run": "53020361275",
+    "title": "Ivy Lost Leon’s Ticket at the Station, Did He Really Reject Her?"
+  },
   "restocking": false,
   "archived": [
     {
