@@ -7,6 +7,7 @@ Everything is drawn by our own code, spoken by a local voice and checked by test
 
 YouTube pays nothing for channels whose videos look like one template with swapped words. The owner has asked for this rule himself.
 
+- MysteryLoop's old stick-figure Shorts (`old/`) are over; take nothing from them.
 - One case, one video, for ever. Every video opens a different object (`OBJECT`).
 - Only two things come back in every video: the beam and the green clue. Everything else changes. Neighbours in `shorts/queue.json` differ in all six:
   1. `KIND`: sea, air, house, machine, theft, nature, code, city, object.
@@ -43,7 +44,7 @@ YouTube pays nothing for channels whose videos look like one template with swapp
 - Give the details that make it real: the size, the hour, the thing on the table. One surprising exact detail is worth more than three adjectives.
 - The last line says what is still open, or runs into the first line.
 - `TITLE`: a statement of 5 to 10 words, name or object first, contradiction second. No "unsolved mystery", no "part", no question, no hashtag.
-- Caption markup: `*word*` for the word that matters, `|` for a caption break, at most 8 words per caption.
+- Caption markup: `*word*` for the word that matters, `|` for a caption break, at most 6 words and about 32 letters per caption: longer ones are drawn smaller and are hard to read on a phone.
 
 ## 5. Draw it
 
@@ -51,7 +52,7 @@ YouTube pays nothing for channels whose videos look like one template with swapp
 - **The beam is the knife.** The object stays closed. Inside the hard-edged pool of light the wall is gone and the room is in full, warm colour. The beam moves on every line. `studio/beam.py`: `with beam(f, disc(x, y, r)):` or `slit(...)`, `cone(...)`, or any list of points; draw the whole inside in the block, only the lit part stays. The beam must be large: at least a third of the picture's width.
 - Never the same picture twice in a row: change the view, the scale or the place of the beam on every line. In at least three lines leave the overall view and show one thing very large (a hand's breadth: a cord, a candle, a pump).
 - **Green is the clue.** `CLUE` colours only the thing that does not fit, and only once it is explained. `clue(f, x, y, r, k)` puts a pulse behind it. Before that, the same thing is there in ordinary colours.
-- `INK` for the cut faces of walls and hulls and for contours, with a thin `CHALK` edge. Flat, gouache-like areas, a dark contour that varies in weight. `mist(f, ...)` in three or four layers for depth, some behind the object, some in front, and `paper(f)` last.
+- `INK` for the cut faces of walls and hulls and for contours, with a thin `CHALK` edge. Flat, gouache-like areas, a dark contour that varies in weight. `fog(f, ...)` in three or four layers for depth (not `mist`, it can show an edge when it drifts), some behind the object, some in front, and `paper(f)` last.
 - People are small, plain, seen from behind or as shadows. They show scale, never feelings. No realistic faces, no blood, no weapons, no logos, no famous paintings.
 - `studio/cut.py` is the kit: `Art`, `f.art(...)`, `f.world()`, `f.track()`, `f.puffs`, `f.rain`, `f.fire`, `f.big` for a headline, `f.hud`, `f.label`, `f.tag`, `f.arrow`, `f.bloom`. Time everything from the lines: `f.k(line, delay, span)`, `f.since(line)`.
 - The first frame shows the finished, strange picture, large, with two to four words in ink or chalk (y 230 to 480). Something moves in the first half second.

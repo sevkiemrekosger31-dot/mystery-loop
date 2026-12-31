@@ -46,7 +46,8 @@ jobs:
 
   make:
     needs: tests
-    if: needs.tests.outputs.episodes != '[]'
+    # Drawing on GitHub is free only in a public repository. In a private one the author makes the video before the push.
+    if: needs.tests.outputs.episodes != '[]' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
