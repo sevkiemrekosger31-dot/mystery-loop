@@ -1,0 +1,329 @@
+name: MysteryLoop - 2 Daily Shorts
+
+"on":
+  workflow_dispatch:
+    inputs:
+      recover_slot:
+        description: "Optional missed window YYYY-MM-DD-HH (America/New_York). Uses normal release log."
+        type: string
+        required: false
+        default: ''
+      upload:
+        description: "Upload video to YouTube?"
+        required: true
+        type: boolean
+        default: false
+
+      publish:
+        description: "Publish publicly?"
+        required: true
+        type: boolean
+        default: false
+
+  schedule:
+    # Independent lead checks stage the video, the on-time check covers late starts.
+    - cron: '37 2 * * *'
+      timezone: America/New_York
+    - cron: '17 5 * * *'
+      timezone: America/New_York
+    - cron: '17 8 * * *'
+      timezone: America/New_York
+    - cron: '17 13 * * *'
+      timezone: America/New_York
+    - cron: '17 16 * * *'
+      timezone: America/New_York
+    - cron: '17 19 * * *'
+      timezone: America/New_York
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: mysteryloop-production
+  cancel-in-progress: false
+
+jobs:
+  window:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      proceed: ${{ steps.when.outputs.proceed }}
+      slot: ${{ steps.when.outputs.slot }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The newest ledger, also when this run waited behind another one.
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            /release_clock.py
+            /.github/mysteryloop_uploads.json
+          sparse-checkout-cone-mode: false
+      - name: Select the release before any production calls
+        id: when
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULE: ${{ github.event.schedule }}
+          RECOVER: ${{ inputs.recover_slot }}
+          CONFIRMED: ${{ inputs.upload == true && inputs.publish == true }}
+        run: python3 release_clock.py
+
+  generate-short:
+    needs: window
+    if: needs.window.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      TZ: America/New_York
+      PYTHONUNBUFFERED: "1"
+      AUTO_PUBLISH: ${{ vars.ML_PAUSED == 'true' && 'false' || 'true' }}
+
+    # Drawn, voiced and checked on this machine: no paid service is called.
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Read the current ledger even when a queued run has an older SHA.
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Check publishing schedule
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_SLOT: ${{ needs.window.outputs.slot }}
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_UPLOAD: ${{ inputs.upload }}
+          MANUAL_PUBLISH: ${{ inputs.publish }}
+
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from datetime import datetime, timedelta
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          env = os.environ
+          ny = ZoneInfo("America/New_York")
+          now = datetime.now(ny)
+          event = env["EVENT_NAME"]
+          auto = env.get("AUTO_PUBLISH", "").strip().lower()
+          run_id = env["GITHUB_RUN_ID"]
+          ledger = Path(".github/mysteryloop_uploads.json")
+          history = json.loads(ledger.read_text()) if ledger.exists() else {}
+          if not isinstance(history, dict):
+              raise SystemExit("Invalid upload ledger")
+          key = ""
+          upload = False
+          privacy = "private"
+
+          def report(reason, generate=False):
+              values = dict(generate=str(generate).lower(),
+                            upload=str(generate and upload).lower(),
+                            privacy=privacy if generate else "private", key=key)
+              print(reason, values, flush=True)
+              with open(env["GITHUB_OUTPUT"], "a") as f:
+                  for k, v in values.items():
+                      print(f"{k}={v}", file=f)
+              with open(env["GITHUB_STEP_SUMMARY"], "a") as f:
+                  print(f"**{reason}**  \nNew York {now:%Y-%m-%d %H:%M %Z} · {key or event}", file=f)
+              if not generate:
+                  raise SystemExit(0)
+
+          print("New York time:", now, "Event:", event, "Cron:", env.get("SCHEDULE"))
+          if event == "workflow_dispatch" and not env.get("RELEASE_SLOT"):
+              upload = env.get("MANUAL_UPLOAD", "").lower() == "true"
+              if upload:
+                  key = "manual-" + run_id
+                  if env.get("MANUAL_PUBLISH", "").lower() == "true":
+                      privacy = "public"
+          elif event == "schedule" or (event == "workflow_dispatch" and env.get("RELEASE_SLOT")):
+              if auto != "true":
+                  print("::warning::The repository variable ML_PAUSED is true. Nothing goes out.")
+                  report("Skipped — AUTO_PUBLISH is disabled or missing")
+              key = env["RELEASE_SLOT"]
+              due = datetime.strptime(key, "%Y-%m-%d-%H").replace(tzinfo=ny)
+              end = due.replace(hour=19) if due.hour == 12 else (due+timedelta(days=1)).replace(hour=12)
+              early = event == "schedule" and now < due and due.timestamp() - now.timestamp() <= 31 * 3600
+              if due.hour not in (12, 19) or not (early or due <= now < end):
+                  report("Skipped — outside the selected publishing window")
+              # On migration the previous workflow may have published before this file was installed.
+              if not any(not k.startswith("manual-") for k in history):
+                  stamp = subprocess.check_output([
+                      "git", "log", "-1", "--format=%ct", "--", ".github/workflows/daily_shorts.yml"
+                  ], text=True).strip()
+                  if stamp and int(stamp) > due.timestamp():
+                      report("Skipped — this window began before workflow installation")
+              upload, privacy = True, "public"
+          else:
+              report("Skipped — unsupported event")
+
+          if key and key in history:
+              entry = history[key]
+              if entry.get("status") in ("scheduled", "uploaded"):
+                  report("Skipped — upload already completed")
+              print(f"::warning::Check YouTube Studio and run {entry.get('run')} before retrying {key}.")
+              report("Skipped — earlier upload unconfirmed, check YouTube Studio")
+          report("Generating video", True)
+          PY
+
+      - name: Set up Python
+        if: steps.gate.outputs.generate == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Install the drawing tools
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2 fontconfig gcc
+          python -m pip install -r studio/requirements.txt
+
+      - name: Keep the voice models between runs
+        if: steps.gate.outputs.generate == 'true'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ~/.cache/mysteryloop-models
+          key: mysteryloop-models-${{ hashFiles('studio/voice.py') }}
+
+      - name: Verify the channel and choose the next episode
+        id: pick
+        if: steps.gate.outputs.generate == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: python publish.py pick shorts
+
+      - name: Make the video and check it
+        if: steps.pick.outputs.episode != ''
+        env:
+          EPISODE: ${{ steps.pick.outputs.episode }}
+        run: python -m studio.film "shorts/$EPISODE.py" make
+
+      - name: Reserve upload before contacting YouTube
+        if: steps.gate.outputs.upload == 'true' && steps.pick.outputs.episode != ''
+        env:
+          UPLOAD_KEY: ${{ steps.gate.outputs.key }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(".github/mysteryloop_uploads.json")
+          key = os.environ["UPLOAD_KEY"]
+          history = json.loads(path.read_text()) if path.exists() else {}
+          if not key or key in history:
+              raise SystemExit("Missing or duplicate upload key")
+          history[key] = {"status": "pending", "run": os.environ["GITHUB_RUN_ID"]}
+          path.write_text(json.dumps(history, indent=2, sort_keys=True) + "\n")
+          PY
+          git add -- .github/mysteryloop_uploads.json
+          git commit --only -m "Reserve MysteryLoop upload $UPLOAD_KEY" -- .github/mysteryloop_uploads.json
+          # A concurrent change must fail safely before upload. Never force push.
+          receipt=$(git push --porcelain origin "HEAD:$GITHUB_REF")
+          printf '%s\n' "$receipt"
+          if ! grep -q '^ ' <<< "$receipt"; then
+            echo "::error::Expected a new fast-forward reservation. Upload stopped."
+            exit 1
+          fi
+
+      - name: Upload to YouTube
+        id: youtube
+        if: steps.gate.outputs.upload == 'true' && steps.pick.outputs.episode != ''
+        env:
+          EPISODE: ${{ steps.pick.outputs.episode }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+          PLANNED_RELEASE: ${{ needs.window.outputs.slot }}
+          YOUTUBE_PRIVACY: ${{ steps.gate.outputs.privacy }}
+        run: python -u publish.py upload shorts
+
+      - name: Confirm upload in the ledger
+        id: confirm
+        if: steps.youtube.outcome == 'success'
+        env:
+          UPLOAD_KEY: ${{ steps.gate.outputs.key }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(".github/mysteryloop_uploads.json")
+          history = json.loads(path.read_text())
+          entry = history[os.environ["UPLOAD_KEY"]]
+          if entry != {"status": "pending", "run": os.environ["GITHUB_RUN_ID"]}:
+              raise SystemExit("Upload reservation changed")
+          result = json.loads(Path("output/publication.json").read_text())
+          entry["video_id"] = result["id"]
+          entry["status"] = "uploaded"
+          if result.get("publish_at"):
+              entry["status"] = "scheduled"
+              entry["publish_at"] = result["publish_at"]
+          path.write_text(json.dumps(history, indent=2, sort_keys=True) + "\n")
+          PY
+          git add -- .github/mysteryloop_uploads.json
+          git commit --only -m "Record MysteryLoop upload $UPLOAD_KEY" -- .github/mysteryloop_uploads.json
+          git push origin "HEAD:$GITHUB_REF"
+
+      - name: Save the delivery receipt
+        if: always() && hashFiles('output/publication.json') != ''
+        env:
+          EPISODE: ${{ steps.pick.outputs.episode }}
+        run: python publish.py record shorts
+
+      - name: Flag unconfirmed upload
+        if: failure() && (steps.youtube.outcome == 'failure' || steps.confirm.outcome == 'failure')
+        run: |
+          echo "::warning::Upload status uncertain. Check YouTube Studio before attempting another upload."
+          echo "Upload status uncertain. Check YouTube Studio before retrying." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set the cover again once YouTube has finished with the video
+        if: steps.youtube.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          EPISODE: ${{ steps.pick.outputs.episode }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: python publish.py late shorts
+
+      - name: Set covers that YouTube refused earlier
+        if: steps.pick.outputs.episode != ''
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: python publish.py covers shorts
+
+      - name: Keep the receipt and the cover for a week
+        if: always() && steps.pick.outputs.episode != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MysteryLoop-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            output/*/*.json
+            output/*/*.srt
+            output/*/cover.jpg
+            output/publication.json
+          if-no-files-found: ignore
+          retention-days: 7
