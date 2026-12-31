@@ -1,5 +1,5 @@
 {
-  "next": 38,
+  "next": 39,
   "ready": [
     {
       "n": 34,
@@ -64,6 +64,22 @@
       "artifact": 18287844262,
       "run": 52865769252,
       "created": "2026-12-31T00:00:10.480501+00:00"
+    },
+    {
+      "n": 38,
+      "topic": "Family secrets",
+      "metadata": {
+        "title": "Mae Lost the Deed and Ellis Paid the Price",
+        "description": "Mae thought Ellis had taken the only paper that could protect her. What he had really been hiding changed what she had to give up.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #FamilySecrets #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "When Mae found a deed missing from Ellis’s things, she thought he had hidden it for himself, but a bus stop receipt showed he had been covering for her mistake, and she made the deal on her terms.",
+      "sha256": "db9a1e078a3dbc76f6a396d8531d0f639ad007f8e277b6db994f0f164f8a66ef",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18352352841,
+      "run": 53020361275,
+      "created": "2026-12-31T18:54:55.169236+00:00"
     }
   ],
   "published": [
@@ -311,7 +327,7 @@
     }
   ],
   "pending": null,
-  "restocking": true,
+  "restocking": false,
   "archived": [
     {
       "n": 2,
