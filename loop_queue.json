@@ -1,5 +1,5 @@
 {
-  "next": 39,
+  "next": 40,
   "ready": [
     {
       "n": 35,
@@ -64,6 +64,22 @@
       "artifact": 18352352841,
       "run": 53020361275,
       "created": "2026-12-31T18:54:55.169236+00:00"
+    },
+    {
+      "n": 39,
+      "topic": "Everyday psychology",
+      "metadata": {
+        "title": "Zoe Hurt Max When the List Grew",
+        "description": "Max sat at the train. Zoe had lost twenty dollars. He held the cup out.\n\nWhy did Zoe think Max meant to ignore her?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Psychology #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "Max felt guilty resting while chores piled up, but one missed gesture made Zoe think he had brushed her off until a receipt showed what she had missed, and he asked for one small repair.",
+      "sha256": "554ce984963634dae2895f918b3637e61ab407bc247a37aead1c34cc6d2c28c2",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18368935572,
+      "run": 53057882336,
+      "created": "2026-12-31T23:54:02.074846+00:00"
     }
   ],
   "published": [
@@ -321,7 +337,7 @@
     }
   ],
   "pending": null,
-  "restocking": true,
+  "restocking": false,
   "archived": [
     {
       "n": 2,
