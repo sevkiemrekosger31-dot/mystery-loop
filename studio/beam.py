@@ -91,3 +91,62 @@ def clue(f, wx, wy, r, k):
     x, y = f.px(wx, wy)
     beat = .75 + .25 * math.sin(f.t * 5.2)
     f.s.glow(x, y, r * f.z * (1 + .6 * (1 - ss(k))) * 2.1, CLUE, .55 * ss(k) * beat)
+
+
+# --- the drawn line of this channel ----------------------------------------------
+def ribbon(pts, w):
+    """The outline of a band that follows the points; w is one width, a list of widths, or a function of the way along (0..1)."""
+    q = np.asarray(pts, float)
+    d = np.gradient(q, axis=0)
+    d /= np.maximum(1e-9, np.hypot(d[:, 0], d[:, 1]))[:, None]
+    u = np.linspace(0, 1, len(q))
+    w = np.array([w(v) for v in u]) if callable(w) else np.interp(u, np.linspace(0, 1, len(w)), w) if hasattr(w, '__len__') else np.full(len(q), float(w))
+    side = np.stack([-d[:, 1], d[:, 0]], 1) * w[:, None] / 2
+    return [tuple(v) for v in q + side] + [tuple(v) for v in (q - side)[::-1]]
+
+
+def ink(p, pts, w=.3, close=True, colour=INK, a=1., weight=(.7, -.7)):
+    """A contour that is heavier on the side away from the light (`weight` points there) and thin towards it."""
+    q = np.asarray(list(pts) + ([pts[0]] if close else []), float)
+    d = np.diff(q, axis=0)
+    turn = np.sign(np.sum(q[:-1, 0] * q[1:, 1] - q[1:, 0] * q[:-1, 1])) if close else 1.
+    out = np.stack([d[:, 1], -d[:, 0]], 1) * turn / np.maximum(1e-9, np.hypot(d[:, 0], d[:, 1]))[:, None]
+    k = np.clip(.62 + .55 * (out @ np.array(weight)), .28, 1.2)
+    k = np.convolve(np.pad(k, 2, mode='wrap' if close else 'edge'), np.ones(5) / 5, 'valid') if len(k) > 5 else k
+    c = p.c
+    c.set_source_rgba(*col(colour, a))
+    c.set_line_cap(1)
+    for (x0, y0), (x1, y1), v in zip(q, q[1:], k):
+        c.set_line_width(w * v)
+        c.new_path()
+        c.move_to(x0, y0)
+        c.line_to(x1, y1)
+        c.stroke()
+
+
+def tube(pts, w):
+    """The same band as a list of small convex pieces with round ends, for merged(): it never tears at a sharp bend."""
+    q = np.asarray(pts, float)
+    u = np.linspace(0, 1, len(q))
+    w = np.array([w(v) for v in u]) if callable(w) else np.interp(u, np.linspace(0, 1, len(w)), w) if hasattr(w, '__len__') else np.full(len(q), float(w))
+    out = [disc(x, y, r / 2, 20) for (x, y), r in zip(q, w)]
+    for a, b, r, s in zip(q, q[1:], w, w[1:]):
+        d = (b - a) / max(1e-9, np.hypot(*(b - a)))
+        n = np.array([-d[1], d[0]])
+        out.append([a + n * r / 2, b + n * s / 2, b - n * s / 2, a - n * r / 2])
+    return out
+
+
+def merged(shapes, fine=24):
+    """One outline around shapes that overlap (a bent sleeve, a hand with its fingers), as a list of points."""
+    q = np.concatenate([np.asarray(s, float) for s in shapes])
+    x0, y0 = q.min(0) - .1
+    size = np.ceil((q.max(0) - (x0, y0) + .1) * fine).astype(int) + 4
+    m = np.zeros((size[1], size[0]), np.uint8)
+    for s in shapes:
+        cv2.fillPoly(m, [np.round((np.asarray(s, float) - (x0, y0)) * fine * 16).astype(np.int32)], 255, cv2.LINE_8, 4)
+    found = max(cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=len)[:, 0].astype(float)
+    k = max(3, int(fine * .28) | 1)                      # take the pixel steps out again
+    ring = np.pad(found, ((k // 2, k // 2), (0, 0)), mode='wrap')
+    smooth = np.stack([np.convolve(ring[:, n], np.ones(k) / k, 'valid') for n in (0, 1)], 1)[::max(1, k // 3)]
+    return [(x0 + u / fine, y0 + v / fine) for u, v in smooth]
