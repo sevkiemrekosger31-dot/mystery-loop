@@ -326,7 +326,12 @@
       "status": "public"
     }
   ],
-  "pending": null,
+  "pending": {
+    "n": 34,
+    "slot": "2026-12-31-19",
+    "run": "53057882336",
+    "title": "Rosa lost Sam’s bonus at the pier"
+  },
   "restocking": false,
   "archived": [
     {
