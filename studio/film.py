@@ -27,7 +27,7 @@ import numpy as np
 
 from .cut import CAPTION, H, ROOT, W, WIDE, Frame, Scene, eo, guess, load, plain
 
-FPS = 30 if WIDE else 60
+FPS = 30                                                   # half the drawing time of 60, and it suits the paper look
 TITLE_MAX, SHORT, LONG = 90, (24, 64), (240, 900)
 FOOT = 'Drawn animation, AI-generated narration. The pictures are our own drawings based on the sources above, not real footage.'
 STATES = dict(solved='This case is solved.', partly='This case is partly solved: the best explanation is not proved.', open='This case is still open. Nobody has proved an answer.')
