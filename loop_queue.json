@@ -2,22 +2,6 @@
   "next": 39,
   "ready": [
     {
-      "n": 34,
-      "topic": "Revenge and justice",
-      "metadata": {
-        "title": "Rosa lost Sam’s bonus at the pier",
-        "description": "Rosa lost bonus at pier. Sam seemed careless, yet calm. He handed her coffee there.\n\nHow did Sam turn Rosa’s blame into a fair reversal?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Justice #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "Rosa blamed Sam for a costly pier mistake, then his own paper showed he had used his slip to fix her loss, leaving her to return the favor by giving back his cover.",
-      "sha256": "890de065df3842b711ee43e729a93a8158044fa576193015913a35d961350c11",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "artifact": 18175105661,
-      "run": 52590575428,
-      "created": "2026-12-29T18:58:32.499372+00:00"
-    },
-    {
       "n": 35,
       "topic": "Secret lives",
       "metadata": {
@@ -324,14 +308,19 @@
       "logline": "Ivy thought Leon rejected her at the station, but the torn ticket he carried showed he had given up his seat so she could keep the transfer and finish her rent on time.",
       "video_id": "ctVyZyirh78",
       "status": "public"
+    },
+    {
+      "n": 34,
+      "slot": "2026-12-31-19",
+      "topic": "Revenge and justice",
+      "title": "Rosa lost Sam’s bonus at the pier",
+      "logline": "Rosa blamed Sam for a costly pier mistake, then his own paper showed he had used his slip to fix her loss, leaving her to return the favor by giving back his cover.",
+      "video_id": "LZ3U6tpmyzg",
+      "status": "scheduled",
+      "publish_at": "2027-01-01T00:00:00Z"
     }
   ],
-  "pending": {
-    "n": 34,
-    "slot": "2026-12-31-19",
-    "run": "53057882336",
-    "title": "Rosa lost Sam’s bonus at the pier"
-  },
+  "pending": null,
   "restocking": false,
   "archived": [
     {
