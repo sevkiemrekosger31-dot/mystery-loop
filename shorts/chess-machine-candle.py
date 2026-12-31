@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from studio.beam import beam, clue, disc, ink, mask, merged, mist, paper, ribbon, slit, tube
+from studio.beam import beam, clue, disc, fog as mist, ink, merged, paper, ribbon, slit, tube
 from studio.cut import CHALK, CLUE, INK, RUST, Art, cl, col, eo, mix, ss
 from studio.mind import curve, mix_hex
 

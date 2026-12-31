@@ -150,3 +150,21 @@ def merged(shapes, fine=24):
     ring = np.pad(found, ((k // 2, k // 2), (0, 0)), mode='wrap')
     smooth = np.stack([np.convolve(ring[:, n], np.ones(k) / k, 'valid') for n in (0, 1)], 1)[::max(1, k // 3)]
     return [(x0 + u / fine, y0 + v / fine) for u, v in smooth]
+
+
+@functools.lru_cache(8)
+def _round_plate(seed, size):
+    """The cloud plate with its left and right edge joined, so that drifting fog never shows a seam."""
+    a = cloud_plate(seed, size)
+    k = (np.sin(np.linspace(0, math.pi, W, dtype=np.float32)) ** 2)[None]
+    return a * k + np.roll(a, W // 2, axis=1) * (1 - k)
+
+
+def fog(f, colour='#e6ebe4', a=.5, top=0., bottom=1., seed=3, drift=14., size=4):
+    """Like mist(), without the vertical edge where the drifting plate begins again."""
+    f._bake()
+    n = np.roll(_round_plate(seed, size), int(f.t * drift * (1 if seed % 2 else -1)) % W, axis=1)
+    y = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+    band = np.clip((y - top) / .12, 0, 1) * np.clip((bottom - y) / .16, 0, 1)
+    k = cv2.merge([(np.clip(n * 1.5 - .2, 0, 1) * band * a * 255).astype(np.uint8)] * 3)
+    f.img = cv2.add(cv2.multiply(f.img, 255 - k, scale=1 / 255), cv2.multiply(np.full_like(f.img, [int(c * 255) for c in col(colour)[2::-1]]), k, scale=1 / 255))
