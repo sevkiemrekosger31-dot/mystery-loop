@@ -254,6 +254,8 @@ def finish(m, voices, folder, target, bed_level=.46, fx_level=.42):
     """Narration on top, everything else ducked under it, -14 LUFS."""
     voice = np.zeros(m.n, np.float32)
     for (a, _), x in zip(m.q, voices):
+        if not len(x):                                   # a cut line
+            continue
         x = resample_poly(x, 160, 147).astype(np.float32)
         k = int(a * R)
         x = x[:m.n - k]

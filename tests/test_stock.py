@@ -37,7 +37,8 @@ path = os.environ['HR_EPISODE']
 m = film.load(path)
 s = film.scene_of(m, cut.guess(m.LINES))
 small = lambda t: cv2.resize(film.raw(s, t, False), (54, 54), interpolation=cv2.INTER_AREA).astype(np.float32)
-views = [small(a + (b - a) * .7) for a, b in s.q]
+spoken = [i for i, (a, b) in enumerate(s.q) if b > a]                  # cut lines have no picture
+views = [small(s.q[i][0] + (s.q[i][1] - s.q[i][0]) * .7) for i in spoken]
 first, soon = small(0.), small(.5)
 f = cut.Frame(s, 0., film.FPS); m.cover(f); poster = f.done()
 from studio import sound
@@ -45,7 +46,7 @@ mix = sound.Mix(s.total, 1, s.q, loop=not cut.WIDE)
 m.sound(mix)
 print(json.dumps(dict(
     id=m.ID, topic=m.TOPIC, kind=m.KIND, object=m.OBJECT, state=m.STATE, story=m.STORY, title=m.TITLE, about=m.ABOUT, tags=m.TAGS, sources=m.SOURCES, total=s.total, pacing=film.pacing(s),
-    lines=[cut.plain(sp or c) for c, sp, _ in m.LINES], captions=[c for c, _, _ in m.LINES], description=film.description(m, s),
+    lines=[cut.plain(sp or c) for c, sp, _ in m.LINES if c], captions=[c for c, _, _ in m.LINES if c], description=film.description(m, s),
     chapters=sorted(getattr(m, 'CHAPTERS', {})), starts=[a for a, _ in s.q],
     opening=float(first.std()), moves=float(abs(soon - first).mean()), empty=[i + 1 for i, v in enumerate(views) if v.std() < 4],
     same=[i + 1 for i in range(1, len(views)) if abs(views[i] - views[i - 1]).mean() < .12], poster=[list(poster.shape), float(poster.std())],
@@ -63,7 +64,7 @@ def facts(kind, name):
             except ValueError:                                  # a film builds its lines with Script([...])
                 out[node.targets[0].id.lower()] = None
     rows = out['lines'] or [tuple(r[1:]) for r in script_rows(text)]
-    out['lines'] = [' '.join((r[1] or r[0]).replace('*', '').replace('|', ' ').split()) for r in rows]
+    out['lines'] = [' '.join((r[1] or r[0]).replace('*', '').replace('|', ' ').split()) for r in rows if r[0]]
     out.update(first=out['lines'][0], last=out['lines'][-1] if len(out['lines'][-1].split()) > 3 else ' '.join(out['lines'][-2:]))
     out['mood'] = re.search(r"\.score\('(\w+)'", text)[1]
     return out
@@ -116,7 +117,7 @@ class Shelf(unittest.TestCase):
         for (kind, name), e in self.all.items():
             with self.subTest(name):
                 self.assertEqual(e['pacing'], [])
-                low, high = (420, 900) if kind == 'films' else (28, 62)
+                low, high = (420, 900) if kind == 'films' else (22, 38)
                 self.assertTrue(low <= e['total'] <= high, f"{e['total']:.0f}s")
                 if kind == 'films':                             # YouTube needs three chapters of at least 10 s, the first at 0:00
                     marks = [0.] + [e['starts'][i] for i in e['chapters'][1:]]

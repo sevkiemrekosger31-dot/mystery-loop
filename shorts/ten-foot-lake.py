@@ -36,19 +36,19 @@ SOURCES = [
 LINES = [
     ('*Eleven barges* vanished|in a lake *ten feet* deep.', None, .30),
     ('Louisiana, 1980. It took two oil rigs,|and *65 acres* of land.', 'Louisiana, nineteen eighty. It took two oil rigs, and sixty-five acres of land.', .26),
-    ('Go back *three hours,*|and *1,300 feet* down.', 'Go back three hours, and thirteen hundred feet down.', .26),
+    ('', None, 0),
     ('Under the lake is a *salt mine,*|with rooms 75 feet high.', 'Under the lake is a salt mine, with rooms seventy-five feet high.', .26),
-    ('At eight in the morning, an electrician|finds a *muddy stream* down there.', None, .26),
-    ('He flashes the lights *three times.*|That means: *get out.*', None, .26),
+    ('', None, 0),
+    ('', None, 0),
     ('About *fifty* people.|Four trips in the cage. *Everybody* lives.', None, .30),
-    ('Go back three *more* hours.|On the lake, a drill gets *stuck.*', None, .26),
-    ('Something pops below. The rig *tilts.*|The crew gets off, just in time.', None, .40),
+    ('Up on the lake,|a *drill* had gotten stuck.', None, 0.26),
+    ('', None, 0),
     ('This thin line is their hole.|*Less* than fifteen inches wide.', None, .28),
     ('But water *dissolves* salt.|So the drain kept *growing.*', None, .26),
     ('The canal to the sea ran *backwards,*|and fell *150 feet.*', 'The canal to the sea ran backwards, and fell a hundred and fifty feet.', .26),
     ('Days later, *nine* of the barges|popped back *up.*', None, .30),
-    ('Did the drill break the mine,|or was the salt *already* failing?', None, .28),
-    ("The official report|*couldn't say.*", None, .30),
+    ('', None, 0),
+    ('', None, 0),
 ]
 
 SKY = [(-20, '#ece4cb'), (60, '#efe7cf'), (190, '#c9cdb5'), (420, '#a3ab98')]

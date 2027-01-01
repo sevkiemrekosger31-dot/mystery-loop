@@ -37,7 +37,9 @@ YouTube pays nothing for channels whose videos look like one template with swapp
 
 ## 4. Write it to be heard
 
-- 35 to 55 seconds, 12 to 16 lines. The voice is slow and close; leave one pause of about half a second before the turn.
+- **28 to 36 seconds, 80 to 100 words, 9 to 12 lines.** On the sister channels the Shorts under 34 seconds got a median of 392 views, the longer ones 79 (20 videos, 1 January 2027). The voice is slow and close; leave one pause of about half a second before the turn.
+- The second line raises the stakes. It never explains where, when or who first: viewers leave at second 4 or 5. Put the year or the place inside a line that already tells something.
+- To shorten a finished Short, replace a line by `('', None, 0)`: the numbers of the other lines stay valid.
 - First line: at most 12 words, the object first, the contradiction inside it, starting within 0.12 s. No greeting, no "did you know", no question.
 - Every line is a new picture and gives a reason to hear the next one. Plain words, short sentences, spoken American English.
 - The viewer meets the clue in the very first picture, unlabelled, and hears why it matters only at the end. Then it turns green. Close at least one question in every video, also when the big one stays open.

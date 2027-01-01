@@ -28,7 +28,7 @@ import numpy as np
 from .cut import CAPTION, H, ROOT, W, WIDE, Frame, Scene, eo, guess, load, plain
 
 FPS = 30 if WIDE else 60
-TITLE_MAX, SHORT, LONG = 90, (24, 64), (240, 900)
+TITLE_MAX, SHORT, LONG = 90, (22, 38), (240, 900)       # on the sister channels Shorts over 34 s got a fifth of the views
 FOOT = 'Drawn animation, AI-generated narration. The pictures are our own drawings based on the sources above, not real footage.'
 STATES = dict(solved='This case is solved.', partly='This case is partly solved: the best explanation is not proved.', open='This case is still open. Nobody has proved an answer.')
 
@@ -99,7 +99,7 @@ def caption(f):
 # --- looking at it --------------------------------------------------------------
 def sheet(module, times=None, columns=None, name='sheet.jpg'):
     s = scene_of(module)
-    times = times or [t for a, b in s.q for t in ((a + .15, b - .1) if not WIDE else (b - .15,))]
+    times = times or [t for a, b in s.q if b > a for t in ((a + .15, b - .1) if not WIDE else (b - .15,))]
     size, columns = ((480, 270), columns or 5) if WIDE else ((324, 576), columns or 8)
     cells = []
     for t in times:
@@ -133,7 +133,7 @@ def narrate(module):
     folder = out_of(module) / 'voice'
     texts = [plain(s or c) for c, s, _ in module.LINES]
     pace = getattr(module, 'PACE', 1.)                    # .94 calm to 1.06 breathless
-    takes = [voice.line(t, folder, speed=(1.04 if WIDE else voice.SPEED) * pace) for t in texts]
+    takes = [voice.line(t, folder, speed=(1.04 if WIDE else voice.SPEED) * pace) if t else np.zeros(0, np.float32) for t in texts]
     lengths = [len(x) / voice.RATE for x in takes]
     (out_of(module) / 'lengths.json').write_text(json.dumps(dict(lines=texts, lengths=lengths)))
     return takes, lengths
@@ -282,7 +282,7 @@ def make(path):
     write('subtitles.srt', '\n'.join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{text.replace('*', '')}\n" for i, (a, b, text) in enumerate(scene.caps, 1)))
     write('youtube.json', dict(id=module.ID, title=module.TITLE, description=description(module, scene), tags=module.TAGS + ['MysteryLoop', 'mystery'],
                                seconds=round(seconds, 2)))
-    write('script.txt', '\n'.join(plain(s or c) for c, s, _ in module.LINES))
+    write('script.txt', '\n'.join(plain(s or c) for c, s, _ in module.LINES if c))
     return folder
 
 

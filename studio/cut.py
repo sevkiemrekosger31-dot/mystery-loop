@@ -549,6 +549,8 @@ class Scene:
         self.total = math.ceil((self.q[-1][1] + tail) * 60) / 60
         self.caps = []
         for (caption, _, _), (a, b) in zip(lines, self.q):
+            if not caption:                              # a cut line: ('', None, 0) keeps the numbers of the others
+                continue
             parts = caption.split('|')
             weights = [len(p.replace('*', '')) + 3 for p in parts]
             at = a
@@ -564,7 +566,7 @@ def plain(text):
 
 def guess(lines):
     """Lengths from the text, good enough to draw before the narration exists."""
-    return [max(.6, len(plain(s or c)) / 18.5) for c, s, _ in lines]
+    return [max(.6, len(plain(s or c)) / 18.5) if c else 0. for c, s, _ in lines]
 
 
 INK, CHALK, CLUE, RUST = col('#12201D')[:3], col('#F1EFE6')[:3], col('#C9FF3D')[:3], col('#A63A1E')[:3]      # CLUE green belongs to the thing that does not fit, nothing else
