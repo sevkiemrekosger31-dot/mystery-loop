@@ -11,8 +11,8 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
 RECORDS = ROOT / 'records'
-SHORTS_A_DAY = 2
-# One long film every three days, at 2 pm New York: between the two Shorts.
+SHORTS_A_DAY = 1
+# One long film every three days, at 2 pm New York. The shelf is empty on purpose: the owner wants one video a day.
 TZ, HOUR, LAST_HOUR, EVERY = ZoneInfo('America/New_York'), 14, 22, 3
 FIRST = date(2027, 1, 18)          # no film before the new Shorts have run for two weeks
 

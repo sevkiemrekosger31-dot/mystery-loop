@@ -12,7 +12,7 @@ TZ = ZoneInfo('America/New_York')
 # So no check belongs to a release any more: each one fills the first empty release from now up to LEAD ahead,
 # uploaded as private with a publish time. YouTube opens it on time even when GitHub sleeps for a day.
 PROBES = ('37 2 * * *', '17 5 * * *', '17 8 * * *', '17 13 * * *', '17 16 * * *', '17 19 * * *')
-HOURS = [12, 19]
+HOURS = [12]                # one video a day, the owner's wish of 1 January 2027
 LEAD = timedelta(hours=31)
 LEDGER = Path('.github/mysteryloop_uploads.json')
 HISTORY = False
@@ -37,7 +37,7 @@ def current(instant):
     day = local.date()
     if local.hour < HOURS[0]:
         day -= timedelta(days=1)
-    hour = HOURS[0] if HOURS[0] <= local.hour < HOURS[1] else HOURS[1]
+    hour = max((h for h in HOURS if h <= local.hour), default=HOURS[-1])
     return f'{day}-{hour:02d}'
 
 

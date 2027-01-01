@@ -22,7 +22,7 @@ class ReleaseClock(TestCase):
                 keys = c.upcoming(t)
                 self.assertEqual(keys, sorted(set(keys)))
                 self.assertEqual(keys[0], c.current(t))
-                self.assertIn(len(keys), (3, 4))          # the open release and at least a full day after it
+                self.assertIn(len(keys), (2, 3))          # the open release and the next day's, sometimes one more
                 self.assertTrue(all(t < c.target(k) <= t + c.LEAD for k in keys[1:]))
                 for done, key in enumerate(keys):
                     for cron in c.PROBES:
@@ -57,18 +57,18 @@ class ReleaseClock(TestCase):
             key = c.choose(c.PROBES[0], t, t, sent.__contains__)
             if key:
                 sent[key] = t
-        due = [k for k in sent if '2026-12-27-12' <= k <= '2026-12-28-19']
-        self.assertEqual(len(due), 4)
+        due = [k for k in sent if '2026-12-27-12' <= k <= '2026-12-28-12']
+        self.assertEqual(len(due), 2)
         self.assertTrue(all(sent[k] < c.target(k) for k in due), sent)
 
     def test_reserved_release_is_never_made_twice(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(c, 'LEDGER', Path(tmp) / 'ledger.json'):
             with self.assertRaises(FileNotFoundError):
-                c.taken('2026-12-28-19')
-            c.LEDGER.write_text(json.dumps({'2026-12-28-19': {'status': 'pending'}}))
-            self.assertTrue(c.taken('2026-12-28-19'))
+                c.taken('2026-12-28-12')
+            c.LEDGER.write_text(json.dumps({'2026-12-28-12': {'status': 'pending'}}))
+            self.assertTrue(c.taken('2026-12-28-12'))
             self.assertFalse(c.taken('2026-12-29-12'))
-            now = c.target('2026-12-28-19') + timedelta(minutes=5)
+            now = c.target('2026-12-28-12') + timedelta(minutes=5)
             run = dict(created_at=now.isoformat())
             env = dict(GITHUB_EVENT_NAME='schedule', GITHUB_RUN_ID='1', SCHEDULE=c.PROBES[0])
             with patch.object(c, 'api', return_value=run):

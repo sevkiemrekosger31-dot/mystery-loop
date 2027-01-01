@@ -118,5 +118,10 @@
     "run": "old-system",
     "status": "uploaded",
     "video_id": "LZ3U6tpmyzg"
+  },
+  "2027-01-01-12": {
+    "run": "outside-the-system",
+    "status": "uploaded",
+    "video_id": "aVmL0hFP3Qw"
   }
 }

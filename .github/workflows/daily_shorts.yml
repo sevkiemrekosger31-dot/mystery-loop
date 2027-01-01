@@ -1,4 +1,4 @@
-name: MysteryLoop - 2 Daily Shorts
+name: MysteryLoop - 1 Daily Short
 
 "on":
   workflow_dispatch:
@@ -151,9 +151,9 @@ jobs:
                   report("Skipped — AUTO_PUBLISH is disabled or missing")
               key = env["RELEASE_SLOT"]
               due = datetime.strptime(key, "%Y-%m-%d-%H").replace(tzinfo=ny)
-              end = due.replace(hour=19) if due.hour == 12 else (due+timedelta(days=1)).replace(hour=12)
+              end = (due+timedelta(days=1)).replace(hour=12)
               early = event == "schedule" and now < due and due.timestamp() - now.timestamp() <= 31 * 3600
-              if due.hour not in (12, 19) or not (early or due <= now < end):
+              if due.hour != 12 or not (early or due <= now < end):
                   report("Skipped — outside the selected publishing window")
               # On migration the previous workflow may have published before this file was installed.
               if not any(not k.startswith("manual-") for k in history):
