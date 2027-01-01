@@ -1,38 +1,6 @@
 {
-  "next": 38,
+  "next": 40,
   "ready": [
-    {
-      "n": 33,
-      "topic": "Emotional reversal",
-      "metadata": {
-        "title": "Ivy Lost Leon’s Ticket at the Station, Did He Really Reject Her?",
-        "description": "Ivy read Leon’s silence as a cut. The ticket said he had taken the loss himself, and that choice changed who held the next decision.\n\nWhy did Leon seem to turn Ivy away at the station?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #EmotionalStories #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "Ivy thought Leon rejected her at the station, but the torn ticket he carried showed he had given up his seat so she could keep the transfer and finish her rent on time.",
-      "sha256": "ebc369f3fd8e6ac671aa30e27b3e15a1c5be5d8a1bc697d4a8a49b4c3b9464b0",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "artifact": 18106367037,
-      "run": 52429929100,
-      "created": "2026-12-29T02:07:14.210258+00:00"
-    },
-    {
-      "n": 34,
-      "topic": "Revenge and justice",
-      "metadata": {
-        "title": "Rosa lost Sam’s bonus at the pier",
-        "description": "Rosa lost bonus at pier. Sam seemed careless, yet calm. He handed her coffee there.\n\nHow did Sam turn Rosa’s blame into a fair reversal?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Justice #MysteryLoop",
-        "synthetic": true
-      },
-      "logline": "Rosa blamed Sam for a costly pier mistake, then his own paper showed he had used his slip to fix her loss, leaving her to return the favor by giving back his cover.",
-      "sha256": "890de065df3842b711ee43e729a93a8158044fa576193015913a35d961350c11",
-      "format": "illustrated-2",
-      "voice": "kokoro-local",
-      "artifact": 18175105661,
-      "run": 52590575428,
-      "created": "2026-12-29T18:58:32.499372+00:00"
-    },
     {
       "n": 35,
       "topic": "Secret lives",
@@ -80,6 +48,38 @@
       "artifact": 18287844262,
       "run": 52865769252,
       "created": "2026-12-31T00:00:10.480501+00:00"
+    },
+    {
+      "n": 38,
+      "topic": "Family secrets",
+      "metadata": {
+        "title": "Mae Lost the Deed and Ellis Paid the Price",
+        "description": "Mae thought Ellis had taken the only paper that could protect her. What he had really been hiding changed what she had to give up.\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #FamilySecrets #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "When Mae found a deed missing from Ellis’s things, she thought he had hidden it for himself, but a bus stop receipt showed he had been covering for her mistake, and she made the deal on her terms.",
+      "sha256": "db9a1e078a3dbc76f6a396d8531d0f639ad007f8e277b6db994f0f164f8a66ef",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18352352841,
+      "run": 53020361275,
+      "created": "2026-12-31T18:54:55.169236+00:00"
+    },
+    {
+      "n": 39,
+      "topic": "Everyday psychology",
+      "metadata": {
+        "title": "Zoe Hurt Max When the List Grew",
+        "description": "Max sat at the train. Zoe had lost twenty dollars. He held the cup out.\n\nWhy did Zoe think Max meant to ignore her?\n\nOriginal animated fiction. Narrated with Kokoro AI.\n\n#Shorts #StickFigureAnimation #Psychology #MysteryLoop",
+        "synthetic": true
+      },
+      "logline": "Max felt guilty resting while chores piled up, but one missed gesture made Zoe think he had brushed her off until a receipt showed what she had missed, and he asked for one small repair.",
+      "sha256": "554ce984963634dae2895f918b3637e61ab407bc247a37aead1c34cc6d2c28c2",
+      "format": "illustrated-2",
+      "voice": "kokoro-local",
+      "artifact": 18368935572,
+      "run": 53057882336,
+      "created": "2026-12-31T23:54:02.074846+00:00"
     }
   ],
   "published": [
@@ -315,6 +315,25 @@
       "video_id": "bHUFiKENKVU",
       "status": "scheduled",
       "publish_at": "2026-12-31T00:00:00Z"
+    },
+    {
+      "n": 33,
+      "slot": "2026-12-31-12",
+      "topic": "Emotional reversal",
+      "title": "Ivy Lost Leon’s Ticket at the Station, Did He Really Reject Her?",
+      "logline": "Ivy thought Leon rejected her at the station, but the torn ticket he carried showed he had given up his seat so she could keep the transfer and finish her rent on time.",
+      "video_id": "ctVyZyirh78",
+      "status": "public"
+    },
+    {
+      "n": 34,
+      "slot": "2026-12-31-19",
+      "topic": "Revenge and justice",
+      "title": "Rosa lost Sam’s bonus at the pier",
+      "logline": "Rosa blamed Sam for a costly pier mistake, then his own paper showed he had used his slip to fix her loss, leaving her to return the favor by giving back his cover.",
+      "video_id": "LZ3U6tpmyzg",
+      "status": "scheduled",
+      "publish_at": "2027-01-01T00:00:00Z"
     }
   ],
   "pending": null,
@@ -392,6 +411,6 @@
     }
   ],
   "stick_attempts": {
-    "2026-12": 39
+    "2026-12": 41
   }
 }
