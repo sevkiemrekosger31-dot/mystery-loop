@@ -1,0 +1,36 @@
+{
+  "kind": "shorts",
+  "episode": "the-stairs-behind-the-plane",
+  "title": "D.B. Cooper Jumped With a Parachute That Couldn't Open",
+  "run_id": "53217173635",
+  "attempt": "1",
+  "code": "5cb64a18d7f32469b9c29579ae9dc1f831ab2297",
+  "duration_s": 34.52,
+  "quality": {
+    "id": "the-stairs-behind-the-plane",
+    "duration": 34.52,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2071,
+    "loudness": -14.1,
+    "peak": -1.4,
+    "moving": 0.954,
+    "darkest_contrast": 34.8,
+    "cover_bytes": 458342,
+    "voice_db": -18.9,
+    "bed_db": -26.9,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "AnwVznVawgw",
+    "title": "D.B. Cooper Jumped With a Parachute That Couldn't Open",
+    "privacy": "private",
+    "publish_at": "2027-01-02T17:00:00Z",
+    "uploaded_at": "2027-01-01T23:43:11Z",
+    "cover": "refused_403"
+  }
+}
